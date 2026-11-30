@@ -17,6 +17,7 @@ struct SpeedPaneView: View {
     private var hostTextCheckInterval = SpeedSettings.defaultHostTextCheckIntervalMilliseconds
     @AppStorage(AppAcceptanceLearning.enabledKey) private var learnAppAcceptance = true
     @AppStorage(SpeedSettings.screenCharactersKey) private var screenCharacters = SpeedSettings.defaultScreenCharacters
+    @AppStorage(SuggestionSpeedStats.lastLatencyKey) private var lastLatencyMs = 0
     @AppStorage(SpeedSettings.promptTokensKey) private var promptTokens = SpeedSettings.promptTokensRange.upperBound
 
     var body: some View {
@@ -95,6 +96,22 @@ struct SpeedPaneView: View {
                         systemImage: "bolt.horizontal.circle"
                     )
                 }
+            }
+
+            Section("Measured speed") {
+                HStack(alignment: .firstTextBaseline) {
+                    SettingsRowLabel(
+                        title: "Time to suggestion",
+                        description: SuggestionSpeedStats.summary(
+                            SuggestionSpeedStats.recentLatencies(.standard)
+                        ),
+                        systemImage: "stopwatch"
+                    )
+                    Spacer()
+                    Button("Reset") { SuggestionSpeedStats.reset(.standard) }
+                }
+                // Re-render whenever a new measurement lands.
+                .id(lastLatencyMs)
             }
 
             Section("Battery") {
