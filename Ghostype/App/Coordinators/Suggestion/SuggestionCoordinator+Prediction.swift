@@ -822,6 +822,7 @@ extension SuggestionCoordinator {
         // Feed the Speed auto-tuner from the same completion: the next request's context
         // window adapts to the latency this one just measured.
         latencyAutoTuner.record(latencyMs: latencyMs)
+        SuggestionSpeedStats.record(latencyMs: latencyMs, defaults: userDefaults)
     }
 
     /// Promotes a generated result to `ready` only when it is still fresh for the current field.
