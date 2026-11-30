@@ -32,9 +32,14 @@ final class SuggestionQualityMetricsStore: ObservableObject {
     }
 
     @Published private(set) var counters: Counters
+    @Published private(set) var ratingLog: AcceptedSuggestionRatingLog
+    /// Off by default: rating needs the accepted text kept on this Mac.
+    @Published private(set) var isRatingEnabled: Bool
 
     private let userDefaults: UserDefaults
     private static let defaultsKey = "cotabbyQualityMetricsCounters"
+    static let ratingLogKey = "ghostypeAcceptedSuggestionRatings"
+    static let ratingEnabledKey = "ghostypeAcceptedSuggestionRatingEnabled"
 
     /// Stored-property @MainActor classes deallocated inside app-hosted tests double-free without
     /// an explicitly nonisolated deinit (the isolated-deinit runtime path over-releases). Same
@@ -48,6 +53,46 @@ final class SuggestionQualityMetricsStore: ObservableObject {
             counters = decoded
         } else {
             counters = Counters()
+        }
+        isRatingEnabled = userDefaults.bool(forKey: Self.ratingEnabledKey)
+        if let data = userDefaults.data(forKey: Self.ratingLogKey),
+           let decoded = try? JSONDecoder().decode(AcceptedSuggestionRatingLog.self, from: data) {
+            ratingLog = decoded
+        } else {
+            ratingLog = AcceptedSuggestionRatingLog()
+        }
+    }
+
+    // MARK: - Ratings
+
+    func setRatingEnabled(_ enabled: Bool) {
+        isRatingEnabled = enabled
+        userDefaults.set(enabled, forKey: Self.ratingEnabledKey)
+        if !enabled { clearRatings() }
+    }
+
+    func recordAcceptedForRating(text: String, appIdentifier: String, isSecure: Bool) {
+        guard isRatingEnabled else { return }
+        var log = ratingLog
+        guard log.recordAccepted(text: text, appIdentifier: appIdentifier, isSecure: isSecure) != nil else { return }
+        saveRatingLog(log)
+    }
+
+    func rate(_ id: UUID, _ rating: AcceptedSuggestionRatingLog.Rating?) {
+        var log = ratingLog
+        log.rate(id, rating)
+        saveRatingLog(log)
+    }
+
+    func clearRatings() {
+        ratingLog = AcceptedSuggestionRatingLog()
+        userDefaults.removeObject(forKey: Self.ratingLogKey)
+    }
+
+    private func saveRatingLog(_ log: AcceptedSuggestionRatingLog) {
+        ratingLog = log
+        if let data = try? JSONEncoder().encode(log) {
+            userDefaults.set(data, forKey: Self.ratingLogKey)
         }
     }
 

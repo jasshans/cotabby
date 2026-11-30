@@ -20,6 +20,8 @@ struct PerformancePaneView: View {
 
             suggestionQualitySection
 
+            suggestionRatingSection
+
             Section("Tracking") {
                 Toggle(isOn: trackingEnabledBinding) {
                     SettingsRowLabel(
@@ -97,6 +99,102 @@ struct PerformancePaneView: View {
                 }
             }
         }
+    }
+
+    // MARK: - Rating accepted suggestions
+
+    /// Opt-in list of recently accepted suggestions with thumbs up/down. Follow-ups (accepted soon
+    /// after another one in the same app) are marked, and the summary compares how often first
+    /// suggestions and follow-ups were rated helpful.
+    private var suggestionRatingSection: some View {
+        Section {
+            Toggle(isOn: Binding(
+                get: { qualityMetricsStore.isRatingEnabled },
+                set: { qualityMetricsStore.setRatingEnabled($0) }
+            )) {
+                SettingsRowLabel(
+                    title: "Rate accepted suggestions",
+                    description: "Keep the last \(AcceptedSuggestionRatingLog.maximumEntries) suggestions you " +
+                        "accepted here so you can mark them helpful or not. A suggestion accepted within " +
+                        "\(Int(AcceptedSuggestionRatingLog.followUpWindowSeconds)) seconds of another one in the " +
+                        "same app is marked as a follow-up. Stays on this Mac; password fields are never kept. " +
+                        "Turning this off deletes the list.",
+                    systemImage: "hand.thumbsup"
+                )
+            }
+
+            if qualityMetricsStore.isRatingEnabled {
+                qualityCounterRow(label: "First suggestions helpful", value: helpfulLabel(first: true))
+                qualityCounterRow(label: "Follow-ups helpful", value: helpfulLabel(first: false))
+                if qualityMetricsStore.ratingLog.entries.isEmpty {
+                    Text("Accept a few suggestions with Tab, then rate them here.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(qualityMetricsStore.ratingLog.recentEntries) { entry in
+                        ratingRow(entry)
+                    }
+                }
+            }
+        } header: {
+            HStack {
+                Text("Rate Suggestions")
+                Spacer()
+                if !qualityMetricsStore.ratingLog.entries.isEmpty {
+                    Button("Clear") { qualityMetricsStore.clearRatings() }
+                        .buttonStyle(.borderless)
+                        .controlSize(.small)
+                }
+            }
+        }
+    }
+
+    private func ratingRow(_ entry: AcceptedSuggestionRatingLog.Entry) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                if entry.isFollowUp {
+                    let previous = qualityMetricsStore.ratingLog.entry(id: entry.followsEntryID)
+                    Text("Follow-up" + (previous.map { " to “\($0.text.prefix(40))”" } ?? ""))
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                }
+                Text(entry.text)
+                    .lineLimit(2)
+                Text(entry.acceptedAt.formatted(date: .omitted, time: .shortened))
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+            }
+            Spacer()
+            ratingButton(entry, .helpful, systemImage: "hand.thumbsup", label: "Helpful")
+            ratingButton(entry, .notHelpful, systemImage: "hand.thumbsdown", label: "Not helpful")
+        }
+    }
+
+    private func ratingButton(
+        _ entry: AcceptedSuggestionRatingLog.Entry,
+        _ rating: AcceptedSuggestionRatingLog.Rating,
+        systemImage: String,
+        label: String
+    ) -> some View {
+        let isSelected = entry.rating == rating
+        return Button {
+            qualityMetricsStore.rate(entry.id, isSelected ? nil : rating)
+        } label: {
+            Image(systemName: isSelected ? systemImage + ".fill" : systemImage)
+        }
+        .buttonStyle(.borderless)
+        .help(label)
+        .accessibilityLabel(label)
+    }
+
+    private func helpfulLabel(first: Bool) -> String {
+        let summary = qualityMetricsStore.ratingLog.summary
+        let rated = first ? summary.firstRated : summary.followUpRated
+        let helpful = first ? summary.firstHelpful : summary.followUpHelpful
+        guard let share = first ? summary.firstHelpfulShare : summary.followUpHelpfulShare else {
+            return "Not rated yet"
+        }
+        return "\(helpful) of \(rated) (\(Int((share * 100).rounded()))%)"
     }
 
     private func qualityCounterRow(label: String, value: String) -> some View {

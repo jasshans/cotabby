@@ -754,6 +754,13 @@ extension SuggestionCoordinator {
     private func recordSuggestionAcceptedIfFirstChunk(of session: ActiveSuggestionSession) {
         guard session.consumedCharacterCount == 0 else { return }
         qualityMetricsStore.recordAcceptedSuggestion()
+        if !session.kind.isCorrection {
+            qualityMetricsStore.recordAcceptedForRating(
+                text: session.fullText,
+                appIdentifier: session.baseContext.bundleIdentifier,
+                isSecure: session.baseContext.isSecure
+            )
+        }
         AppAcceptanceLearning.recordAccepted(bundleIdentifier: focusModel.snapshot.bundleIdentifier, defaults: userDefaults)
     }
 
