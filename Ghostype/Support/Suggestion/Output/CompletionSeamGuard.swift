@@ -35,6 +35,7 @@ nonisolated enum CompletionSeamGuard {
         case seamMisspelling(word: String)
         case leadingWordMisspelling(word: String)
         case abandonedWord(word: String)
+        case inventedNumber
     }
 
     /// Streaming must not expose the first generated word until it is complete enough to assess —
@@ -127,6 +128,9 @@ nonisolated enum CompletionSeamGuard {
     ) -> PresentationDecision {
         if introducesJunkPunctuationRun(precedingText: precedingText, completion: completion) {
             return .suppress(.junkPunctuationRun)
+        }
+        if introducesInventedNumber(precedingText: precedingText, completion: completion) {
+            return .suppress(.inventedNumber)
         }
         guard !completion.isEmpty else { return .wait }
         let prefix = CaretWordContext.unfinishedWord(in: precedingText)
@@ -385,4 +389,68 @@ nonisolated enum CompletionSeamGuard {
             }
         }
     }
+
+    /// Digits in one phone-number-like run (spaces, dashes, dots, parentheses and `+` may separate
+    /// them) at which a number counts as specific enough that a guess would mislead.
+    static let inventedNumberDigitThreshold = 7
+
+    /// A model cannot know the writer's phone or account numbers. A long digit run in the completion
+    /// is suppressed unless the same digits already appear in what the writer typed; short numbers
+    /// (years, times, prices) stay eligible. Runs that begin before the caret count as one number,
+    /// so finishing "+44 7700" with "900 123" is judged as the whole run.
+    static func introducesInventedNumber(precedingText: String, completion: String) -> Bool {
+        let tailRun = trailingNumberRun(in: precedingText)
+        let typedDigits = String(precedingText.filter(\.isASCIIDigit))
+        for run in numberRuns(in: completion, carriedDigits: tailRun.digits, carryOpen: tailRun.open) {
+            guard run.count >= inventedNumberDigitThreshold else { continue }
+            if !typedDigits.contains(run) { return true }
+        }
+        return false
+    }
+
+    private static func isNumberSeparator(_ character: Character) -> Bool {
+        character == " " || character == "-" || character == "." || character == "("
+            || character == ")" || character == "+" || character == "\u{00A0}"
+    }
+
+    /// Digits of the number touching the caret, and whether it is still open (no letter after it).
+    private static func trailingNumberRun(in text: String) -> (digits: String, open: Bool) {
+        var digits = ""
+        for character in text.reversed() {
+            if character.isASCIIDigit {
+                digits.insert(character, at: digits.startIndex)
+            } else if isNumberSeparator(character) {
+                continue
+            } else {
+                break
+            }
+        }
+        return (digits, !digits.isEmpty)
+    }
+
+    /// Digit strings of each number-like run in `completion`, with the first run joined to the
+    /// open number before the caret.
+    private static func numberRuns(in completion: String, carriedDigits: String, carryOpen: Bool) -> [String] {
+        var runs: [String] = []
+        var current = carryOpen ? carriedDigits : ""
+        var pendingSeparators = 0
+        for character in completion {
+            if character.isASCIIDigit {
+                current.append(character)
+                pendingSeparators = 0
+            } else if isNumberSeparator(character), !current.isEmpty, pendingSeparators < 2 {
+                pendingSeparators += 1
+            } else {
+                if !current.isEmpty { runs.append(current) }
+                current = ""
+                pendingSeparators = 0
+            }
+        }
+        if !current.isEmpty { runs.append(current) }
+        return runs
+    }
+}
+
+private extension Character {
+    var isASCIIDigit: Bool { isASCII && isNumber }
 }
