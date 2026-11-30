@@ -126,11 +126,8 @@ nonisolated enum CompletionSeamGuard {
         precedingText: String, completion: String, isFinal: Bool,
         spellingAssessment: (String) -> SpellingAssessment
     ) -> PresentationDecision {
-        if introducesJunkPunctuationRun(precedingText: precedingText, completion: completion) {
-            return .suppress(.junkPunctuationRun)
-        }
-        if introducesInventedNumber(precedingText: precedingText, completion: completion) {
-            return .suppress(.inventedNumber)
+        if let reason = contentSuppression(precedingText: precedingText, completion: completion) {
+            return .suppress(reason)
         }
         guard !completion.isEmpty else { return .wait }
         let prefix = CaretWordContext.unfinishedWord(in: precedingText)
@@ -388,6 +385,17 @@ nonisolated enum CompletionSeamGuard {
                 return false
             }
         }
+    }
+
+    /// Suppressions that depend only on the text, never on spelling: junk runs and invented numbers.
+    private static func contentSuppression(precedingText: String, completion: String) -> Verdict? {
+        if introducesJunkPunctuationRun(precedingText: precedingText, completion: completion) {
+            return .junkPunctuationRun
+        }
+        if introducesInventedNumber(precedingText: precedingText, completion: completion) {
+            return .inventedNumber
+        }
+        return nil
     }
 
     /// Digits in one phone-number-like run (spaces, dashes, dots, parentheses and `+` may separate

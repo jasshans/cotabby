@@ -796,6 +796,8 @@ extension SuggestionCoordinator {
         )
     }
 
+    // One case per suppression reason; a flat mapping, not branching logic.
+    // swiftlint:disable:next cyclomatic_complexity
     private static func seamSuppressionReason(for verdict: CompletionSeamGuard.Verdict) -> String {
         switch verdict {
         case .seamMisspelling:
