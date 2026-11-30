@@ -119,6 +119,59 @@ final class InputMonitor {
     private var toggleTap: CFMachPort?
     private var toggleRunLoopSource: CFRunLoopSource?
 
+    /// Read by the consuming taps on `ActiveTapThread` so ordinary keys never wait for the main actor.
+    nonisolated let fastPath = ActiveTapFastPathState()
+
+    /// Copies the settings the consuming taps classify keys with. Cheap; called on every observed key
+    /// and on every tap state change so binding edits reach the background taps immediately.
+    func refreshFastPathSnapshot() {
+        fastPath.update(ActiveTapFastPathSnapshot(
+            acceptKeyCode: acceptanceBindingProvider().keyCode,
+            fullAcceptKeyCode: fullAcceptanceBindingProvider().keyCode,
+            toggleKeyCode: globalToggleKeyCodeProvider(),
+            captureActive: captureInterceptionActive
+        ))
+    }
+
+    /// Background-thread entry for the consuming taps. Keys Ghostype cannot consume pass at once;
+    /// the rest are decided on the main actor within `ActiveTapMainActorGate.mainThreadBudget`.
+    nonisolated func dispatchActiveTap(
+        isToggleTap: Bool,
+        type: CGEventType,
+        event: CGEvent
+    ) -> Unmanaged<CGEvent>? {
+        guard type == .keyDown else {
+            // Timeout/user-input disables only need a re-enable; never block on them.
+            DispatchQueue.main.async { [weak self] in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    if isToggleTap {
+                        _ = self.handleToggleTap(type: type, event: event)
+                    } else {
+                        _ = self.handleAcceptTap(type: type, event: event)
+                    }
+                }
+            }
+            return Unmanaged.passUnretained(event)
+        }
+        let keyCode = CGKeyCode(event.getIntegerValueField(.keyboardEventKeycode))
+        let snapshot = fastPath.read()
+        let needsMain = isToggleTap
+            ? snapshot.toggleTapNeedsMainActor(keyCode: keyCode)
+            : snapshot.acceptTapNeedsMainActor(keyCode: keyCode, flags: event.flags)
+        guard needsMain else {
+            return Unmanaged.passUnretained(event)
+        }
+        let consume = ActiveTapMainActorGate.run(fallback: false) { [weak self] in
+            guard let self else { return false }
+            let result = isToggleTap
+                ? self.handleToggleTap(type: type, event: event)
+                : self.handleAcceptTap(type: type, event: event)
+            return result == nil
+        }
+        return consume ? nil : Unmanaged.passUnretained(event)
+    }
+
     /// Tracks whether the consuming tap currently owns accept-key semantics. This is separate
     /// from "a suggestion exists": the observer should only suppress accept-key callbacks when a
     /// real default tap can make the consume/pass-through decision for that same physical key.
@@ -194,6 +247,7 @@ final class InputMonitor {
     /// environment whenever the user changes or clears the toggle hotkey, so the tap's lifetime
     /// tracks "binding exists" without paying for it when nothing is bound.
     func refreshToggleTap() {
+        refreshFastPathSnapshot()
         guard permissionProvider() else {
             destroyToggleTap()
             return
@@ -253,6 +307,7 @@ final class InputMonitor {
         // this synchronously (even on teardown) lets the fail-open preflight resume passing keys
         // through immediately.
         isAcceptTapOwningAcceptKeys = wantsTap && suggestionInterceptionActive
+        refreshFastPathSnapshot()
         acceptTapStateGeneration &+= 1
         if wantsTap {
             installAcceptTapIfNeeded()
@@ -345,9 +400,7 @@ final class InputMonitor {
             }
 
             let monitor = Unmanaged<InputMonitor>.fromOpaque(userInfo).takeUnretainedValue()
-            return MainActor.assumeIsolated {
-                monitor.handleAcceptTap(type: type, event: event)
-            }
+            return monitor.dispatchActiveTap(isToggleTap: false, type: type, event: event)
         }
 
         // Tail-append so this tap runs *after* the head-inserted observer. The observer is
@@ -371,8 +424,9 @@ final class InputMonitor {
         let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
         acceptRunLoopSource = source
 
+        refreshFastPathSnapshot()
         if let source {
-            CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
+            CFRunLoopAddSource(ActiveTapThread.shared.runLoop, source, .commonModes)
         }
 
         CGEvent.tapEnable(tap: tap, enable: true)
@@ -413,9 +467,7 @@ final class InputMonitor {
             }
 
             let monitor = Unmanaged<InputMonitor>.fromOpaque(userInfo).takeUnretainedValue()
-            return MainActor.assumeIsolated {
-                monitor.handleToggleTap(type: type, event: event)
-            }
+            return monitor.dispatchActiveTap(isToggleTap: true, type: type, event: event)
         }
 
         // Head-inserted so the toggle hotkey is decided before any other tap (including the accept
@@ -439,8 +491,9 @@ final class InputMonitor {
         let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
         toggleRunLoopSource = source
 
+        refreshFastPathSnapshot()
         if let source {
-            CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
+            CFRunLoopAddSource(ActiveTapThread.shared.runLoop, source, .commonModes)
         }
 
         CGEvent.tapEnable(tap: tap, enable: true)
@@ -464,7 +517,7 @@ final class InputMonitor {
             return
         }
         if let source = acceptRunLoopSource {
-            CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes)
+            CFRunLoopRemoveSource(ActiveTapThread.shared.runLoop, source, .commonModes)
         }
         acceptRunLoopSource = nil
 
@@ -481,7 +534,7 @@ final class InputMonitor {
             return
         }
         if let source = toggleRunLoopSource {
-            CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes)
+            CFRunLoopRemoveSource(ActiveTapThread.shared.runLoop, source, .commonModes)
         }
         toggleRunLoopSource = nil
 
@@ -544,6 +597,7 @@ final class InputMonitor {
     /// Internal so tests can lock down which tap owns acceptance without installing real global
     /// event taps.
     func handleObserverTap(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
+        refreshFastPathSnapshot()
         switch type {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
             CotabbyLogger.app.warning("Observer tap was disabled by system (\(Self.disableReason(type))), re-enabling")
