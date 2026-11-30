@@ -806,6 +806,8 @@ extension SuggestionCoordinator {
             return "leadingWordMisspelling"
         case .junkPunctuationRun:
             return "seamJunkPunctuationRun"
+        case .inventedNumber:
+            return "inventedNumber"
         case .allow:
             return "unknownSeamGuardSuppression"
         }
