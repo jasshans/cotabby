@@ -13,8 +13,11 @@ import Foundation
 /// full-accept, cycle, global toggle, or anything while an emoji/macro capture is open) visit the
 /// main actor, and even those give up after `mainThreadBudget` instead of freezing the keyboard.
 
+/// All types here are `nonisolated`: the project defaults to MainActor isolation, and these run on
+/// the tap thread, where a MainActor-isolated call would trap.
+
 /// Thread-safe copy of the few settings the active taps need to classify a key without the main actor.
-struct ActiveTapFastPathSnapshot: Equatable, Sendable {
+nonisolated struct ActiveTapFastPathSnapshot: Equatable, Sendable {
     var acceptKeyCode: CGKeyCode = 48
     var fullAcceptKeyCode: CGKeyCode = CGKeyCode(UInt16.max)
     var toggleKeyCode: CGKeyCode = CGKeyCode(UInt16.max)
@@ -43,7 +46,7 @@ struct ActiveTapFastPathSnapshot: Equatable, Sendable {
 }
 
 /// Lock-protected holder for `ActiveTapFastPathSnapshot`, written on main and read on the tap thread.
-final class ActiveTapFastPathState: @unchecked Sendable {
+nonisolated final class ActiveTapFastPathState: @unchecked Sendable {
     private let lock = NSLock()
     private var snapshot = ActiveTapFastPathSnapshot()
 
@@ -65,7 +68,7 @@ final class ActiveTapFastPathState: @unchecked Sendable {
 /// If the main thread does not pick the work up in time, the key passes through unchanged and the
 /// late block is cancelled before it runs, so a slow app never freezes typing and a timed-out Tab is
 /// never both delivered to the host and accepted.
-enum ActiveTapMainActorGate {
+nonisolated enum ActiveTapMainActorGate {
     static let mainThreadBudget: TimeInterval = 0.25
 
     /// Returns the block's answer, or `fallback` when the budget runs out first.
@@ -120,7 +123,7 @@ enum ActiveTapMainActorGate {
 }
 
 /// One background thread with its own run loop that hosts the consuming event taps.
-final class ActiveTapThread: @unchecked Sendable {
+nonisolated final class ActiveTapThread: @unchecked Sendable {
     static let shared = ActiveTapThread()
 
     private let ready = DispatchSemaphore(value: 0)

@@ -4,7 +4,7 @@ import XCTest
 
 /// Typing must never wait for Ghostype's main thread: ordinary letters are answered by the
 /// background tap, and only keys Ghostype might consume visit the main actor, within a budget.
-final class ActiveTapFastPathTests: XCTestCase {
+nonisolated final class ActiveTapFastPathTests: XCTestCase {
     private let letterA: CGKeyCode = 0
     private let tab: CGKeyCode = 48
     private let space: CGKeyCode = 49
@@ -40,40 +40,62 @@ final class ActiveTapFastPathTests: XCTestCase {
         XCTAssertFalse(snapshot.toggleTapNeedsMainActor(keyCode: letterA))
     }
 
+    /// Lock-protected results shared between the background caller and the test thread.
+    private final class Results: @unchecked Sendable {
+        private let lock = NSLock()
+        private var values: (answer: Bool, bodyRan: Bool, elapsed: TimeInterval) = (true, false, 0)
+        func set(answer: Bool, elapsed: TimeInterval) {
+            lock.lock()
+            values.answer = answer
+            values.elapsed = elapsed
+            lock.unlock()
+        }
+        func markBodyRan() {
+            lock.lock()
+            values.bodyRan = true
+            lock.unlock()
+        }
+        var snapshot: (answer: Bool, bodyRan: Bool, elapsed: TimeInterval) {
+            lock.lock()
+            defer { lock.unlock() }
+            return values
+        }
+    }
+
     /// A busy main thread must not hold a key longer than the budget, and the late decision must
     /// not run afterwards (otherwise a Tab could be both typed and accepted).
     func testBusyMainThreadFallsBackAndCancelsLateWork() {
-        let finished = expectation(description: "gate returned")
-        var answer = true
-        var bodyRan = false
-        var elapsed: TimeInterval = 0
+        let results = Results()
+        let finished = DispatchSemaphore(value: 0)
         DispatchQueue.global(qos: .userInteractive).async {
             let start = Date()
-            answer = ActiveTapMainActorGate.run(budget: 0.05, fallback: false) {
-                bodyRan = true
+            let answer = ActiveTapMainActorGate.run(budget: 0.05, fallback: false) {
+                results.markBodyRan()
                 return true
             }
-            elapsed = Date().timeIntervalSince(start)
-            finished.fulfill()
+            results.set(answer: answer, elapsed: Date().timeIntervalSince(start))
+            finished.signal()
         }
-        Thread.sleep(forTimeInterval: 0.3) // main thread busy
-        wait(for: [finished], timeout: 2)
+        // Keep the main thread busy well past the budget.
+        XCTAssertEqual(finished.wait(timeout: .now() + 2), .success)
         let drained = expectation(description: "main drained")
         DispatchQueue.main.async { drained.fulfill() }
         wait(for: [drained], timeout: 2)
-        XCTAssertFalse(answer)
-        XCTAssertFalse(bodyRan)
-        XCTAssertLessThan(elapsed, 0.25)
+        let values = results.snapshot
+        XCTAssertFalse(values.answer)
+        XCTAssertFalse(values.bodyRan)
+        XCTAssertLessThan(values.elapsed, 0.25)
     }
 
     func testIdleMainThreadReturnsDecision() {
+        let results = Results()
         let finished = expectation(description: "gate returned")
-        var answer = false
         DispatchQueue.global().async {
-            answer = ActiveTapMainActorGate.run(fallback: false) { true }
+            let answer = ActiveTapMainActorGate.run(fallback: true) { false }
+            results.set(answer: answer, elapsed: 0)
             finished.fulfill()
         }
         wait(for: [finished], timeout: 2)
-        XCTAssertTrue(answer)
+        XCTAssertFalse(results.snapshot.answer)
     }
 }
