@@ -1645,13 +1645,15 @@ final class OverlayController: SuggestionOverlayControlling {
     ) -> ClosedRange<CGFloat>? {
         GhostWrapBandPolicy.band(
             Self.placementSurface(for: geometry).wrapBandInput(
-                caretRect: geometry.caretRect,
-                elementFrame: geometry.elementFrameRect,
-                inputFrame: geometry.inputFrameRect,
-                lineLeft: geometry.hostTextMetrics?.lineRect?.minX,
-                lineRight: geometry.hostTextMetrics?.lineRect?.maxX,
-                isCaretAtEndOfLine: geometry.isCaretAtEndOfLine,
-                screenVisibleFrame: screenVisibleFrame ?? targetScreenVisibleFrame(for: geometry.caretRect)
+                GhostWrapBandPolicy.Input(
+                    caretRect: geometry.caretRect,
+                    elementFrame: geometry.elementFrameRect,
+                    inputFrame: geometry.inputFrameRect,
+                    lineLeft: geometry.hostTextMetrics?.lineRect?.minX,
+                    screenVisibleFrame: screenVisibleFrame ?? targetScreenVisibleFrame(for: geometry.caretRect),
+                    lineRight: geometry.hostTextMetrics?.lineRect?.maxX
+                ),
+                isCaretAtEndOfLine: geometry.isCaretAtEndOfLine
             )
         )
     }

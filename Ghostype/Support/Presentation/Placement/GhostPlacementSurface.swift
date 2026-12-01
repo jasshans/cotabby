@@ -47,21 +47,16 @@ nonisolated struct GhostPlacementSurface: Equatable {
     /// The wrap band input for this surface: every app goes through the same band policy, with
     /// only the frame and line-edge trust varying by kind.
     func wrapBandInput(
-        caretRect: CGRect,
-        elementFrame: CGRect?,
-        inputFrame: CGRect?,
-        lineLeft: CGFloat?,
-        lineRight: CGFloat?,
-        isCaretAtEndOfLine: Bool,
-        screenVisibleFrame: CGRect
+        _ input: GhostWrapBandPolicy.Input,
+        isCaretAtEndOfLine: Bool
     ) -> GhostWrapBandPolicy.Input {
         GhostWrapBandPolicy.Input(
-            caretRect: caretRect,
-            elementFrame: trustsElementFrameForWrap ? elementFrame : nil,
-            inputFrame: inputFrame,
-            lineLeft: lineLeft,
-            screenVisibleFrame: screenVisibleFrame,
-            lineRight: isCaretAtEndOfLine && trustsElementFrameForWrap ? lineRight : nil
+            caretRect: input.caretRect,
+            elementFrame: trustsElementFrameForWrap ? input.elementFrame : nil,
+            inputFrame: input.inputFrame,
+            lineLeft: input.lineLeft,
+            screenVisibleFrame: input.screenVisibleFrame,
+            lineRight: isCaretAtEndOfLine && trustsElementFrameForWrap ? input.lineRight : nil
         )
     }
 }
