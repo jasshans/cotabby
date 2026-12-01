@@ -853,7 +853,7 @@ final class OverlayController: SuggestionOverlayControlling {
         HostFaceMemory.Key(
             bundleIdentifier: geometry.bundleIdentifier,
             urlString: geometry.focusedURLString,
-            isBrowser: BrowserAppDetector.isBrowser(bundleIdentifier: geometry.bundleIdentifier),
+            isBrowser: Self.placementSurface(for: geometry).remembersStylePerSite,
             reportedSize: geometry.resolvedFieldStyle?.fontPointSize,
             caretHeight: geometry.caretRect.height,
             sizeMultiplier: ghostTextSizeMultiplier
@@ -1000,7 +1000,7 @@ final class OverlayController: SuggestionOverlayControlling {
         // (Verdana at 14 fits Anthropic Sans at 15.4 within a percent) that flashed Verdana and
         // Georgia between samples (2026-09-10). Such a field takes the honest stand-in, the system
         // face scaled to its own width, until the pixel match names the bundled face.
-        if geometry.isWebContentField, !BrowserAppDetector.isBrowser(bundleIdentifier: geometry.bundleIdentifier),
+        if Self.placementSurface(for: geometry).mayBundleHostFonts,
            !hostBundledFonts.candidateFontNames(forBundleIdentifier: geometry.bundleIdentifier).isEmpty {
             unavailableNamedFaceFields.insert(identity)
         }
@@ -1284,7 +1284,7 @@ final class OverlayController: SuggestionOverlayControlling {
         let matchTypeface = !Self.hostNamesFace(geometry) && Self.acceptsPixelMatch(resolution.provenance)
         // A browser's bundle holds no page fonts; an Electron app's holds the faces its editor
         // is set in (Claude's composer: Anthropic Sans), which no installed candidate approximates.
-        let isAppWebField = geometry.isWebContentField && !BrowserAppDetector.isBrowser(bundleIdentifier: geometry.bundleIdentifier)
+        let isAppWebField = Self.placementSurface(for: geometry).mayBundleHostFonts
         let hostFontNames = matchTypeface && isAppWebField
             ? hostBundledFonts.candidateFontNames(forBundleIdentifier: geometry.bundleIdentifier)
             : []
@@ -1643,22 +1643,22 @@ final class OverlayController: SuggestionOverlayControlling {
         for geometry: SuggestionOverlayGeometry,
         screenVisibleFrame: CGRect? = nil
     ) -> ClosedRange<CGFloat>? {
-        let isCodeEditor = AppSurfaceClassifier.classify(
-            bundleIdentifier: geometry.bundleIdentifier,
-            isIntegratedTerminal: false
-        ) == .codeEditor
-        return GhostWrapBandPolicy.band(
-            GhostWrapBandPolicy.Input(
+        GhostWrapBandPolicy.band(
+            Self.placementSurface(for: geometry).wrapBandInput(
                 caretRect: geometry.caretRect,
-                elementFrame: isCodeEditor ? nil : geometry.elementFrameRect,
+                elementFrame: geometry.elementFrameRect,
                 inputFrame: geometry.inputFrameRect,
                 lineLeft: geometry.hostTextMetrics?.lineRect?.minX,
-                screenVisibleFrame: screenVisibleFrame ?? targetScreenVisibleFrame(for: geometry.caretRect),
-                lineRight: geometry.isCaretAtEndOfLine && !isCodeEditor
-                    ? geometry.hostTextMetrics?.lineRect?.maxX
-                    : nil
+                lineRight: geometry.hostTextMetrics?.lineRect?.maxX,
+                isCaretAtEndOfLine: geometry.isCaretAtEndOfLine,
+                screenVisibleFrame: screenVisibleFrame ?? targetScreenVisibleFrame(for: geometry.caretRect)
             )
         )
+    }
+
+    /// The single per-app placement classification (see `GhostPlacementSurface`).
+    private static func placementSurface(for geometry: SuggestionOverlayGeometry) -> GhostPlacementSurface {
+        GhostPlacementSurface(bundleIdentifier: geometry.bundleIdentifier, isWebContentField: geometry.isWebContentField)
     }
 
     private func renderInline(_ session: InlineSession) {
