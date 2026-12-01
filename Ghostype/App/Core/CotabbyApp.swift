@@ -32,9 +32,8 @@ struct CotabbyApp: App {
                     appDelegate.settingsCoordinator.showSettings()
                 },
                 onReportFeedback: {
-                    // Reports belong with this fork's source and releases.
-                    let feedbackURL = "https://github.com/jasshans/cotabby/issues"
-                    guard let baseURL = URL(string: feedbackURL) else {
+                    // Reports belong with the project's own repository and releases.
+                    guard let baseURL = ProjectLinks.issues else {
                         return
                     }
                     // Attach host details so the landing form can pre-fill the Environment block

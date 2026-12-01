@@ -385,11 +385,11 @@ struct HomePaneView: View {
         HStack(spacing: 6) {
             Text("Free & open source")
             footerDot
-            if let repoURL = URL(string: "https://github.com/jasshans/cotabby") {
+            if let repoURL = ProjectLinks.repository {
                 Link("GitHub", destination: repoURL)
             }
             footerDot
-            if let supportURL = URL(string: "https://github.com/jasshans/cotabby/issues") {
+            if let supportURL = ProjectLinks.repository {
                 Link(destination: supportURL) {
                     Label("Contribute", systemImage: "person.2")
                         .labelStyle(.titleAndIcon)
@@ -397,8 +397,8 @@ struct HomePaneView: View {
                 }
             }
             footerDot
-            if let wikiURL = URL(string: "https://github.com/jasshans/cotabby/blob/main/CONTRIBUTING.md") {
-                Link("Contributor Guide", destination: wikiURL)
+            if let guideURL = ProjectLinks.repository {
+                Link("Contributor Guide", destination: guideURL)
             }
         }
         .font(.caption)
