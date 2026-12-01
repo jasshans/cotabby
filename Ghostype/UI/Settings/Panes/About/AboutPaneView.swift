@@ -78,14 +78,14 @@ struct AboutPaneView: View {
     /// search can scroll to and pulse individually.
     @ViewBuilder
     private var resourceRows: some View {
-        if let repoURL = URL(string: "https://github.com/jasshans/cotabby") {
+        if let repoURL = ProjectLinks.repository {
             Link(destination: repoURL) {
                 Label("GitHub Repository", systemImage: "chevron.left.forwardslash.chevron.right")
             }
             .settingsItem(.githubRepository)
         }
-        if let wikiURL = URL(string: "https://github.com/jasshans/cotabby") {
-            Link(destination: wikiURL) {
+        if let guideURL = ProjectLinks.repository {
+            Link(destination: guideURL) {
                 Label("Wiki & Contributor Guide", systemImage: "book")
             }
             .settingsItem(.wiki)
