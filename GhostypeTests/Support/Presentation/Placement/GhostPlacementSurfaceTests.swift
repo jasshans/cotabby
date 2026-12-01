@@ -24,13 +24,15 @@ final class GhostPlacementSurfaceTests: XCTestCase {
     ) -> ClosedRange<CGFloat> {
         GhostWrapBandPolicy.band(
             placement.wrapBandInput(
-                caretRect: CGRect(x: caretX, y: 300, width: 1, height: 16),
-                elementFrame: element,
-                inputFrame: input,
-                lineLeft: lineLeft,
-                lineRight: lineRight,
-                isCaretAtEndOfLine: atEnd,
-                screenVisibleFrame: screen
+                GhostWrapBandPolicy.Input(
+                    caretRect: CGRect(x: caretX, y: 300, width: 1, height: 16),
+                    elementFrame: element,
+                    inputFrame: input,
+                    lineLeft: lineLeft,
+                    screenVisibleFrame: screen,
+                    lineRight: lineRight
+                ),
+                isCaretAtEndOfLine: atEnd
             )
         )
     }
