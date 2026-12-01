@@ -90,13 +90,13 @@ final class LlamaSuggestionEngine {
     /// and the tracker only records the prompt after the native decode actually succeeded.
     func prewarm(for request: SuggestionRequest) async {
         inflightPrewarmTask?.cancel()
-        let cachedPrefixBytes = Self.reusablePrefixBytes(for: request)
+        let caretPrefixStartBytes = Self.caretPrefixStartBytes(for: request)
         let options = Self.makeGenerationOptions(for: request)
         let task = Task { [runtimeManager] in
             do {
                 try await runtimeManager.prefill(
                     prompt: request.prompt,
-                    cachedPrefixBytes: cachedPrefixBytes,
+                    cachedPrefixBytes: caretPrefixStartBytes,
                     options: options
                 )
             } catch {
@@ -134,13 +134,13 @@ final class LlamaSuggestionEngine {
             inflightPrewarmTask = nil
 
             let startTime = Date()
-            let cachedPrefixBytes = Self.reusablePrefixBytes(for: request)
-            let hintDesc = String(cachedPrefixBytes)
+            let caretPrefixStartBytes = Self.caretPrefixStartBytes(for: request)
+            let hintDesc = String(caretPrefixStartBytes)
             CotabbyLogger.suggestion.debug(
                 "Llama generating",
                 metadata: baseMetadata.merging([
                     "prompt_bytes": .stringConvertible(request.prompt.count),
-                    "cache_hint_bytes": .string(hintDesc),
+                    "caret_prefix_start_bytes": .string(hintDesc),
                     "max_tokens": .stringConvertible(request.maxPredictionTokens)
                 ]) { _, new in new }
             )
@@ -149,7 +149,7 @@ final class LlamaSuggestionEngine {
             if let onPartial {
                 output = try await runtimeManager.generate(
                     prompt: request.prompt,
-                    cachedPrefixBytes: cachedPrefixBytes,
+                    cachedPrefixBytes: caretPrefixStartBytes,
                     options: options,
                     onPartialRawText: { raw in
                         // Decode-thread callback; normalization and delivery hop to the main
@@ -174,7 +174,7 @@ final class LlamaSuggestionEngine {
             } else {
                 output = try await runtimeManager.generate(
                     prompt: request.prompt,
-                    cachedPrefixBytes: cachedPrefixBytes,
+                    cachedPrefixBytes: caretPrefixStartBytes,
                     options: options
                 )
             }
@@ -220,7 +220,7 @@ final class LlamaSuggestionEngine {
                     "suppression_reason": .string(suppressionReason),
                     "avg_logprob": .string(averageLogprobDescription),
                     "latency_ms": .stringConvertible(latencyMs),
-                    "cache_hint_bytes": .string(hintDesc),
+                    "caret_prefix_start_bytes": .string(hintDesc),
                     "max_tokens": .stringConvertible(request.maxPredictionTokens)
                 ]) { _, new in new }
             )
@@ -322,11 +322,13 @@ final class LlamaSuggestionEngine {
 }
 
 extension LlamaSuggestionEngine: SuggestionGenerating {
-    /// The whole prompt is offered for reuse; `LlamaRuntimeCore` keeps only the bytes and tokens
-    /// that match what it last decoded under the same sampling fingerprint. A Swift-side tracker
-    /// used to narrow this by field frame and by the last *finished* request, which zeroed reuse
-    /// whenever a field grew a line or typing cancelled requests, forcing ~1s full prefills.
-    static func reusablePrefixBytes(for request: SuggestionRequest) -> Int {
-        request.prompt.utf8.count
+    /// Returns the byte boundary between the conditioning preface and the exact caret text at the
+    /// end of the rendered prompt. The runtime uses it only if an oversized prompt needs trimming;
+    /// ordinary cache reuse still comes from validating the actual token prefix.
+    static func caretPrefixStartBytes(for request: SuggestionRequest) -> Int {
+        guard request.prompt.hasSuffix(request.prefixText) else {
+            return request.prompt.utf8.count
+        }
+        return request.prompt.utf8.count - request.prefixText.utf8.count
     }
 }
