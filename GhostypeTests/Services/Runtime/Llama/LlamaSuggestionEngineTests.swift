@@ -3,9 +3,7 @@ import XCTest
 @testable import Ghostype
 
 /// Locks how `LlamaSuggestionEngine` translates a `SuggestionRequest` into runtime calls: the
-/// sampling options it hands the runtime, and when it advertises a KV reuse hint. The options
-/// matter because the runtime validates cache reuse against their fingerprint; the hint matters
-/// because advertising reuse the native cache cannot back would decode against stale state.
+/// sampling options it hands the runtime and the caret boundary used only for safe overflow trims.
 @MainActor
 final class LlamaSuggestionEngineTests: XCTestCase {
     func test_generationOptions_mapRequestKnobsAndFieldShape() async throws {
@@ -60,9 +58,20 @@ final class LlamaSuggestionEngineTests: XCTestCase {
         XCTAssertEqual(runtime.prefilledOptions.count, 1)
     }
 
-    /// The engine offers the whole prompt for reuse on every request; the native core decides how
-    /// much actually matches. A genuine failure still resets the native cache; a cancel does not.
-    func test_everyRequestOffersTheWholePromptAndOnlyFailuresReset() async throws {
+    func test_reuseBoundaryMarksTheCaretPrefixInsideTheRenderedPrompt() {
+        let request = CotabbyTestFixtures.suggestionRequest(
+            prefixText: "typed",
+            prompt: "stable context\n\ntyped"
+        )
+
+        XCTAssertEqual(
+            LlamaSuggestionEngine.caretPrefixStartBytes(for: request),
+            "stable context\n\n".utf8.count
+        )
+    }
+
+    /// A bare caret prefix starts at byte zero; a genuine failure resets cache, a cancel does not.
+    func test_everyRequestOffersTheCaretBoundaryAndOnlyFailuresReset() async throws {
         let runtime = RecordingRuntime()
         let engine = LlamaSuggestionEngine(runtimeManager: runtime)
         let first = CotabbyTestFixtures.suggestionRequest(prefixText: "Hello", prompt: "Hello")
@@ -77,7 +86,7 @@ final class LlamaSuggestionEngineTests: XCTestCase {
         runtime.generateError = nil
         _ = try await engine.generateSuggestion(for: extended)
 
-        XCTAssertEqual(runtime.cachedPrefixHints, [5, 8, 8, 8])
+        XCTAssertEqual(runtime.cachedPrefixHints, [0, 0, 0, 0])
         XCTAssertEqual(runtime.resetCount, 1)
     }
 }

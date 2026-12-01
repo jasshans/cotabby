@@ -5,8 +5,7 @@ import XCTest
 /// Tests for the llama half of prewarm-on-focus: a focus change used to leave the llama engine's
 /// `prewarm` as the protocol no-op while the focus reset destroyed the native sequence, so the
 /// first suggestion in every field paid the full cold prompt decode. These pin the new contract:
-/// prewarm prefills through the runtime. Whether that prefill can be reused is the native core's
-/// call (it compares against what it actually decoded), so the engine always offers the whole prompt.
+/// prewarm prefills through the runtime and shares the caret boundary with the next generation.
 @MainActor
 final class LlamaSuggestionEnginePrewarmTests: XCTestCase {
 
@@ -22,8 +21,8 @@ final class LlamaSuggestionEnginePrewarmTests: XCTestCase {
         _ = try await engine.generateSuggestion(for: request)
         XCTAssertEqual(
             runtime.generateCachedPrefixBytes,
-            ["hello wor".utf8.count],
-            "A successful prefill should let the next identical-context request advertise full reuse."
+            [0],
+            "A bare caret prefix starts at byte zero in the prompt."
         )
     }
 

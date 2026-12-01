@@ -131,6 +131,26 @@ final class LlamaRuntimeCoreIntegrationTests: XCTestCase {
         }
     }
 
+    func testOverBudgetPromptKeepsCaretPrefixAndReusesItUntilNextTrimChunk() throws {
+        let core = try makeCore()
+        defer { core.shutdown() }
+
+        let preface = String(repeating: "日", count: 800)
+        let typed = String(repeating: "word ", count: 650)
+        let boundary = preface.utf8.count + "\n\n".utf8.count
+        let prompt = preface + "\n\n" + typed
+
+        _ = try core.generate(prompt: prompt, cachedPrefixBytes: boundary, options: options)
+        let extended = prompt + "again"
+        _ = try core.generate(prompt: extended, cachedPrefixBytes: boundary, options: options)
+
+        XCTAssertGreaterThan(
+            core.lastReusedPromptTokens,
+            800,
+            "The stable preface and retained caret text should reuse KV while the chunk start is unchanged."
+        )
+    }
+
     /// A different output budget or sampler setting must not discard the cached prompt: the budget
     /// lives in the Swift loop and the sampler chain is swapped in place. The reused request must
     /// still sample exactly like a fresh sequence built with the new settings.

@@ -287,7 +287,15 @@ enum LlamaEvalRuntime {
     /// Copy product tuning while fixing only the sampling seed. Both eval suites share this so
     /// an A/B run compares prompt/cache changes without a different random sequence per case.
     static var configuration: SuggestionConfiguration {
-        let defaults = SuggestionConfiguration.standard
+        var defaults = SuggestionConfiguration.standard
+        // Opt-in overrides let the same fixed cases compare a lower speed-pane budget without
+        // changing the app's shipped defaults or the user's saved settings.
+        if let value = ProcessInfo.processInfo.environment["COTABBY_EVAL_PROMPT_TOKENS"].flatMap(Int.init) {
+            defaults.llamaPromptTokenBudget = min(defaults.llamaPromptTokenBudget, value)
+        }
+        if let value = ProcessInfo.processInfo.environment["COTABBY_EVAL_SCREEN_CHARACTERS"].flatMap(Int.init) {
+            defaults.maxScreenCharacters = min(defaults.maxScreenCharacters, max(0, value))
+        }
         return SuggestionConfiguration(
             maxPredictionTokens: defaults.maxPredictionTokens, debounceMilliseconds: defaults.debounceMilliseconds,
             temperature: defaults.temperature, topK: defaults.topK, topP: defaults.topP, minP: defaults.minP,
@@ -295,7 +303,9 @@ enum LlamaEvalRuntime {
             maxPrefixWords: defaults.maxPrefixWords, maxPrefixCharacters: defaults.maxPrefixCharacters,
             maxPrefixWordsFoundationModel: defaults.maxPrefixWordsFoundationModel,
             maxPrefixCharactersFoundationModel: defaults.maxPrefixCharactersFoundationModel,
-            maxSuffixCharacters: defaults.maxSuffixCharacters, llamaPromptTokenBudget: defaults.llamaPromptTokenBudget,
+            maxSuffixCharacters: defaults.maxSuffixCharacters,
+            llamaPromptTokenBudget: defaults.llamaPromptTokenBudget,
+            maxScreenCharacters: defaults.maxScreenCharacters,
             defaultUserName: defaults.defaultUserName,
             // Share the explicit harness length with the typing replay; otherwise a 4–7-word
             // campaign silently measures streaming with the older 12–20-word default.

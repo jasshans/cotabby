@@ -105,8 +105,8 @@ final class LlamaRuntimeManager: ObservableObject {
     }
 
     /// Forwards one generation request to the runtime core after ensuring preparation.
-    /// `cachedPrefixBytes` is a caller-provided reuse hint, not a correctness guarantee; the core
-    /// still validates the token prefix before trusting any native KV state.
+    /// `cachedPrefixBytes` marks where the caret text starts in the rendered prompt. It is used
+    /// only for safe overflow trimming; actual KV reuse still validates the token prefix.
     func generate(
         prompt: String,
         cachedPrefixBytes: Int? = nil,

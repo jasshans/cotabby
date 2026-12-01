@@ -329,7 +329,7 @@ nonisolated final class LlamaRuntimeCore: @unchecked Sendable {
                 "kind": .string(kind),
                 "prompt_tokens": .stringConvertible(allPromptTokens.count),
                 "max_tokens": .stringConvertible(options.maxPredictionTokens),
-                "cached_prefix_bytes": .string(cachedPrefixBytes.map(String.init) ?? "none")
+                "caret_prefix_start_bytes": .string(cachedPrefixBytes.map(String.init) ?? "none")
             ]
         )
 
@@ -350,9 +350,26 @@ nonisolated final class LlamaRuntimeCore: @unchecked Sendable {
         // matches the cached one and reuse simply finds nothing in common; no flag is needed.
         let maxPromptTokens = max(1, preparedRuntime.contextWindowTokens
             - options.maxPredictionTokens - healingPrefix.count)
+        // The byte boundary comes from the renderer's exact caret suffix. Token pieces locate a
+        // safe cut without splitting a token that happens to cross the boundary.
+        let caretPrefixStartIndex: Int?
+        if let prefaceByteCount = cachedPrefixBytes, prefaceByteCount <= promptBytes.count {
+            caretPrefixStartIndex = PromptTokenWindow.caretPrefixStartIndex(
+                tokens: tokens,
+                prefaceByteCount: prefaceByteCount,
+                piece: { Array(engine.tokenPiece($0)) }
+            )
+        } else {
+            caretPrefixStartIndex = nil
+        }
+        let boundedTokens = PromptTokenWindow.trim(
+            tokens,
+            maximumCount: maxPromptTokens,
+            caretPrefixStartIndex: caretPrefixStartIndex
+        )
         return PreparedPrompt(
             promptBytes: promptBytes,
-            promptTokens: Array(tokens.suffix(maxPromptTokens)),
+            promptTokens: boundedTokens,
             healingPrefix: healingPrefix,
             fingerprint: SamplingFingerprint(options: options)
         )
