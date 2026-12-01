@@ -1061,9 +1061,8 @@ struct SuggestionSettingsStore {
     }
 
     private func loadUserSnippets() -> [UserSnippet] {
-        guard let data = userDefaults.data(forKey: Self.userSnippetsDefaultsKey),
-              let snippets = try? JSONDecoder().decode([UserSnippet].self, from: data)
-        else { return [] }
+        guard let data = userDefaults.data(forKey: Self.userSnippetsDefaultsKey) else { return [] }
+        let snippets = TolerantListDecoder.decode(UserSnippet.self, from: data, label: "snippet")
         return UserSnippetCatalog.normalize(snippets)
     }
 
@@ -1140,11 +1139,8 @@ struct SuggestionSettingsStore {
     // MARK: - Disabled-app rule decoding
 
     private func loadAppRules(forKey key: String) -> [DisabledApplicationRule] {
-        guard let data = userDefaults.data(forKey: key),
-              let decodedRules = try? JSONDecoder().decode([DisabledApplicationRule].self, from: data)
-        else {
-            return []
-        }
+        guard let data = userDefaults.data(forKey: key) else { return [] }
+        let decodedRules = TolerantListDecoder.decode(DisabledApplicationRule.self, from: data, label: "app rule")
 
         return Self.sanitizedDisabledAppRules(decodedRules)
     }
@@ -1175,11 +1171,8 @@ struct SuggestionSettingsStore {
     // MARK: - Per-app shortcut override decoding
 
     private func loadPerAppShortcutOverrides() -> [PerAppShortcutOverride] {
-        guard let data = userDefaults.data(forKey: Self.perAppShortcutOverridesDefaultsKey),
-              let decoded = try? JSONDecoder().decode([PerAppShortcutOverride].self, from: data)
-        else {
-            return []
-        }
+        guard let data = userDefaults.data(forKey: Self.perAppShortcutOverridesDefaultsKey) else { return [] }
+        let decoded = TolerantListDecoder.decode(PerAppShortcutOverride.self, from: data, label: "shortcut override")
 
         return Self.sanitizedPerAppShortcutOverrides(decoded)
     }
