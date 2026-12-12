@@ -165,7 +165,7 @@ final class MacroController {
             // resolved yet (AX is eventually consistent right after a focus change). Aborting here is
             // what looks to the user like "the macro preview sometimes does nothing"; log it so a
             // first-keystroke failure is distinguishable from a commit-path failure.
-            CotabbyLogger.suggestion.debug("macro capture aborted at open: no triggerable focus context")
+            GhostypeLogger.suggestion.debug("macro capture aborted at open: no triggerable focus context")
             machine.reset()
             return
         }
@@ -205,7 +205,7 @@ final class MacroController {
         }
         let deleteCount = 1 + currentQuery.count   // "/" + query, one backspace per character
         let insertion = result.insertionText
-        CotabbyLogger.suggestion.debug("macro commit deleteCharacters=\(deleteCount) query=\"\(currentQuery)\"")
+        GhostypeLogger.suggestion.debug("macro commit deleteCharacters=\(deleteCount) query=\"\(currentQuery)\"")
         let focusSequence = captureFocusSequence
         teardownCapture()
         DispatchQueue.main.async { [weak self] in
@@ -216,7 +216,7 @@ final class MacroController {
             // lag the last keystroke, and a text check would abort legitimate commits.)
             guard let focusSequence,
                   self.focusModel.snapshot.context?.focusChangeSequence == focusSequence else {
-                CotabbyLogger.suggestion.debug("macro commit skipped: focus moved before the replace")
+                GhostypeLogger.suggestion.debug("macro commit skipped: focus moved before the replace")
                 return
             }
             _ = self.inserter.replace(deletingCharacterCount: deleteCount, with: insertion)

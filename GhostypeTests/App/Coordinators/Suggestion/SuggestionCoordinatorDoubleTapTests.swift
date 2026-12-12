@@ -123,11 +123,11 @@ final class SuggestionCoordinatorDoubleTapTests: XCTestCase {
         fullAcceptanceOverrides: Set<String> = []
     ) async -> CoordinatorRig {
         let rig = makeCoordinatorRig(
-            snapshot: CotabbyTestFixtures.focusedInputSnapshot(
+            snapshot: GhostypeTestFixtures.focusedInputSnapshot(
                 bundleIdentifier: appBundleIdentifier,
                 precedingText: "Hello "
             ),
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(
                 debounceMilliseconds: 1,
                 doubleTapAcceptsEntireSuggestion: doubleTapEnabled,
                 fullAcceptanceOverrideBundleIdentifiers: fullAcceptanceOverrides

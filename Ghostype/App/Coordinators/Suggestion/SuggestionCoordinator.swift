@@ -51,7 +51,7 @@ final class SuggestionCoordinator: ObservableObject {
     let overlayPresenter: SuggestionOverlayPresenter
     let logger: SuggestionDebugLogger
     /// Drives the typo gate before each prediction. Owned at app scope (constructed once in
-    /// `CotabbyAppEnvironment`) so the underlying `NSSpellChecker` document tag persists across the
+    /// `GhostypeAppEnvironment`) so the underlying `NSSpellChecker` document tag persists across the
     /// coordinator's lifetime instead of churning per keystroke.
     let spellChecker: CurrentWordSpellChecker
     /// Always-on quality counters (shown / suppressed / accepted). The router counts generation
@@ -74,7 +74,7 @@ final class SuggestionCoordinator: ObservableObject {
     /// consumption happens through `InputMonitor.emojiCaptureKeyDecider`.
     var emojiInputObserver: ((CapturedInputEvent) -> Bool)?
 
-    static let totalTabAcceptedWordCountDefaultsKey = "cotabbyTotalAcceptedWordCount"
+    static let totalTabAcceptedWordCountDefaultsKey = "ghostypeTotalAcceptedWordCount"
 
     // Combine subscriptions are the coordinator's remaining direct mutable bookkeeping.
     // Async work and active-session storage now live in dedicated collaborators below.
@@ -192,15 +192,15 @@ final class SuggestionCoordinator: ObservableObject {
     var lastAcceptanceAt: Date?
 
     /// Bounded string-only memory of recent suggestions for instant re-show on rollback and
-    /// re-entry (see `SuggestionAnchorCache`). `cotabbyAnchorReuseDisabled` is the kill switch.
+    /// re-entry (see `SuggestionAnchorCache`). `ghostypeAnchorReuseDisabled` is the kill switch.
     var suggestionAnchorCache = SuggestionAnchorCache()
     /// Burst-scoped freeze of the prompt preface head (history examples + learned vocabulary).
     /// Keeps preface bytes stable across keystrokes so the llama KV prefix hint stays maximal
     /// (see `PromptHeadBurstCache`). Reset alongside the anchor cache on navigation changes.
     var promptHeadBurstCache = PromptHeadBurstCache()
-    static let anchorReuseDisabledDefaultsKey = "cotabbyAnchorReuseDisabled"
-    static let speculativePrefetchDisabledDefaultsKey = "cotabbySpeculativePrefetchDisabled"
-    static let continuationPrefetchDisabledDefaultsKey = "cotabbyContinuationPrefetchDisabled"
+    static let anchorReuseDisabledDefaultsKey = "ghostypeAnchorReuseDisabled"
+    static let speculativePrefetchDisabledDefaultsKey = "ghostypeSpeculativePrefetchDisabled"
+    static let continuationPrefetchDisabledDefaultsKey = "ghostypeContinuationPrefetchDisabled"
 
     /// Expected post-acceptance context. A speculative result may predate the live generation
     /// only when both its writing session and exact text match. A matching draft in a different

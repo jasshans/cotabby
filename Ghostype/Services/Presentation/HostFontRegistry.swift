@@ -197,7 +197,7 @@ actor HostFontRegistry {
             registeredFiles.insert(fileURL)
             if !registered {
                 let message = (error?.takeRetainedValue()).map { String(describing: $0) } ?? "unknown"
-                CotabbyLogger.focus.debug(
+                GhostypeLogger.focus.debug(
                     "Host font registration failed",
                     metadata: [
                         "font_name": .string(fontName),
@@ -210,7 +210,7 @@ actor HostFontRegistry {
 
         let resolved = NSFont(name: fontName, size: 12) != nil
         if resolved {
-            CotabbyLogger.focus.info(
+            GhostypeLogger.focus.info(
                 "Registered host-bundled font for ghost text",
                 metadata: [
                     "font_name": .string(fontName),
@@ -230,7 +230,7 @@ actor HostFontRegistry {
         let verdict = Self.bundleSatisfiesHostRequirement(at: bundleURL, bundleIdentifier: bundleIdentifier)
         bundleTrustVerdicts[bundleURL] = verdict
         if !verdict {
-            CotabbyLogger.focus.info(
+            GhostypeLogger.focus.info(
                 "Host bundle failed the font trust check; keeping the system font",
                 metadata: [
                     "bundle_id": .string(bundleIdentifier),

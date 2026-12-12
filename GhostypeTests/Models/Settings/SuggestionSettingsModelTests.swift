@@ -15,7 +15,7 @@ final class SuggestionSettingsModelTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        suiteName = "cotabby.test.settingsModel.\(UUID().uuidString)"
+        suiteName = "ghostype.test.settingsModel.\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suiteName)!
         defaults.removePersistentDomain(forName: suiteName)
     }
@@ -117,7 +117,7 @@ final class SuggestionSettingsModelTests: XCTestCase {
             model.setShowIndicator(false)
             model.setShowAcceptanceHint(false)
             model.setUserName("Ada")
-            model.setExtendedContext("Glossary: cotabby means tea whisk")
+            model.setExtendedContext("Glossary: ghostype means tea whisk")
             // Mid-range values: a load path that re-clamped to a bound would fail the reload below.
             model.setGhostTextOpacity(0.5)
             model.setGhostTextSizeMultiplier(0.8)
@@ -169,7 +169,7 @@ final class SuggestionSettingsModelTests: XCTestCase {
         XCTAssertFalse(reloaded.showIndicator)
         XCTAssertFalse(reloaded.showAcceptanceHint)
         XCTAssertEqual(reloaded.userName, "Ada")
-        XCTAssertEqual(reloaded.extendedContext, "Glossary: cotabby means tea whisk")
+        XCTAssertEqual(reloaded.extendedContext, "Glossary: ghostype means tea whisk")
         XCTAssertEqual(reloaded.ghostTextOpacity, 0.5)
         XCTAssertEqual(reloaded.ghostTextSizeMultiplier, 0.8)
         XCTAssertEqual(reloaded.customSuggestionTextColorHex, "A1B2C3")
@@ -236,7 +236,7 @@ final class SuggestionSettingsModelTests: XCTestCase {
         model.setShowIndicator(false)
         model.setShowAcceptanceHint(false)
         model.setUserName("Ada")
-        model.setExtendedContext("Glossary: cotabby means tea whisk")
+        model.setExtendedContext("Glossary: ghostype means tea whisk")
         model.setGhostTextOpacity(SuggestionSettingsModel.minimumGhostTextOpacity)
         model.setGhostTextSizeMultiplier(SuggestionSettingsModel.maximumGhostTextSizeMultiplier)
         model.setCustomSuggestionTextColorHex("#a1b2c3")
@@ -252,7 +252,7 @@ final class SuggestionSettingsModelTests: XCTestCase {
 
         // A model freshly loaded on a clean suite IS the default state; compare field-for-field so a
         // dropped assignment in `resetToDefaults` (or a missed store key) fails here.
-        let pristineSuite = "cotabby.test.settingsModel.pristine.\(UUID().uuidString)"
+        let pristineSuite = "ghostype.test.settingsModel.pristine.\(UUID().uuidString)"
         let pristineDefaults = UserDefaults(suiteName: pristineSuite)!
         pristineDefaults.removePersistentDomain(forName: pristineSuite)
         addTeardownBlock { pristineDefaults.removePersistentDomain(forName: pristineSuite) }
@@ -1072,8 +1072,8 @@ final class SuggestionSettingsModelTests: XCTestCase {
         // The two bounds are separate UserDefaults keys written one at a time, so a crash between
         // the writes can persist floor > ceiling. Loading that pair unrepaired would hand
         // GhostFontSizeLimits an inverted range where the ceiling silently wins.
-        defaults.set(40.0, forKey: "cotabbyGhostFontSizeFloor")
-        defaults.set(16.0, forKey: "cotabbyGhostFontSizeCeiling")
+        defaults.set(40.0, forKey: "ghostypeGhostFontSizeFloor")
+        defaults.set(16.0, forKey: "ghostypeGhostFontSizeCeiling")
 
         let model = makeModel()
 

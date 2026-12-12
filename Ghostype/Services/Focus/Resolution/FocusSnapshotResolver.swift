@@ -176,7 +176,7 @@ struct FocusSnapshotResolver {
         let resolution = candidateResolution.resolution
 
         guard let resolvedCandidate = candidateResolution.resolvedCandidate else {
-            CotabbyLogger.focus.trace("Focus unsupported in \(applicationName): \(resolution.unsupportedReason)")
+            GhostypeLogger.focus.trace("Focus unsupported in \(applicationName): \(resolution.unsupportedReason)")
             return FocusSnapshot(
                 applicationName: applicationName,
                 bundleIdentifier: bundleIdentifier,
@@ -568,7 +568,7 @@ struct FocusSnapshotResolver {
 
         guard selection.length > 0 else { return nil }
         if BrowserAppDetector.isChromiumBrowser(bundleIdentifier: bundleIdentifier) {
-            CotabbyLogger.focus.debug(
+            GhostypeLogger.focus.debug(
                 "Chromium selection blocks the field",
                 metadata: [
                     "stage": .string("chromium-selection"),
@@ -774,7 +774,7 @@ struct FocusSnapshotResolver {
                 // The focused element itself falling short is the one verdict worth a line: it is
                 // why a neighbour (an ancestor's child, Mail's header row) ends up the target.
                 if CFEqual(element, focusedReading.element) {
-                    CotabbyLogger.focus.debug(
+                    GhostypeLogger.focus.debug(
                         "Focused element lacks capabilities",
                         metadata: [
                             "stage": .string("focused-element-partial"),
@@ -1240,7 +1240,7 @@ struct FocusSnapshotResolver {
             let textLength = (markerSelection.text as NSString).length
             let location = markerSelection.selection.location
             let length = markerSelection.selection.length
-            CotabbyLogger.focus.trace(
+            GhostypeLogger.focus.trace(
                 "CHROME-CONTENTEDITABLE synthesized selection loc=\(location) len=\(length) textLen=\(textLength)")
         }
 

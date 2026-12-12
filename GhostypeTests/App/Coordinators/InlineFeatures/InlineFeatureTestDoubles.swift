@@ -69,7 +69,7 @@ final class InlineFeatureFocusStub: SuggestionFocusProviding {
         focusChangeSequence: UInt64,
         caretRect: CGRect
     ) -> FocusSnapshot {
-        let context = CotabbyTestFixtures.focusedInputSnapshot(
+        let context = GhostypeTestFixtures.focusedInputSnapshot(
             caretRect: caretRect,
             precedingText: precedingText,
             isSecure: isSecure,

@@ -295,7 +295,7 @@ def main():
     parser.add_argument("--hf-search-limit", type=int, default=120, help="Maximum repository metadata inspections")
     parser.add_argument("--max-download-gib", type=float, default=16, help="Total planned Hugging Face discovery downloads")
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--workspace", type=Path)
+    parser.add_argument("--project", "--workspace", dest="workspace", type=Path)
     parser.add_argument("--plan", action="store_true", help="Inspect candidates and stages without downloads or inference")
     parser.add_argument("--max-model-gib", type=float, default=8)
     parser.add_argument("--max-p95-ms", type=float, default=500)

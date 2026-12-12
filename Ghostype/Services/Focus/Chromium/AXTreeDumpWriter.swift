@@ -41,7 +41,7 @@ enum AXTreeDumpWriter {
         bundleIdentifier: String,
         focusedElementIdentifier: String
     ) {
-        guard CotabbyDebugOptions.isEnabled,
+        guard GhostypeDebugOptions.isEnabled,
               bundleIdentifier == dumpAXBundleIdentifier,
               lastDumpedElementID != focusedElementIdentifier else {
             return
@@ -58,7 +58,7 @@ enum AXTreeDumpWriter {
     /// `~/Desktop/ghostype-ax-dump.txt`. The file is overwritten so the user (or an AI debugger)
     /// always inspects the latest snapshot at a stable path.
     ///
-    /// Writes are best-effort: a failed disk write is logged through `CotabbyLogger.focus` and
+    /// Writes are best-effort: a failed disk write is logged through `GhostypeLogger.focus` and
     /// does not propagate, since AX dumping is purely diagnostic.
     private static func writeAXTreeDumpToDesktop(focusedElement: AXUIElement, app: String, bundle: String) {
         let timestamp = Self.dumpTimestampFormatter.string(from: Date())
@@ -86,13 +86,13 @@ enum AXTreeDumpWriter {
 
         guard let desktopURL = FileManager.default
             .urls(for: .desktopDirectory, in: .userDomainMask).first else {
-            CotabbyLogger.focus.error("AX dump skipped: no Desktop directory available")
+            GhostypeLogger.focus.error("AX dump skipped: no Desktop directory available")
             return
         }
         let targetURL = desktopURL.appendingPathComponent("ghostype-ax-dump.txt", isDirectory: false)
         do {
             try SecureFileUtilities.secureWrite(out, to: targetURL)
-            CotabbyLogger.focus.debug(
+            GhostypeLogger.focus.debug(
                 "Wrote AX dump",
                 metadata: [
                     "path": .string(targetURL.path),
@@ -100,7 +100,7 @@ enum AXTreeDumpWriter {
                 ]
             )
         } catch {
-            CotabbyLogger.focus.error(
+            GhostypeLogger.focus.error(
                 "Failed to write AX dump: \(error.localizedDescription)",
                 metadata: ["path": .string(targetURL.path)]
             )

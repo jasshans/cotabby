@@ -6,7 +6,7 @@ import Logging
 /// File overview:
 /// Starts the long-lived services that power permissions, focus tracking, suggestion generation,
 /// overlay rendering, acceptance, and app updates. Dependency construction now lives in
-/// `CotabbyAppEnvironment`, while `AppDelegate` focuses on lifecycle wiring and cross-subsystem
+/// `GhostypeAppEnvironment`, while `AppDelegate` focuses on lifecycle wiring and cross-subsystem
 /// subscriptions.
 ///
 /// In React terms, this is the top-level container that owns the long-lived stores/services.
@@ -37,16 +37,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// subscriptions wiring the focus-poll-interval setting and the global-toggle hotkey rebind to the
     /// runtime). If the environment deallocated when `init` returned, those subscriptions would be
     /// cancelled and both settings would silently stop working until the next relaunch.
-    private let environment: CotabbyAppEnvironment
+    private let environment: GhostypeAppEnvironment
     private var cancellables = Set<AnyCancellable>()
     private var didStartServices = false
 
     override init() {
-        CotabbyLogger.bootstrap()
+        LegacyPreferenceMigration.migrateIfNeeded()
+        GhostypeLogger.bootstrap()
 
         // Build the dependency graph once up front so every scene/view observes the same
         // long-lived objects for the entire app session.
-        let environment = CotabbyAppEnvironment()
+        let environment = GhostypeAppEnvironment()
         self.environment = environment
         permissionManager = environment.permissionManager
         runtimeModel = environment.runtimeModel
@@ -155,13 +156,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Starts runtime and polling services once AppKit reports that app launch finished.
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard !Self.isRunningUnderXCTest else {
-            CotabbyLogger.app.info("Unit test host detected; skipping production service startup")
+            GhostypeLogger.app.info("Unit test host detected; skipping production service startup")
             return
         }
 
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
-        CotabbyLogger.app.info(
+        GhostypeLogger.app.info(
             "Ghostype \(version) (build \(build)) launching on macOS \(ProcessInfo.processInfo.operatingSystemVersionString)"
         )
         applyLaunchAtLoginDefaultIfNeeded()
@@ -190,13 +191,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.welcomeCoordinator.presentPermissionReminderIfNeeded()
         }
         didStartServices = true
-        CotabbyLogger.app.info("All services started")
+        GhostypeLogger.app.info("All services started")
 
         // A manual cold launch must remain recoverable after the user hides the only status item.
         // Login-item launches stay silent so hiding the icon does not make Settings appear after
         // every sign-in. The development argument deliberately overrides both policies.
         let wasSettingsExplicitlyRequested =
-            ProcessInfo.processInfo.arguments.contains("-cotabby-open-settings")
+            ProcessInfo.processInfo.arguments.contains("-ghostype-open-settings")
         let shouldShowSettings = MenuBarRecoveryPolicy.shouldShowSettingsOnColdLaunch(
             isMenuBarIconVisible: suggestionSettings.isMenuBarIconVisible,
             wasLaunchedAtLogin: LaunchAtLogin.wasLaunchedAtLogin,
@@ -204,7 +205,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         if shouldShowSettings {
             if !suggestionSettings.isMenuBarIconVisible && !wasSettingsExplicitlyRequested {
-                CotabbyLogger.app.info(
+                GhostypeLogger.app.info(
                     "Opening Settings because Ghostype launched with its menu bar icon hidden"
                 )
             }
@@ -228,7 +229,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return true
         }
 
-        CotabbyLogger.app.info("Opening Settings because Ghostype was reopened with its menu bar icon hidden")
+        GhostypeLogger.app.info("Opening Settings because Ghostype was reopened with its menu bar icon hidden")
         settingsCoordinator.showSettings()
         return false
     }
@@ -237,12 +238,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// build runs. The applied-flag persists the decision so any later opt-out the user makes is
     /// respected on subsequent launches and we only ever flip the toggle once per user.
     private func applyLaunchAtLoginDefaultIfNeeded() {
-        let appliedKey = "cotabbyLaunchAtLoginDefaultApplied"
+        let appliedKey = "ghostypeLaunchAtLoginDefaultApplied"
         let defaults = UserDefaults.standard
         guard !defaults.bool(forKey: appliedKey) else { return }
         LaunchAtLogin.isEnabled = true
         defaults.set(true, forKey: appliedKey)
-        CotabbyLogger.app.info("Applied default Open at Login = true (one-time)")
+        GhostypeLogger.app.info("Applied default Open at Login = true (one-time)")
     }
 
     /// Synchronously releases native runtime resources before AppKit calls `exit()`.
@@ -264,7 +265,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        CotabbyLogger.app.info("Ghostype terminating, releasing services")
+        GhostypeLogger.app.info("Ghostype terminating, releasing services")
         activationIndicatorController.hide(reason: "Activation indicator hidden because Ghostype is terminating.")
         focusDebugOverlayController?.hide()
         suggestionCoordinator.stop()

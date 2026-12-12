@@ -7,7 +7,7 @@ import XCTest
 /// speculation machinery compares against the real publish.
 final class SpeculativeAcceptanceContextTests: XCTestCase {
     func testAppendsInsertionAndAdvancesCaret() {
-        let base = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello")
+        let base = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello")
         let optimistic = SpeculativeAcceptanceContext.optimisticSnapshot(after: base, inserting: " world")
 
         XCTAssertEqual(optimistic.precedingText, "Hello world")
@@ -19,21 +19,21 @@ final class SpeculativeAcceptanceContextTests: XCTestCase {
     }
 
     func testTrailingTextTheHostNeverDeliveredStaysUnknown() {
-        let base = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello", trailingTextUnavailable: true)
+        let base = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello", trailingTextUnavailable: true)
         let optimistic = SpeculativeAcceptanceContext.optimisticSnapshot(after: base, inserting: " world")
         XCTAssertTrue(optimistic.trailingTextUnavailable)
     }
 
     func testUTF16AdvanceCountsSurrogatePairs() {
-        let base = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Nice ")
+        let base = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Nice ")
         let optimistic = SpeculativeAcceptanceContext.optimisticSnapshot(after: base, inserting: "🎉🎉")
         XCTAssertEqual(optimistic.selection.location, base.selection.location + 4)
     }
 
     func testSignatureMatchesAnIdenticalRealPublish() {
-        let base = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello")
+        let base = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello")
         let optimistic = SpeculativeAcceptanceContext.optimisticSnapshot(after: base, inserting: " world")
-        let published = CotabbyTestFixtures.focusedInputSnapshot(
+        let published = GhostypeTestFixtures.focusedInputSnapshot(
             precedingText: "Hello world",
             selection: NSRange(location: optimistic.selection.location, length: 0)
         )
@@ -41,7 +41,7 @@ final class SpeculativeAcceptanceContextTests: XCTestCase {
     }
 
     func testReplacementSwapsTheSuffixAndRecomputesTheCaretInUTF16() throws {
-        let base = CotabbyTestFixtures.focusedInputSnapshot(
+        let base = GhostypeTestFixtures.focusedInputSnapshot(
             precedingText: "Say teh ", trailingText: " now", selection: NSRange(location: 40, length: 0)
         )
         let optimistic = try XCTUnwrap(SpeculativeAcceptanceContext.optimisticSnapshot(
@@ -58,7 +58,7 @@ final class SpeculativeAcceptanceContextTests: XCTestCase {
     func testReplacementFailsClosedWhenTheDeletionReachesPastTheReportedCaret() {
         // AX can report a caret location smaller than the captured prefix; a delete longer than that
         // location cannot describe an edit the insertion boundary can actually make.
-        let base = CotabbyTestFixtures.focusedInputSnapshot(
+        let base = GhostypeTestFixtures.focusedInputSnapshot(
             precedingText: "Say teh ", selection: NSRange(location: 3, length: 0)
         )
         XCTAssertNil(SpeculativeAcceptanceContext.optimisticSnapshot(
@@ -67,9 +67,9 @@ final class SpeculativeAcceptanceContextTests: XCTestCase {
     }
 
     func testSignatureDiffersWhenHostTransformedTheText() {
-        let base = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello")
+        let base = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello")
         let optimistic = SpeculativeAcceptanceContext.optimisticSnapshot(after: base, inserting: " world")
-        let autocorrected = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello World")
+        let autocorrected = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello World")
         XCTAssertNotEqual(optimistic.contentSignature, autocorrected.contentSignature)
     }
 
@@ -77,10 +77,10 @@ final class SpeculativeAcceptanceContextTests: XCTestCase {
     /// publishes it (2026-09-11): the text after the ghost comes from the session, not from the
     /// snapshot plus the remaining tail, which read "The budget" + "is $100," as "The budgetis $100,".
     func testTheTextOnceTypedThroughIgnoresWhatTheHostHasNotPublished() {
-        let session = CotabbyTestFixtures.activeSession(fullText: " is $100,", consumedCharacterCount: 1, basePrecedingText: "The budget")
+        let session = GhostypeTestFixtures.activeSession(fullText: " is $100,", consumedCharacterCount: 1, basePrecedingText: "The budget")
         XCTAssertEqual(session.remainingText, "is $100,")
         XCTAssertEqual(session.precedingTextOnceTypedThrough, "The budget is $100,")
-        let lagging = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "The budget")
+        let lagging = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "The budget")
         let optimistic = SpeculativeAcceptanceContext.optimisticSnapshot(after: lagging, precedingText: session.precedingTextOnceTypedThrough)
         XCTAssertEqual(optimistic.precedingText, "The budget is $100,")
         XCTAssertEqual(optimistic.selection.location, lagging.selection.location + " is $100,".utf16.count)
@@ -88,7 +88,7 @@ final class SpeculativeAcceptanceContextTests: XCTestCase {
     }
 
     func testTheSnapshotAlreadyHoldingTypedTextMovesTheCaretByTheRest() {
-        let published = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "The budget i")
+        let published = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "The budget i")
         let optimistic = SpeculativeAcceptanceContext.optimisticSnapshot(after: published, precedingText: "The budget is $100,")
         XCTAssertEqual(optimistic.selection.location, published.selection.location + "s $100,".utf16.count)
     }

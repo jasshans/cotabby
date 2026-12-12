@@ -133,7 +133,7 @@ final class LlamaSuggestionEngineCancellationTests: XCTestCase {
     }
 
     private func makeRequest(prompt: String) -> SuggestionRequest {
-        CotabbyTestFixtures.suggestionRequest(prefixText: prompt, prompt: prompt)
+        GhostypeTestFixtures.suggestionRequest(prefixText: prompt, prompt: prompt)
     }
 }
 

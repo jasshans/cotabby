@@ -10,7 +10,7 @@ final class HostBundledFontRegistryTests: XCTestCase {
 
     override func setUpWithError() throws {
         resources = FileManager.default.temporaryDirectory
-            .appendingPathComponent("cotabby-host-fonts-\(UUID().uuidString)/Contents/Resources", isDirectory: true)
+            .appendingPathComponent("ghostype-host-fonts-\(UUID().uuidString)/Contents/Resources", isDirectory: true)
         try FileManager.default.createDirectory(at: resources.appendingPathComponent("fonts/deep/er", isDirectory: true), withIntermediateDirectories: true)
     }
 

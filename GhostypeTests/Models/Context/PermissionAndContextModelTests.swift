@@ -3,17 +3,17 @@ import XCTest
 
 /// Pins the permission metadata the onboarding, menu, and Settings permission rows render. The raw
 /// values double as System Settings deep-link anchors, so they are a compatibility contract.
-final class CotabbyPermissionKindTests: XCTestCase {
+final class GhostypePermissionKindTests: XCTestCase {
 
     func test_allCases_listsPermissionsInOnboardingOrderWithPrivacyAnchorRawValues() {
-        XCTAssertEqual(CotabbyPermissionKind.allCases, [.accessibility, .inputMonitoring, .screenRecording])
-        XCTAssertEqual(CotabbyPermissionKind.accessibility.rawValue, "Privacy_Accessibility")
-        XCTAssertEqual(CotabbyPermissionKind.inputMonitoring.rawValue, "Privacy_ListenEvent")
-        XCTAssertEqual(CotabbyPermissionKind.screenRecording.rawValue, "Privacy_ScreenCapture")
+        XCTAssertEqual(GhostypePermissionKind.allCases, [.accessibility, .inputMonitoring, .screenRecording])
+        XCTAssertEqual(GhostypePermissionKind.accessibility.rawValue, "Privacy_Accessibility")
+        XCTAssertEqual(GhostypePermissionKind.inputMonitoring.rawValue, "Privacy_ListenEvent")
+        XCTAssertEqual(GhostypePermissionKind.screenRecording.rawValue, "Privacy_ScreenCapture")
     }
 
     func test_presentationCopy_isPinnedPerPermission() {
-        let expectations: [(kind: CotabbyPermissionKind, title: String, image: String, subtitle: String)] = [
+        let expectations: [(kind: GhostypePermissionKind, title: String, image: String, subtitle: String)] = [
             (.accessibility, "Accessibility", "accessibility", "Read text fields and caret position."),
             (.inputMonitoring, "Input Monitoring", "keyboard.fill", "Detect typing and accept with Tab."),
             (
@@ -32,38 +32,38 @@ final class CotabbyPermissionKindTests: XCTestCase {
     }
 
     func test_settingsURL_usesExpectedDeepLinkFormat() {
-        for kind in CotabbyPermissionKind.allCases {
+        for kind in GhostypePermissionKind.allCases {
             let expected = "x-apple.systempreferences:com.apple.preference.security?\(kind.rawValue)"
             XCTAssertEqual(kind.settingsURL.absoluteString, expected)
         }
     }
 
     func test_guidanceStyle_isGuidedOverlayForAllCases() {
-        for kind in CotabbyPermissionKind.allCases {
+        for kind in GhostypePermissionKind.allCases {
             XCTAssertEqual(kind.guidanceStyle, .guidedOverlay, "\(kind)")
         }
     }
 
     func test_isRequiredForAutocomplete_isTrueOnlyForCoreInputPermissions() {
-        XCTAssertTrue(CotabbyPermissionKind.accessibility.isRequiredForAutocomplete)
-        XCTAssertTrue(CotabbyPermissionKind.inputMonitoring.isRequiredForAutocomplete)
+        XCTAssertTrue(GhostypePermissionKind.accessibility.isRequiredForAutocomplete)
+        XCTAssertTrue(GhostypePermissionKind.inputMonitoring.isRequiredForAutocomplete)
         // Screen Recording is optional: missing it forces the text-only Fast Mode path rather than
         // disabling autocomplete.
-        XCTAssertFalse(CotabbyPermissionKind.screenRecording.isRequiredForAutocomplete)
+        XCTAssertFalse(GhostypePermissionKind.screenRecording.isRequiredForAutocomplete)
     }
 
     func test_isOptionalEnhancement_isTrueOnlyForScreenRecording() {
-        XCTAssertTrue(CotabbyPermissionKind.screenRecording.isOptionalEnhancement)
-        XCTAssertFalse(CotabbyPermissionKind.accessibility.isOptionalEnhancement)
-        XCTAssertFalse(CotabbyPermissionKind.inputMonitoring.isOptionalEnhancement)
+        XCTAssertTrue(GhostypePermissionKind.screenRecording.isOptionalEnhancement)
+        XCTAssertFalse(GhostypePermissionKind.accessibility.isOptionalEnhancement)
+        XCTAssertFalse(GhostypePermissionKind.inputMonitoring.isOptionalEnhancement)
     }
 
     func test_compactRowTitle_appendsOptionalQualifierOnlyForEnhancements() {
         // Compact rows reuse the required rows' styling, so this suffix is the only thing that
         // marks Screen Recording as optional there.
-        XCTAssertEqual(CotabbyPermissionKind.accessibility.compactRowTitle, "Accessibility")
-        XCTAssertEqual(CotabbyPermissionKind.inputMonitoring.compactRowTitle, "Input Monitoring")
-        XCTAssertEqual(CotabbyPermissionKind.screenRecording.compactRowTitle, "Screen Recording (Optional)")
+        XCTAssertEqual(GhostypePermissionKind.accessibility.compactRowTitle, "Accessibility")
+        XCTAssertEqual(GhostypePermissionKind.inputMonitoring.compactRowTitle, "Input Monitoring")
+        XCTAssertEqual(GhostypePermissionKind.screenRecording.compactRowTitle, "Screen Recording (Optional)")
     }
 }
 

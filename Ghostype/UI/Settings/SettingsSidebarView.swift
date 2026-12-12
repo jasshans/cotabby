@@ -103,7 +103,7 @@ struct SettingsSidebarView: View {
 
     /// Short marketing version (e.g. "v1.0"), or nil if the bundle has no version string.
     private var appVersionText: String? {
-        Bundle.main.cotabbyDisplayVersion
+        Bundle.main.ghostypeDisplayVersion
     }
 
     /// Keeps process-level recovery actions available even when the menu bar icon is hidden. The

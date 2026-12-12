@@ -30,9 +30,9 @@ fi
 # Build the app if the bundle is missing.
 if [ ! -d "$APP_PATH" ]; then
     echo "Ghostype.app not found, building..."
-    "$REPO_ROOT/scripts/prepare_cotabby_workspace.sh"
+    xcodegen generate --spec "$REPO_ROOT/project.yml"
     xcodebuild \
-        -workspace "$REPO_ROOT/build/cotabby-dependencies/Ghostype.xcworkspace" \
+        -project "$REPO_ROOT/Ghostype.xcodeproj" \
         -scheme Ghostype \
         -configuration Debug \
         -derivedDataPath "$DERIVED_DATA" \

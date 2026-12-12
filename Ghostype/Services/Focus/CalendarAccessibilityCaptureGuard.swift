@@ -7,7 +7,7 @@ import Logging
 ///
 /// `InputMonitor` supplies global pointer-down coordinates. This service first checks the frontmost
 /// bundle (so normal clicks pay no AX cost), hit-tests only Calendar, and reduces the clicked AX
-/// element through `CalendarAccessibilityCapturePolicy`. `CotabbyAppEnvironment` owns one instance
+/// element through `CalendarAccessibilityCapturePolicy`. `GhostypeAppEnvironment` owns one instance
 /// for the app lifetime and the focus model reads its current state before any candidate-tree walk.
 @MainActor
 final class CalendarAccessibilityCaptureGuard {
@@ -63,9 +63,9 @@ final class CalendarAccessibilityCaptureGuard {
         }
         isDateTimeInteractionActive = shouldSuppress
         if shouldSuppress {
-            CotabbyLogger.focus.info("Paused Calendar AX capture for date/time editing")
+            GhostypeLogger.focus.info("Paused Calendar AX capture for date/time editing")
         } else {
-            CotabbyLogger.focus.info("Resumed Calendar AX capture after date/time editing")
+            GhostypeLogger.focus.info("Resumed Calendar AX capture after date/time editing")
         }
     }
 }

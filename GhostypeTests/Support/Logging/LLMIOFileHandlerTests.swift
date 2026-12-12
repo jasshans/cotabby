@@ -42,7 +42,7 @@ final class LLMIOFileHandlerTests: XCTestCase {
             level: level,
             message: message,
             metadata: metadata,
-            source: "CotabbyTests",
+            source: "GhostypeTests",
             file: #filePath,
             function: #function,
             line: #line
@@ -67,7 +67,7 @@ final class LLMIOFileHandlerTests: XCTestCase {
 
     func test_log_emitsLLMIORecordWithPromptAndCompletionMetadata() throws {
         let writer = makeWriter()
-        var handler = LLMIOFileHandler(label: CotabbyLogger.llmIOLabel, writer: writer)
+        var handler = LLMIOFileHandler(label: GhostypeLogger.llmIOLabel, writer: writer)
         handler[metadataKey: "engine"] = .string("llama")
         XCTAssertEqual(handler[metadataKey: "engine"], .string("llama"))
         emit(handler, metadata: [
@@ -105,7 +105,7 @@ final class LLMIOFileHandlerTests: XCTestCase {
     }
 
     func test_log_eventMetadataWinsOverHandlerMetadataOnCollision() throws {
-        var handler = LLMIOFileHandler(label: CotabbyLogger.llmIOLabel, writer: makeWriter())
+        var handler = LLMIOFileHandler(label: GhostypeLogger.llmIOLabel, writer: makeWriter())
         handler[metadataKey: "engine"] = .string("from_handler")
         emit(handler, metadata: ["engine": .string("from_event")])
 
@@ -114,8 +114,8 @@ final class LLMIOFileHandlerTests: XCTestCase {
     }
 
     func test_logLevel_defaultsToTraceSoEveryRoutedEventIsKept() {
-        // Everything routed to `CotabbyLogger.llmIO` is intentional, so the handler never filters.
-        XCTAssertEqual(LLMIOFileHandler(label: CotabbyLogger.llmIOLabel, writer: makeWriter()).logLevel, .trace)
+        // Everything routed to `GhostypeLogger.llmIO` is intentional, so the handler never filters.
+        XCTAssertEqual(LLMIOFileHandler(label: GhostypeLogger.llmIOLabel, writer: makeWriter()).logLevel, .trace)
     }
 
     // MARK: - Writer rotation

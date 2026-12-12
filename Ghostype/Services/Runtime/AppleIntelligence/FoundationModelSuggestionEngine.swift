@@ -63,7 +63,7 @@ final class FoundationModelSuggestionEngine {
 
         guard availabilityService.isAvailable else {
             let message = availabilityService.userVisibleMessage
-            CotabbyLogger.suggestion.debug(
+            GhostypeLogger.suggestion.debug(
                 "Foundation model unavailable: \(message)",
                 metadata: baseMetadata
             )
@@ -73,7 +73,7 @@ final class FoundationModelSuggestionEngine {
         do {
             let promptBytes = request.prompt.count
             let maxTokens = request.maxPredictionTokens
-            CotabbyLogger.suggestion.debug(
+            GhostypeLogger.suggestion.debug(
                 "Foundation model generating",
                 metadata: baseMetadata.merging([
                     "prompt_bytes": .stringConvertible(promptBytes),
@@ -148,7 +148,7 @@ final class FoundationModelSuggestionEngine {
             let normalizedChars = normalizedSuggestion.count
             let latencyMs = Int(latency * 1000)
             let suppressionReason = normalization.suppression?.rawValue ?? "none"
-            CotabbyLogger.suggestion.debug(
+            GhostypeLogger.suggestion.debug(
                 "Foundation model generated",
                 metadata: baseMetadata.merging([
                     "raw_chars": .stringConvertible(rawChars),
@@ -157,7 +157,7 @@ final class FoundationModelSuggestionEngine {
                     "latency_ms": .stringConvertible(latencyMs)
                 ]) { _, new in new }
             )
-            CotabbyLogger.llmIO.debug(
+            GhostypeLogger.llmIO.debug(
                 "foundation_model generation",
                 metadata: baseMetadata.merging([
                     "prompt": .string(prompt),
@@ -179,10 +179,10 @@ final class FoundationModelSuggestionEngine {
                 suppressionReason: normalization.suppression?.rawValue
             )
         } catch is CancellationError {
-            CotabbyLogger.suggestion.debug("Foundation model generation cancelled", metadata: baseMetadata)
+            GhostypeLogger.suggestion.debug("Foundation model generation cancelled", metadata: baseMetadata)
             throw SuggestionClientError.cancelled
         } catch let error as LanguageModelSession.GenerationError {
-            CotabbyLogger.suggestion.error(
+            GhostypeLogger.suggestion.error(
                 "Foundation model generation error: \(error.localizedDescription)",
                 metadata: baseMetadata
             )
@@ -190,7 +190,7 @@ final class FoundationModelSuggestionEngine {
         } catch let error as SuggestionClientError {
             throw error
         } catch {
-            CotabbyLogger.suggestion.error(
+            GhostypeLogger.suggestion.error(
                 "Foundation model unexpected error: \(error.localizedDescription)",
                 metadata: baseMetadata
             )
@@ -213,7 +213,7 @@ final class FoundationModelSuggestionEngine {
 
         let session = ensureSession(for: request, model: model)
         session.prewarm()
-        CotabbyLogger.suggestion.debug("Foundation model session prewarmed")
+        GhostypeLogger.suggestion.debug("Foundation model session prewarmed")
     }
 
     /// Dropping the cached session forces the next request to rebuild instructions, which is the

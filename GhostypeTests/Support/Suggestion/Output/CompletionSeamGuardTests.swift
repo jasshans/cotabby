@@ -288,8 +288,8 @@ final class CompletionSeamGuardTests: XCTestCase {
         XCTAssertEqual(
             CompletionSeamGuard.verdict(
                 precedingText: "Use ",
-                completion: "cotabby avec soin",
-                spellingAssessment: { $0 == "cotabby" ? .uncorrectableTypo : .known }
+                completion: "ghostype avec soin",
+                spellingAssessment: { $0 == "ghostype" ? .uncorrectableTypo : .known }
             ),
             .allow
         )

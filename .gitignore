@@ -1,5 +1,5 @@
 # Xcode
-# Finder/iCloud numbered copies are not generated build inputs. Keep only Cotabby.xcodeproj.
+# Finder/iCloud numbered copies are not generated build inputs. Keep the Ghostype project.
 /CoHamster*.xcodeproj/
 /Cotabby [0-9]*.xcodeproj/
 *.xcuserstate

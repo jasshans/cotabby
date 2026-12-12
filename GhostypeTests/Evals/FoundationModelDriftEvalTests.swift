@@ -29,7 +29,7 @@ import XCTest
 ///
 /// Run locally with:
 ///   xcodebuild test -project Ghostype.xcodeproj -scheme Ghostype -destination 'platform=macOS' \
-///     -only-testing:CotabbyTests/FoundationModelDriftEvalTests \
+///     -only-testing:GhostypeTests/FoundationModelDriftEvalTests \
 ///     SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) RUN_FM_EVAL' CODE_SIGNING_ALLOWED=NO
 @available(macOS 26.0, *)
 @MainActor
@@ -186,7 +186,7 @@ final class FoundationModelDriftEvalTests: XCTestCase {
         outcomes.reserveCapacity(Self.allCases.count)
 
         for scenario in Self.allCases {
-            let request = CotabbyTestFixtures.suggestionRequest(
+            let request = GhostypeTestFixtures.suggestionRequest(
                 prefixText: scenario.prefix,
                 trailingText: scenario.trailing,
                 maxPredictionTokens: 32

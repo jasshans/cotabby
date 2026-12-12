@@ -217,13 +217,13 @@ final class InputMonitor {
 
     /// Installs the observer tap and begins listening for global keyboard activity.
     func start() {
-        CotabbyLogger.app.info("Input monitor starting")
+        GhostypeLogger.app.info("Input monitor starting")
         refresh()
     }
 
     /// Removes both taps and stops observing keyboard events.
     func stop() {
-        CotabbyLogger.app.info("Input monitor stopping")
+        GhostypeLogger.app.info("Input monitor stopping")
         destroyAcceptTap()
         destroyToggleTap()
         destroyObserverTap()
@@ -364,10 +364,10 @@ final class InputMonitor {
             callback: callback,
             userInfo: Unmanaged.passUnretained(self).toOpaque()
         ) else {
-            CotabbyLogger.app.warning("Failed to create CGEvent observer tap — Input Monitoring permission may be missing")
+            GhostypeLogger.app.warning("Failed to create CGEvent observer tap — Input Monitoring permission may be missing")
             return
         }
-        CotabbyLogger.app.info("CGEvent observer tap installed (listen-only)")
+        GhostypeLogger.app.info("CGEvent observer tap installed (listen-only)")
 
         observerTap = tap
         let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
@@ -386,7 +386,7 @@ final class InputMonitor {
         if let acceptTap {
             CGEvent.tapEnable(tap: acceptTap, enable: true)
             if !acceptTapEnabled {
-                CotabbyLogger.app.debug("CGEvent accept tap re-enabled")
+                GhostypeLogger.app.debug("CGEvent accept tap re-enabled")
             }
             // Secure Input can disable the system tap while this local flag remains true.
             acceptTapEnabled = true
@@ -414,11 +414,11 @@ final class InputMonitor {
             callback: callback,
             userInfo: Unmanaged.passUnretained(self).toOpaque()
         ) else {
-            CotabbyLogger.app.warning("Failed to create CGEvent accept tap")
+            GhostypeLogger.app.warning("Failed to create CGEvent accept tap")
             scheduleAcceptTapRetry()
             return
         }
-        CotabbyLogger.app.info("CGEvent accept tap installed (active, accept-key only)")
+        GhostypeLogger.app.info("CGEvent accept tap installed (active, accept-key only)")
 
         acceptTap = tap
         let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
@@ -440,7 +440,7 @@ final class InputMonitor {
         guard let acceptTap, acceptTapEnabled else { return }
         CGEvent.tapEnable(tap: acceptTap, enable: false)
         acceptTapEnabled = false
-        CotabbyLogger.app.debug("CGEvent accept tap disabled")
+        GhostypeLogger.app.debug("CGEvent accept tap disabled")
     }
 
     /// Retry a transient tap-creation failure while a visible suggestion still needs Tab.
@@ -482,10 +482,10 @@ final class InputMonitor {
             callback: callback,
             userInfo: Unmanaged.passUnretained(self).toOpaque()
         ) else {
-            CotabbyLogger.app.warning("Failed to create CGEvent toggle tap")
+            GhostypeLogger.app.warning("Failed to create CGEvent toggle tap")
             return
         }
-        CotabbyLogger.app.info("CGEvent toggle tap installed (active, toggle-hotkey only)")
+        GhostypeLogger.app.info("CGEvent toggle tap installed (active, toggle-hotkey only)")
 
         toggleTap = tap
         let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
@@ -526,7 +526,7 @@ final class InputMonitor {
         }
         acceptTap = nil
         acceptTapEnabled = false
-        CotabbyLogger.app.info("CGEvent accept tap removed")
+        GhostypeLogger.app.info("CGEvent accept tap removed")
     }
 
     private func destroyToggleTap() {
@@ -542,7 +542,7 @@ final class InputMonitor {
             CFMachPortInvalidate(tap)
         }
         toggleTap = nil
-        CotabbyLogger.app.info("CGEvent toggle tap removed")
+        GhostypeLogger.app.info("CGEvent toggle tap removed")
     }
 
     /// Active toggle tap: consumes a keystroke only when it matches the configured global-toggle
@@ -553,7 +553,7 @@ final class InputMonitor {
     func handleToggleTap(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
         switch type {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
-            CotabbyLogger.app.warning("Toggle tap was disabled by system, re-enabling")
+            GhostypeLogger.app.warning("Toggle tap was disabled by system, re-enabling")
             if let toggleTap {
                 CGEvent.tapEnable(tap: toggleTap, enable: true)
             }
@@ -576,7 +576,7 @@ final class InputMonitor {
             }
 
             onGlobalToggleHotkey?()
-            CotabbyLogger.app.debug("Toggle tap consumed keyCode=\(keyCode) modifiers=\(modifiers.rawValue)")
+            GhostypeLogger.app.debug("Toggle tap consumed keyCode=\(keyCode) modifiers=\(modifiers.rawValue)")
             return nil
 
         default:
@@ -600,7 +600,7 @@ final class InputMonitor {
         refreshFastPathSnapshot()
         switch type {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
-            CotabbyLogger.app.warning("Observer tap was disabled by system (\(Self.disableReason(type))), re-enabling")
+            GhostypeLogger.app.warning("Observer tap was disabled by system (\(Self.disableReason(type))), re-enabling")
             if let observerTap {
                 CGEvent.tapEnable(tap: observerTap, enable: true)
             }
@@ -681,7 +681,7 @@ final class InputMonitor {
         switch type {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
             if let acceptTap {
-                CotabbyLogger.app.warning("Accept tap was disabled by system (\(Self.disableReason(type))), re-enabling")
+                GhostypeLogger.app.warning("Accept tap was disabled by system (\(Self.disableReason(type))), re-enabling")
                 acceptTapEnabled = false
                 CGEvent.tapEnable(tap: acceptTap, enable: true)
                 acceptTapEnabled = true
@@ -700,7 +700,7 @@ final class InputMonitor {
 
             guard shouldProcessEventsProvider() else {
                 if keyCode(from: event) == 48 {
-                    CotabbyLogger.app.debug(
+                    GhostypeLogger.app.debug(
                         "Tab passed: processing disabled (mods=\(ShortcutModifierMask(eventFlags: event.flags).rawValue))"
                     )
                 }
@@ -758,7 +758,7 @@ final class InputMonitor {
     func handleAcceptKeyDown(_ keyEvent: InputMonitorKeyEvent) -> InputMonitorAcceptTapDecision {
         guard shouldProcessEventsProvider() else {
             if keyEvent.keyCode == 48 {
-                CotabbyLogger.app.debug(
+                GhostypeLogger.app.debug(
                     "Tab passed: processing disabled (mods=\(ShortcutModifierMask(eventFlags: keyEvent.flags).rawValue))"
                 )
             }
@@ -778,7 +778,7 @@ final class InputMonitor {
             if keyEvent.keyCode == 48 {
                 let binding = acceptanceBindingProvider()
                 let modifiers = ShortcutModifierMask(eventFlags: keyEvent.flags)
-                CotabbyLogger.app.debug(
+                GhostypeLogger.app.debug(
                     "Tab binding miss: event=\(modifiers.rawValue), accept=\(binding.keyCode)/\(binding.modifiers.rawValue)"
                 )
             }
@@ -791,12 +791,12 @@ final class InputMonitor {
         guard shouldConsumeAcceptKeyProvider() else {
             let message = "Accept tap declining to consume keyCode=\(keyEvent.keyCode): "
                 + "coordinator reports no visible suggestion"
-            CotabbyLogger.app.debug("\(message)")
+            GhostypeLogger.app.debug("\(message)")
             return .passThrough
         }
 
         guard let onEvent else {
-            CotabbyLogger.app.debug("Accept tap declining to consume keyCode=\(keyEvent.keyCode): no event handler")
+            GhostypeLogger.app.debug("Accept tap declining to consume keyCode=\(keyEvent.keyCode): no event handler")
             return .passThrough
         }
 
@@ -808,14 +808,14 @@ final class InputMonitor {
             isAutorepeat: keyEvent.isAutorepeat
         )
         guard onEvent(capturedEvent) else {
-            CotabbyLogger.app.debug(
+            GhostypeLogger.app.debug(
                 "Accept tap passed keyCode=\(keyEvent.keyCode) through because coordinator declined acceptance"
             )
             return .passThrough
         }
 
         let eventModifiers = ShortcutModifierMask(eventFlags: keyEvent.flags)
-        CotabbyLogger.app.debug(
+        GhostypeLogger.app.debug(
             "Accept tap consumed keyCode=\(keyEvent.keyCode) modifiers=\(eventModifiers.rawValue)"
         )
         return .consume
@@ -836,7 +836,7 @@ final class InputMonitor {
         // Metadata only: this monitor sees every field, secure ones included, and the secure-field
         // gate runs later in the coordinator, so neither the characters nor a printable key's code
         // (which names the character just as well) may reach the on-disk log.
-        if CotabbyLogger.app.logLevel <= .trace {
+        if GhostypeLogger.app.logLevel <= .trace {
             var metadata: Logger.Metadata = [
                 "stage": .string("input-event"),
                 "kind": .string(capturedEvent.kind.rawValue),
@@ -845,7 +845,7 @@ final class InputMonitor {
             if capturedEvent.kind != .textMutation {
                 metadata["key_code"] = .stringConvertible(capturedEvent.keyCode)
             }
-            CotabbyLogger.app.trace("Observed key", metadata: metadata)
+            GhostypeLogger.app.trace("Observed key", metadata: metadata)
         }
         guard !capturedEvent.kind.isConsumedByActiveTap else {
             // Acceptance (and alternative cycling) is handled by the active default tap, because

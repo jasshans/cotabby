@@ -7,14 +7,14 @@ final class VisualContextCoordinatorTests: XCTestCase {
     func test_refreshUsesLatestFieldTextAndOnlyNotifiesWhenExcerptChanges() async throws {
         let generator = StubVisualContextGenerator()
         let coordinator = makeCoordinator(generator)
-        var live = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "First draft")
+        var live = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "First draft")
         coordinator.refreshContextProvider = { live }
         var notifications = 0
         coordinator.onInjectedContextReady = { _ in notifications += 1 }
         coordinator.startSessionIfNeeded(for: live, configuration: .local)
         defer { coordinator.cancel(resetState: true) }
         try await waitUntil { generator.contexts.count >= 1 && coordinator.status == .ready }
-        live = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Updated draft")
+        live = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Updated draft")
         try await waitUntil { generator.contexts.count >= 2 }
         XCTAssertEqual(generator.contexts.last?.precedingText, "Updated draft")
         XCTAssertEqual(notifications, 1, "Identical screen text must not restart predictions every refresh")
@@ -28,7 +28,7 @@ final class VisualContextCoordinatorTests: XCTestCase {
         let original = "Investigate screen context sessi\nThe newest message asks about the deadline"
         generator.text = original
         let coordinator = makeCoordinator(generator)
-        let live = CotabbyTestFixtures.focusedInputSnapshot()
+        let live = GhostypeTestFixtures.focusedInputSnapshot()
         coordinator.refreshContextProvider = { live }
         var notifications = 0
         coordinator.onInjectedContextReady = { _ in notifications += 1 }
@@ -54,7 +54,7 @@ final class VisualContextCoordinatorTests: XCTestCase {
         let generator = StubVisualContextGenerator()
         var allowed = true
         let coordinator = makeCoordinator(generator, permission: { allowed })
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot()
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot()
         coordinator.refreshContextProvider = { snapshot }
         coordinator.startSessionIfNeeded(for: snapshot, configuration: .local)
         defer { coordinator.cancel(resetState: true) }
@@ -68,12 +68,12 @@ final class VisualContextCoordinatorTests: XCTestCase {
     func test_newFieldCannotInheritPreviousFieldExcerpt() async throws {
         let generator = StubVisualContextGenerator()
         let coordinator = makeCoordinator(generator)
-        var live = CotabbyTestFixtures.focusedInputSnapshot()
+        var live = GhostypeTestFixtures.focusedInputSnapshot()
         coordinator.refreshContextProvider = { live }
         coordinator.startSessionIfNeeded(for: live, configuration: .local)
         defer { coordinator.cancel(resetState: true) }
         try await waitUntil { coordinator.status == .ready }
-        live = CotabbyTestFixtures.focusedInputSnapshot(elementIdentifier: "other", focusChangeSequence: 2)
+        live = GhostypeTestFixtures.focusedInputSnapshot(elementIdentifier: "other", focusChangeSequence: 2)
         try await waitUntil { coordinator.status == .idle }
         XCTAssertNil(coordinator.latestExcerpt)
         XCTAssertEqual(generator.contexts.count, 1)
@@ -82,7 +82,7 @@ final class VisualContextCoordinatorTests: XCTestCase {
     func test_keepsReadyExcerptWhileRefreshIsSuspendedAndRejectsLateResultAfterCancel() async throws {
         let generator = StubVisualContextGenerator()
         let coordinator = makeCoordinator(generator)
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot()
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot()
         coordinator.refreshContextProvider = { snapshot }
         coordinator.startSessionIfNeeded(for: snapshot, configuration: .local)
         try await waitUntil { coordinator.status == .ready }
@@ -104,7 +104,7 @@ final class VisualContextCoordinatorTests: XCTestCase {
     func test_endpointRefreshKeepsOriginalCropAndLimits() async throws {
         let generator = StubVisualContextGenerator()
         let coordinator = makeCoordinator(generator)
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot()
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot()
         coordinator.refreshContextProvider = { snapshot }
         coordinator.startSessionIfNeeded(for: snapshot, configuration: .default)
         defer { coordinator.cancel(resetState: true) }
@@ -116,7 +116,7 @@ final class VisualContextCoordinatorTests: XCTestCase {
     func test_reusedComposerClearsPublishedExcerptDuringNavigationSettleDelay() async throws {
         let generator = StubVisualContextGenerator()
         let coordinator = makeCoordinator(generator)
-        var live = CotabbyTestFixtures.focusedInputSnapshot(windowTitle: "First chat")
+        var live = GhostypeTestFixtures.focusedInputSnapshot(windowTitle: "First chat")
         coordinator.refreshContextProvider = { live }
         var published: String?
         coordinator.onStateChange = { _, excerpt in published = excerpt }
@@ -126,7 +126,7 @@ final class VisualContextCoordinatorTests: XCTestCase {
         XCTAssertNotNil(published)
 
         // Even an unchanged AX handle, sequence, text and frame cannot hide a new conversation.
-        live = CotabbyTestFixtures.focusedInputSnapshot(windowTitle: "Second chat")
+        live = GhostypeTestFixtures.focusedInputSnapshot(windowTitle: "Second chat")
         coordinator.startSessionIfNeeded(for: live, configuration: .local)
         XCTAssertNil(published)
         XCTAssertNil(coordinator.latestExcerpt)
@@ -142,7 +142,7 @@ final class VisualContextCoordinatorTests: XCTestCase {
             screenshotContextGenerator: generator, screenRecordingPermissionProvider: { true },
             refreshIntervalNanoseconds: 30_000_000, now: { uptime }
         )
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot()
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot()
         coordinator.refreshContextProvider = { snapshot }
         coordinator.startSessionIfNeeded(for: snapshot, configuration: .local)
         defer { coordinator.cancel(resetState: true); generator.pending?.resume(); generator.pending = nil }
@@ -167,7 +167,7 @@ final class VisualContextCoordinatorTests: XCTestCase {
             screenshotContextGenerator: generator, screenRecordingPermissionProvider: { true },
             excerptLifetimeNanoseconds: 80_000_000
         )
-        coordinator.startSessionIfNeeded(for: CotabbyTestFixtures.focusedInputSnapshot())
+        coordinator.startSessionIfNeeded(for: GhostypeTestFixtures.focusedInputSnapshot())
         defer { coordinator.cancel(resetState: true) }
         try await waitUntil { coordinator.status == .ready }
         try await waitUntil { coordinator.latestExcerpt == nil }
@@ -177,13 +177,13 @@ final class VisualContextCoordinatorTests: XCTestCase {
     func test_lateOCRFromPreviousChatCannotPublishIntoReplacementSession() async throws {
         let generator = StubVisualContextGenerator()
         let coordinator = makeCoordinator(generator)
-        var live = CotabbyTestFixtures.focusedInputSnapshot()
+        var live = GhostypeTestFixtures.focusedInputSnapshot()
         coordinator.refreshContextProvider = { live }
         generator.suspendNext = true
         coordinator.startSessionIfNeeded(for: live, configuration: .default)
         defer { coordinator.cancel(resetState: true); generator.pending?.resume(); generator.pending = nil }
         try await waitUntil { generator.pending != nil }
-        live = CotabbyTestFixtures.focusedInputSnapshot(focusChangeSequence: 2)
+        live = GhostypeTestFixtures.focusedInputSnapshot(focusChangeSequence: 2)
         coordinator.startSessionIfNeeded(for: live, configuration: .default)
         generator.pending?.resume()
         generator.pending = nil
@@ -196,7 +196,7 @@ final class VisualContextCoordinatorTests: XCTestCase {
     func test_secureFieldNeverStartsCapture() async throws {
         let generator = StubVisualContextGenerator()
         let coordinator = makeCoordinator(generator)
-        coordinator.startSessionIfNeeded(for: CotabbyTestFixtures.focusedInputSnapshot(isSecure: true), configuration: .local)
+        coordinator.startSessionIfNeeded(for: GhostypeTestFixtures.focusedInputSnapshot(isSecure: true), configuration: .local)
         // A negative result can only be observed by outlasting the 250 ms session-start settle delay.
         try await Task.sleep(nanoseconds: 300_000_000)
         XCTAssertTrue(generator.contexts.isEmpty)
@@ -206,7 +206,7 @@ final class VisualContextCoordinatorTests: XCTestCase {
     func test_repeatedStartsForTheSameFieldCoalesceIntoOneCapture() async throws {
         let generator = StubVisualContextGenerator()
         let coordinator = makeCoordinator(generator)
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot()
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot()
         defer { coordinator.cancel(resetState: true) }
 
         // Pending duplicate: ignored while the settle delay is still running.
@@ -228,8 +228,8 @@ final class VisualContextCoordinatorTests: XCTestCase {
     func test_placeholderHiddenByTypingKeepsTheReadySession() async throws {
         let generator = StubVisualContextGenerator()
         let coordinator = makeCoordinator(generator)
-        let empty = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "", fieldPlaceholder: "Type / for commands.")
-        let typed = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "df", fieldPlaceholder: nil)
+        let empty = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "", fieldPlaceholder: "Type / for commands.")
+        let typed = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "df", fieldPlaceholder: nil)
         defer { coordinator.cancel(resetState: true) }
         coordinator.startSessionIfNeeded(for: empty, configuration: .local)
         try await waitUntil { coordinator.status == .ready }
@@ -249,8 +249,8 @@ final class VisualContextCoordinatorTests: XCTestCase {
         let coordinator = makeCoordinator(generator)
         defer { coordinator.cancel(resetState: true) }
 
-        coordinator.startSessionIfNeeded(for: CotabbyTestFixtures.focusedInputSnapshot(focusChangeSequence: 1), configuration: .local)
-        coordinator.startSessionIfNeeded(for: CotabbyTestFixtures.focusedInputSnapshot(focusChangeSequence: 2), configuration: .local)
+        coordinator.startSessionIfNeeded(for: GhostypeTestFixtures.focusedInputSnapshot(focusChangeSequence: 1), configuration: .local)
+        coordinator.startSessionIfNeeded(for: GhostypeTestFixtures.focusedInputSnapshot(focusChangeSequence: 2), configuration: .local)
         try await waitUntil { coordinator.status == .ready }
 
         XCTAssertEqual(generator.contexts.map(\.focusChangeSequence), [2])
@@ -260,7 +260,7 @@ final class VisualContextCoordinatorTests: XCTestCase {
         let generator = StubVisualContextGenerator()
         var allowed = false
         let coordinator = makeCoordinator(generator, permission: { allowed })
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot()
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot()
         defer { coordinator.cancel(resetState: true) }
 
         coordinator.startSessionIfNeeded(for: snapshot, configuration: .local)
@@ -289,7 +289,7 @@ final class VisualContextCoordinatorTests: XCTestCase {
             var published: [VisualContextStatus] = []
             coordinator.onStateChange = { status, _ in published.append(status) }
 
-            coordinator.startSessionIfNeeded(for: CotabbyTestFixtures.focusedInputSnapshot(), configuration: .local)
+            coordinator.startSessionIfNeeded(for: GhostypeTestFixtures.focusedInputSnapshot(), configuration: .local)
             try await waitUntil { coordinator.status == expectedStatus }
 
             XCTAssertNil(coordinator.latestExcerpt)
@@ -301,7 +301,7 @@ final class VisualContextCoordinatorTests: XCTestCase {
     func test_configurationChangeDropsTheReadyExcerptImmediately() async throws {
         let generator = StubVisualContextGenerator()
         let coordinator = makeCoordinator(generator)
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot()
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot()
         defer { coordinator.cancel(resetState: true) }
         coordinator.startSessionIfNeeded(for: snapshot, configuration: .local)
         try await waitUntil { coordinator.status == .ready }

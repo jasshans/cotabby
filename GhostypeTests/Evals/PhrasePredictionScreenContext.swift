@@ -15,7 +15,7 @@ enum PhrasePredictionScreenContext {
         configuration: SuggestionConfiguration,
         promptVariant: String = "production"
     ) -> SuggestionRequest {
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             applicationName: scenario.applicationName, bundleIdentifier: scenario.bundleIdentifier,
             precedingText: checkpoint.prefix, trailingText: "",
             windowTitle: scenario.windowTitle, fieldPlaceholder: scenario.fieldPlaceholder

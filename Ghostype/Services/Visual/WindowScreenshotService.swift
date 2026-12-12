@@ -73,7 +73,7 @@ struct WindowScreenshotService: WindowScreenshotCapturing {
         let processIdentifier = pid_t(context.processIdentifier)
 
         guard CGPreflightScreenCaptureAccess() else {
-            CotabbyLogger.app.warning("Screenshot blocked: Screen Recording permission missing")
+            GhostypeLogger.app.warning("Screenshot blocked: Screen Recording permission missing")
             throw WindowScreenshotError.screenRecordingPermissionMissing
         }
 
@@ -94,13 +94,13 @@ struct WindowScreenshotService: WindowScreenshotCapturing {
         let matchingWindow = appWindows.first { $0.windowID == selectedWindowID }
 
         guard let matchingWindow else {
-            CotabbyLogger.app.debug("No visible window for pid \(processIdentifier)")
+            GhostypeLogger.app.debug("No visible window for pid \(processIdentifier)")
             throw WindowScreenshotError.noVisibleWindowForProcess(processIdentifier)
         }
         let windowTitle = matchingWindow.title ?? "untitled"
         let windowWidth = Int(matchingWindow.frame.width)
         let windowHeight = Int(matchingWindow.frame.height)
-        CotabbyLogger.app.trace("Capturing window: \(windowTitle) (\(windowWidth)x\(windowHeight))")
+        GhostypeLogger.app.trace("Capturing window: \(windowTitle) (\(windowWidth)x\(windowHeight))")
 
         let sourceRect = capturesEntireWindow ? matchingWindow.frame : snapshotRect(
             around: context,

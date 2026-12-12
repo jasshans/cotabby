@@ -8,8 +8,8 @@ import XCTest
 /// memory must not leak across those sessions.
 final class FocusedInputContextTests: XCTestCase {
     func test_focusedInputIdentityKey_survivesGrowthWithinTheSameSession() {
-        let base = CotabbyTestFixtures.focusedInputContext(elementIdentifier: "composer")
-        let grown = CotabbyTestFixtures.focusedInputContext(
+        let base = GhostypeTestFixtures.focusedInputContext(elementIdentifier: "composer")
+        let grown = GhostypeTestFixtures.focusedInputContext(
             elementIdentifier: "composer",
             inputFrameRect: CGRect(x: 0, y: 0, width: 240, height: 64),
             precedingText: "Hello there, this wrapped onto a second line",
@@ -19,25 +19,25 @@ final class FocusedInputContextTests: XCTestCase {
         XCTAssertEqual(base.focusedInputIdentityKey, grown.focusedInputIdentityKey)
         XCTAssertNotEqual(
             base.focusedInputIdentityKey,
-            CotabbyTestFixtures.focusedInputContext(elementIdentifier: "other-field").focusedInputIdentityKey
+            GhostypeTestFixtures.focusedInputContext(elementIdentifier: "other-field").focusedInputIdentityKey
         )
         XCTAssertNotEqual(
             base.focusedInputIdentityKey,
-            CotabbyTestFixtures.focusedInputContext(processIdentifier: 999, elementIdentifier: "composer")
+            GhostypeTestFixtures.focusedInputContext(processIdentifier: 999, elementIdentifier: "composer")
                 .focusedInputIdentityKey
         )
     }
 
     func test_suggestionSessionIdentityKey_changesOnNavigationWithinTheSameField() {
-        let chatA = CotabbyTestFixtures.focusedInputContext(
+        let chatA = GhostypeTestFixtures.focusedInputContext(
             elementIdentifier: "composer",
             focusedURLString: "https://chat.example.com/c/a"
         )
-        let chatB = CotabbyTestFixtures.focusedInputContext(
+        let chatB = GhostypeTestFixtures.focusedInputContext(
             elementIdentifier: "composer",
             focusedURLString: "https://chat.example.com/c/b"
         )
-        let chatAAfterTyping = CotabbyTestFixtures.focusedInputContext(
+        let chatAAfterTyping = GhostypeTestFixtures.focusedInputContext(
             elementIdentifier: "composer",
             precedingText: "Hello again",
             focusedURLString: "https://chat.example.com/c/a"
@@ -52,8 +52,8 @@ final class FocusedInputContextTests: XCTestCase {
     }
 
     func test_titleOnlyChangePreservesPresentationMeasurements() {
-        let first = CotabbyTestFixtures.focusedInputContext(windowTitle: "Inbox (1)")
-        let next = CotabbyTestFixtures.focusedInputContext(windowTitle: "Inbox (2)")
+        let first = GhostypeTestFixtures.focusedInputContext(windowTitle: "Inbox (1)")
+        let next = GhostypeTestFixtures.focusedInputContext(windowTitle: "Inbox (2)")
         XCTAssertEqual(first.focusedInputIdentityKey, next.focusedInputIdentityKey)
     }
 
@@ -61,10 +61,10 @@ final class FocusedInputContextTests: XCTestCase {
     /// characters must not read as a new writing session (FocusTracker's sequence carries a real
     /// placeholder change), or prediction memory and screen context reset on every first keystroke.
     func test_sessionIdentity_survivesThePlaceholderHidingOnceTextIsTyped() {
-        let empty = CotabbyTestFixtures.focusedInputContext(
+        let empty = GhostypeTestFixtures.focusedInputContext(
             elementIdentifier: "composer", precedingText: "", fieldPlaceholder: "Type / for commands."
         )
-        let typed = CotabbyTestFixtures.focusedInputContext(
+        let typed = GhostypeTestFixtures.focusedInputContext(
             elementIdentifier: "composer", precedingText: "df", fieldPlaceholder: nil
         )
 
@@ -73,7 +73,7 @@ final class FocusedInputContextTests: XCTestCase {
     }
 
     func test_sessionIdentity_matchesTheSnapshotItWasBuiltFrom() {
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(
             focusChangeSequence: 5,
             focusedURLString: "https://mail.example.com",
             windowTitle: "Inbox",
@@ -86,8 +86,8 @@ final class FocusedInputContextTests: XCTestCase {
         XCTAssertEqual(context.generation, 2)
     }
     func test_newSessionOnRecycledElementDiscardsPresentationIdentity() {
-        let first = CotabbyTestFixtures.focusedInputContext(elementIdentifier: "recycled", focusChangeSequence: 1)
-        let second = CotabbyTestFixtures.focusedInputContext(elementIdentifier: "recycled", focusChangeSequence: 2)
+        let first = GhostypeTestFixtures.focusedInputContext(elementIdentifier: "recycled", focusChangeSequence: 1)
+        let second = GhostypeTestFixtures.focusedInputContext(elementIdentifier: "recycled", focusChangeSequence: 2)
         XCTAssertNotEqual(first.focusedInputIdentityKey, second.focusedInputIdentityKey)
     }
 

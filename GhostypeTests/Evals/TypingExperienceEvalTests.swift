@@ -8,8 +8,8 @@ import XCTest
 /// after the input callback, exposing one stale snapshot without touching the user's applications.
 /// This measures submitted ghost text, not AX, key injection, compositor latency, or visual quality.
 ///
-/// Enable RUN_LLAMA_EVAL and run `CotabbyTests/TypingExperienceEvalTests`. The shared LlamaEvalRuntime
-/// accepts COTABBY_EVAL_MODEL_PATH in the xctestrun EnvironmentVariables; exporting it in the shell
+/// Enable RUN_LLAMA_EVAL and run `GhostypeTests/TypingExperienceEvalTests`. The shared LlamaEvalRuntime
+/// accepts GHOSTYPE_EVAL_MODEL_PATH in the xctestrun EnvironmentVariables; exporting it in the shell
 /// alone does not reach the app-hosted runner. Results contain synthetic text only and are written
 /// to build/eval/typing-experience.json. Use Release + ENABLE_TESTABILITY=YES for useful timings.
 @MainActor
@@ -19,7 +19,7 @@ final class TypingExperienceEvalTests: XCTestCase {
         let manager = try LlamaEvalRuntime.makeManager()
         do { try await manager.prepare() }
         catch {
-            if ProcessInfo.processInfo.environment["COTABBY_EVAL_MODEL_PATH"] != nil { throw error }
+            if ProcessInfo.processInfo.environment["GHOSTYPE_EVAL_MODEL_PATH"] != nil { throw error }
             throw XCTSkip("Download a local model before running the typing experience replay: \(error)")
         }
         defer { manager.shutdownSync(timeoutSeconds: 5) }
@@ -75,8 +75,8 @@ final class TypingExperienceEvalTests: XCTestCase {
         await engine.resetCachedGenerationContext()
         var text = "Please send me the schedu"
         let rig = makeCoordinatorRig(
-            snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: text),
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(
+            snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: text),
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(
                 selectedWordCountPreset: .twelveToTwenty, isClipboardContextEnabled: false,
                 isSurfaceContextEnabled: false, debounceMilliseconds: 1, showFollowingWords: showFollowing
             ), generationEngine: engine, configuration: LlamaEvalRuntime.configuration
@@ -104,7 +104,7 @@ final class TypingExperienceEvalTests: XCTestCase {
         let requestCountBeforeTyping = engine.records.count
 
         for character in ending {
-            _ = rig.coordinator.handleInputEvent(CotabbyTestFixtures.inputEvent(kind: .textMutation, characters: String(character)))
+            _ = rig.coordinator.handleInputEvent(GhostypeTestFixtures.inputEvent(kind: .textMutation, characters: String(character)))
             text.append(character)
             publish(text, in: rig)
             rig.coordinator.reconcileActiveSession(with: rig.focusProvider.snapshot)
@@ -116,7 +116,7 @@ final class TypingExperienceEvalTests: XCTestCase {
         }
 
         let beforeSpace = rig.interactionState.activeSession?.predictedRemainingText
-        _ = rig.coordinator.handleInputEvent(CotabbyTestFixtures.inputEvent(kind: .textMutation, characters: " "))
+        _ = rig.coordinator.handleInputEvent(GhostypeTestFixtures.inputEvent(kind: .textMutation, characters: " "))
         text += " "
         publish(text, in: rig)
         rig.coordinator.reconcileActiveSession(with: rig.focusProvider.snapshot)
@@ -159,8 +159,8 @@ final class TypingExperienceEvalTests: XCTestCase {
         await engine.resetCachedGenerationContext()
         let prefix = "I look forward to "
         let rig = makeCoordinatorRig(
-            snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: prefix),
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(
+            snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: prefix),
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(
                 selectedWordCountPreset: .twelveToTwenty, isClipboardContextEnabled: false,
                 isSurfaceContextEnabled: false, debounceMilliseconds: 1, streamSuggestionsWhileGenerating: true
             ), generationEngine: engine, configuration: LlamaEvalRuntime.configuration
@@ -171,10 +171,10 @@ final class TypingExperienceEvalTests: XCTestCase {
         try await waitFor("Real model generation did not start") { engine.inFlightCount > 0 }
         let originalWork = rig.coordinator.currentWorkID
         run.record("generation-started", text: prefix, rig: rig, engine: engine)
-        _ = rig.coordinator.handleInputEvent(CotabbyTestFixtures.inputEvent(kind: .textMutation, characters: "z"))
+        _ = rig.coordinator.handleInputEvent(GhostypeTestFixtures.inputEvent(kind: .textMutation, characters: "z"))
         publish(prefix + "z", in: rig)
         // Escape ends the new edit's own pending request, making any later ghost unambiguously stale.
-        _ = rig.coordinator.handleInputEvent(CotabbyTestFixtures.inputEvent(kind: .dismissal))
+        _ = rig.coordinator.handleInputEvent(GhostypeTestFixtures.inputEvent(kind: .dismissal))
         XCTAssertGreaterThan(rig.coordinator.currentWorkID, originalWork)
         let shownAfterDismissal = rig.overlayController.shownTexts.count
         try await waitFor("Cancelled model generation did not drain") { engine.inFlightCount == 0 }
@@ -191,10 +191,10 @@ final class TypingExperienceEvalTests: XCTestCase {
 
     private func replayCorrection(engine: ExperienceRecordingEngine, run: inout TypingExperienceRun) async throws {
         await engine.resetCachedGenerationContext()
-        let source = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "I look forwad ")
+        let source = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "I look forwad ")
         let target = "I look forward "
         let rig = makeCoordinatorRig(snapshot: source,
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(
                 selectedWordCountPreset: .twelveToTwenty, isClipboardContextEnabled: false,
                 isSurfaceContextEnabled: false, debounceMilliseconds: 1
             ), generationEngine: engine, configuration: LlamaEvalRuntime.configuration)
@@ -257,7 +257,7 @@ final class TypingExperienceEvalTests: XCTestCase {
     }
 
     private func publish(_ text: String, in rig: CoordinatorRig) {
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: text)
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: text)
         rig.focusProvider.snapshot = FocusSnapshot(applicationName: snapshot.applicationName,
             bundleIdentifier: snapshot.bundleIdentifier, capability: .supported, context: snapshot)
     }

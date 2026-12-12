@@ -48,13 +48,13 @@ if [[ -d "$INSTALLED_APP" ]]; then
   fi
 fi
 
-"$ROOT_DIR/scripts/prepare_cotabby_workspace.sh"
+xcodegen generate --spec "$ROOT_DIR/project.yml"
 # Materialize binary package artifacts before building from a cleared DerivedData tree.
 xcodebuild -resolvePackageDependencies \
-  -workspace "$ROOT_DIR/build/cotabby-dependencies/Ghostype.xcworkspace" \
+  -project "$ROOT_DIR/Ghostype.xcodeproj" \
   -scheme "$APP_NAME" -onlyUsePackageVersionsFromResolvedFile -derivedDataPath "$DERIVED_DATA"
 xcodebuild \
-  -workspace "$ROOT_DIR/build/cotabby-dependencies/Ghostype.xcworkspace" \
+  -project "$ROOT_DIR/Ghostype.xcodeproj" \
   -onlyUsePackageVersionsFromResolvedFile \
   -scheme "$APP_NAME" \
   -configuration "$CONFIGURATION" \

@@ -7,7 +7,7 @@ import XCTest
 /// is excluded. No Accessibility reads, key injection, or external endpoints are used.
 ///
 /// Enable with RUN_LLAMA_EVAL as documented in LlamaSuggestionEvalTests and select
-/// `-only-testing:CotabbyTests/LlamaTypingSessionEvalTests`. Use Release + ENABLE_TESTABILITY=YES
+/// `-only-testing:GhostypeTests/LlamaTypingSessionEvalTests`. Use Release + ENABLE_TESTABILITY=YES
 /// for latency comparisons. This measures input→display-eligible text, not pixels on screen:
 /// focus polling, overlay layout, adaptive debounce, and coordinator acceptance-tail reuse need
 /// separate end-to-end measurements. The report records this scope alongside every run.
@@ -19,7 +19,7 @@ final class LlamaTypingSessionEvalTests: XCTestCase {
         do {
             try await manager.prepare()
         } catch {
-            if ProcessInfo.processInfo.environment["COTABBY_EVAL_MODEL_PATH"] != nil { throw error }
+            if ProcessInfo.processInfo.environment["GHOSTYPE_EVAL_MODEL_PATH"] != nil { throw error }
             throw XCTSkip("Download a local catalog model before running typing evals: \(error)")
         }
         defer { manager.shutdownSync(timeoutSeconds: 5) }
@@ -54,7 +54,7 @@ final class LlamaTypingSessionEvalTests: XCTestCase {
         // Campaigns provide a fresh staged artifact path so test hosts neither overwrite another
         // run nor need to open an existing file in a protected Documents folder. The CLI copies
         // this report into the immutable run directory before removing its temporary host.
-        let artifact = ProcessInfo.processInfo.environment["COTABBY_TYPING_OUTPUT"]
+        let artifact = ProcessInfo.processInfo.environment["GHOSTYPE_TYPING_OUTPUT"]
             .map { URL(fileURLWithPath: $0) }
             ?? directory.appendingPathComponent("typing-eval-\(report.modelFilename).json")
         try FileManager.default.createDirectory(at: artifact.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -211,10 +211,10 @@ private final class TypingSessionReplay {
 
     private func request(for step: TypingSessionTrace.Step, generation: UInt64) -> SuggestionRequest {
         SuggestionRequestFactory.buildRequest(
-            context: CotabbyTestFixtures.focusedInputContext(
+            context: GhostypeTestFixtures.focusedInputContext(
                 precedingText: step.precedingText, trailingText: step.trailingText, generation: generation
             ),
-            settings: CotabbyTestFixtures.settingsSnapshot(
+            settings: GhostypeTestFixtures.settingsSnapshot(
                 selectedEngine: .llamaOpenSource, selectedWordCountPreset: configuration.defaultWordCountPreset,
                 isClipboardContextEnabled: false, isSurfaceContextEnabled: false,
                 isMultiLineEnabled: true, streamSuggestionsWhileGenerating: true

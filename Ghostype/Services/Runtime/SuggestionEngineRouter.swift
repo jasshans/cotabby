@@ -55,7 +55,7 @@ final class SuggestionEngineRouter {
         ]
         switch suggestionSettings.selectedEngine {
         case .appleIntelligence:
-            CotabbyLogger.suggestion.debug("Routing to Apple Intelligence engine", metadata: metadata)
+            GhostypeLogger.suggestion.debug("Routing to Apple Intelligence engine", metadata: metadata)
             do {
                 let result = try await foundationModelEngine.generateSuggestion(for: request, onPartial: onPartial)
                 recordPerformanceMetric(modelName: "Apple Intelligence", latency: result.latency)
@@ -65,7 +65,7 @@ final class SuggestionEngineRouter {
                 // The user can turn the fallback off (Engine & Model → Apple Intelligence). Then an
                 // unsupported language simply gets no suggestion, and the local model never loads.
                 guard suggestionSettings.isAppleLanguageFallbackEnabled else {
-                    CotabbyLogger.suggestion.info(
+                    GhostypeLogger.suggestion.info(
                         "Apple Intelligence unsupported for locale; fallback is turned off",
                         metadata: metadata.merging(["reason": .string(message)]) { _, new in new }
                     )
@@ -78,7 +78,7 @@ final class SuggestionEngineRouter {
                     recordQualityOutcome(result)
                     return result
                 }
-                CotabbyLogger.suggestion.info(
+                GhostypeLogger.suggestion.info(
                     "Apple Intelligence unsupported for locale, falling back to open-source: \(message)",
                     metadata: metadata.merging([
                         "fallback_engine": .string("llama"),
@@ -92,7 +92,7 @@ final class SuggestionEngineRouter {
                 )
             }
         case .llamaOpenSource:
-            CotabbyLogger.suggestion.debug("Routing to open-source llama engine", metadata: metadata)
+            GhostypeLogger.suggestion.debug("Routing to open-source llama engine", metadata: metadata)
             let result = try await llamaEngine.generateSuggestion(for: request, onPartial: onPartial)
             recordPerformanceMetric(modelName: llamaModelNameProvider() ?? "Llama", latency: result.latency)
             recordQualityOutcome(result)
@@ -102,13 +102,13 @@ final class SuggestionEngineRouter {
             // live engine to the endpoint in between. Typing history must never leave this Mac, so
             // a request that carries it is dropped rather than sent.
             guard request.historyExamples.isEmpty else {
-                CotabbyLogger.suggestion.info("Withheld a request carrying typing history from the endpoint", metadata: metadata)
+                GhostypeLogger.suggestion.info("Withheld a request carrying typing history from the endpoint", metadata: metadata)
                 return SuggestionResult(
                     generation: request.generation, rawText: "", text: "", latency: 0,
                     suppressionReason: "historyWithheldFromEndpoint"
                 )
             }
-            CotabbyLogger.suggestion.debug("Routing to OpenAI-compatible endpoint", metadata: metadata)
+            GhostypeLogger.suggestion.debug("Routing to OpenAI-compatible endpoint", metadata: metadata)
             let result = try await openAICompatibleEngine.generateSuggestion(for: request, onPartial: onPartial)
             recordPerformanceMetric(modelName: endpointModelNameProvider() ?? "Local Endpoint", latency: result.latency)
             recordQualityOutcome(result)
@@ -209,7 +209,7 @@ final class UnavailableSuggestionEngine: SuggestionGenerating {
     }
 
     func generateSuggestion(for request: SuggestionRequest) async throws -> SuggestionResult {
-        CotabbyLogger.suggestion.warning("Engine unavailable: \(self.message)")
+        GhostypeLogger.suggestion.warning("Engine unavailable: \(self.message)")
         throw SuggestionClientError.unavailable(message)
     }
 

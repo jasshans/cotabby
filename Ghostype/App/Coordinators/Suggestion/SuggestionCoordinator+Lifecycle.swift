@@ -9,13 +9,13 @@ extension SuggestionCoordinator {
 
     /// Reconciles coordinator state with the current permission and focus environment.
     func start() {
-        CotabbyLogger.suggestion.info("Suggestion coordinator starting")
+        GhostypeLogger.suggestion.info("Suggestion coordinator starting")
         reconcileWithCurrentEnvironment()
     }
 
     /// Cancels any pending work and detaches long-lived callbacks during shutdown.
     func stop() {
-        CotabbyLogger.suggestion.info("Suggestion coordinator stopping")
+        GhostypeLogger.suggestion.info("Suggestion coordinator stopping")
         suggestionPresentationTiming.clear()
         cancelPredictionWork()
         resetCachedGenerationContext()
@@ -32,7 +32,7 @@ extension SuggestionCoordinator {
     /// Clears any active suggestion work before the runtime swaps to a different model.
     /// This prevents stale completions from the previous model from surviving the switch.
     func prepareForRuntimeModelSwitch() {
-        CotabbyLogger.suggestion.info("Preparing for runtime model switch, clearing active state")
+        GhostypeLogger.suggestion.info("Preparing for runtime model switch, clearing active state")
         suggestionPresentationTiming.clear()
         cancelPredictionWork()
         resetCachedGenerationContext()
@@ -52,7 +52,7 @@ extension SuggestionCoordinator {
             return
         }
 
-        CotabbyLogger.suggestion.info("Settings changed, resetting suggestion state")
+        GhostypeLogger.suggestion.info("Settings changed, resetting suggestion state")
         settingsSnapshot = snapshot
         cancelPredictionWork()
         resetCachedGenerationContext()

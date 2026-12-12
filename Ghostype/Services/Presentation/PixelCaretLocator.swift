@@ -858,8 +858,8 @@ final class PixelCaretLocator {
     }
 
     private static func logExtrapolation(_ measurement: Measurement, base: Request, request: Request) {
-        guard CotabbyLogger.suggestion.logLevel <= .debug else { return }
-        CotabbyLogger.suggestion.debug(
+        guard GhostypeLogger.suggestion.logLevel <= .debug else { return }
+        GhostypeLogger.suggestion.debug(
             "Pixel caret carried forward",
             metadata: [
                 "stage": .string("pixel-caret-extrapolated"),
@@ -876,7 +876,7 @@ final class PixelCaretLocator {
     }
 
     private static func log(_ measurement: Measurement?, failure: String, request: Request, elapsedMilliseconds: Int) {
-        guard CotabbyLogger.suggestion.logLevel <= .debug else { return }
+        guard GhostypeLogger.suggestion.logLevel <= .debug else { return }
         var metadata: Logger.Metadata = [
             "stage": .string(measurement == nil ? "pixel-caret-failed" : "pixel-caret"),
             "elapsed_ms": .stringConvertible(elapsedMilliseconds),
@@ -897,6 +897,6 @@ final class PixelCaretLocator {
         } else {
             metadata["reason"] = .string(failure)
         }
-        CotabbyLogger.suggestion.debug(measurement == nil ? "Pixel caret unavailable" : "Pixel caret measured", metadata: metadata)
+        GhostypeLogger.suggestion.debug(measurement == nil ? "Pixel caret unavailable" : "Pixel caret measured", metadata: metadata)
     }
 }

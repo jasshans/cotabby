@@ -7,7 +7,7 @@ import Logging
 /// directly without copy-pasting from Console.app.
 ///
 /// The handler is only installed when `-ghostype-debug` is passed at launch (see
-/// `CotabbyLogger.bootstrap`). When the file grows past `sizeCapBytes` it is rotated: the
+/// `GhostypeLogger.bootstrap`). When the file grows past `sizeCapBytes` it is rotated: the
 /// current file becomes `ghostype.jsonl.1` (overwriting any prior rotation) and a fresh empty
 /// `ghostype.jsonl` is opened. The previous truncate-to-zero behavior threw away the *most
 /// recent* history at exactly the moment a debugger most needed it; one-step rotation keeps
@@ -159,14 +159,14 @@ struct FileLogHandler: LogHandler {
     private let label: String
     private let writer: FileLogWriter
 
-    /// `logLevel` defaults to `CotabbyDebugOptions.minimumLogLevel`. This sink is only installed
+    /// `logLevel` defaults to `GhostypeDebugOptions.minimumLogLevel`. This sink is only installed
     /// under `-ghostype-debug`, where the floor is `.trace`, so it captures everything by default —
     /// but sourcing the level from the same place keeps it honest if the floor is overridden via
-    /// `COTABBY_LOG_LEVEL`.
+    /// `GHOSTYPE_LOG_LEVEL`.
     init(
         label: String,
         writer: FileLogWriter = .shared,
-        logLevel: Logging.Logger.Level = CotabbyDebugOptions.minimumLogLevel
+        logLevel: Logging.Logger.Level = GhostypeDebugOptions.minimumLogLevel
     ) {
         self.label = label
         self.writer = writer

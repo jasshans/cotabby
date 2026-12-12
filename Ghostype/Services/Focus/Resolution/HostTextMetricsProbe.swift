@@ -75,7 +75,7 @@ enum HostTextMetricsProbe {
             lineRectIsFromTextMarkers: line == nil && markerLine != nil,
             linePitchIsFromParagraphBox: line?.pitch == nil && markerLine?.pitch != nil && markerLine?.pitchFromParagraph == true
         )
-        if CotabbyLogger.focus.logLevel <= .debug {
+        if GhostypeLogger.focus.logLevel <= .debug {
             // Typed pieces first: Xcode 26.3 could not type-check the literal with the optional
             // chains and conversions inlined into it.
             let sampleWidth = Double(sample?.width ?? 0)
@@ -108,7 +108,7 @@ enum HostTextMetricsProbe {
                 "caret": .stringConvertible(input.caretLocation),
                 "caret_h": .stringConvertible(caretHeight)
             ]
-            CotabbyLogger.focus.debug("Host text metrics probe", metadata: metadata)
+            GhostypeLogger.focus.debug("Host text metrics probe", metadata: metadata)
         }
         guard !metrics.isEmpty else { return nil }
         return metrics

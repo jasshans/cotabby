@@ -15,7 +15,7 @@ final class FocusDebugOverlayController {
     /// spoils pixel comparisons of ghost text against the host. Setting this default keeps every
     /// other `-ghostype-debug` artifact (logs, forced suggestions) while hiding these two panels,
     /// whatever the in-app developer overlay preference says.
-    static let hiddenDefaultsKey = "cotabbyDebugFocusOverlayHidden"
+    static let hiddenDefaultsKey = "ghostypeDebugFocusOverlayHidden"
 
     private(set) var isEnabled = false
 
@@ -23,7 +23,7 @@ final class FocusDebugOverlayController {
     /// here, and guarding every update below, prevents later focus/OCR events from reopening them.
     func setEnabled(_ enabled: Bool) {
         let enabled = enabled
-            && CotabbyDebugOptions.areOverlaysAvailable
+            && GhostypeDebugOptions.areOverlaysAvailable
             && !UserDefaults.standard.bool(forKey: Self.hiddenDefaultsKey)
         guard isEnabled != enabled else { return }
         isEnabled = enabled

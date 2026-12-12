@@ -35,7 +35,7 @@ final class PerformanceMetricsStore: ObservableObject {
     @Published private(set) var entries: [PerformanceMetricEntry]
 
     private let userDefaults: UserDefaults
-    private static let entriesDefaultsKey = "cotabbyPerformanceMetricEntries"
+    private static let entriesDefaultsKey = "ghostypePerformanceMetricEntries"
 
     init(userDefaults: UserDefaults = .standard) {
         self.userDefaults = userDefaults
@@ -74,7 +74,7 @@ final class PerformanceMetricsStore: ObservableObject {
             let data = try JSONEncoder().encode(entries)
             userDefaults.set(data, forKey: Self.entriesDefaultsKey)
         } catch {
-            CotabbyLogger.app.error(
+            GhostypeLogger.app.error(
                 "Failed to persist performance metrics: \(error.localizedDescription)",
                 metadata: ["entry_count": .stringConvertible(entries.count)]
             )

@@ -13,7 +13,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
         let rig = retained(makeCoordinatorRig())
         startVisibleSession(in: rig)
 
-        let consumed = rig.coordinator.handleInputEvent(CotabbyTestFixtures.inputEvent(kind: .acceptance))
+        let consumed = rig.coordinator.handleInputEvent(GhostypeTestFixtures.inputEvent(kind: .acceptance))
 
         XCTAssertTrue(consumed, "Tab with a live session must be consumed")
         XCTAssertEqual(rig.inserter.insertedChunks, [" world"])
@@ -23,7 +23,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
         let rig = retained(makeCoordinatorRig())
         startVisibleSession(in: rig, fullText: " world again")
 
-        let consumed = rig.coordinator.handleInputEvent(CotabbyTestFixtures.inputEvent(kind: .fullAcceptance))
+        let consumed = rig.coordinator.handleInputEvent(GhostypeTestFixtures.inputEvent(kind: .fullAcceptance))
 
         XCTAssertTrue(consumed)
         XCTAssertEqual(rig.inserter.insertedChunks, [" world again"])
@@ -31,10 +31,10 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
 
     func test_disabledEnvironmentSwallowsNothingAndDisablesPipeline() {
         let rig = retained(makeCoordinatorRig(
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(isGloballyEnabled: false)
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(isGloballyEnabled: false)
         ))
 
-        let consumed = rig.coordinator.handleInputEvent(CotabbyTestFixtures.inputEvent(kind: .textMutation, characters: "a"))
+        let consumed = rig.coordinator.handleInputEvent(GhostypeTestFixtures.inputEvent(kind: .textMutation, characters: "a"))
 
         XCTAssertFalse(consumed)
         XCTAssertEqual(rig.coordinator.state, .disabled("Ghostype is turned off."))
@@ -45,7 +45,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
         rig.coordinator.schedulePrediction()
         let workID = rig.coordinator.currentWorkID
 
-        let consumed = rig.coordinator.handleInputEvent(CotabbyTestFixtures.inputEvent(kind: .other))
+        let consumed = rig.coordinator.handleInputEvent(GhostypeTestFixtures.inputEvent(kind: .other))
 
         XCTAssertFalse(consumed)
         XCTAssertEqual(rig.coordinator.currentWorkID, workID, "A modifier or inert key must not cancel the debounce")
@@ -59,7 +59,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
         startVisibleSession(in: rig)
         rig.coordinator.emojiInputObserver = { _ in true }
 
-        let consumed = rig.coordinator.handleInputEvent(CotabbyTestFixtures.inputEvent(kind: .textMutation, characters: ":"))
+        let consumed = rig.coordinator.handleInputEvent(GhostypeTestFixtures.inputEvent(kind: .textMutation, characters: ":"))
 
         XCTAssertFalse(consumed, "Consumption is the tap's job; the coordinator only stands down")
         XCTAssertNil(rig.interactionState.activeSession)
@@ -69,7 +69,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
 
     func test_disabledAppNeverReachesTheInlineCommandObserver() {
         let rig = retained(makeCoordinatorRig(
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(disabledAppBundleIdentifiers: ["com.example.TestApp"])
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(disabledAppBundleIdentifiers: ["com.example.TestApp"])
         ))
         var observed = 0
         rig.coordinator.emojiInputObserver = { _ in
@@ -77,7 +77,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
             return true
         }
 
-        _ = rig.coordinator.handleInputEvent(CotabbyTestFixtures.inputEvent(kind: .textMutation, characters: ":"))
+        _ = rig.coordinator.handleInputEvent(GhostypeTestFixtures.inputEvent(kind: .textMutation, characters: ":"))
 
         XCTAssertEqual(observed, 0, "Emoji and macro previews must not open in an app the user turned off")
         XCTAssertEqual(rig.coordinator.state, .disabled("Ghostype is disabled in TestApp."))
@@ -88,11 +88,11 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
             applicationName: "TestApp",
             bundleIdentifier: "com.example.TestApp",
             capability: .blocked(FocusCapability.textSelectedReason),
-            context: CotabbyTestFixtures.focusedInputSnapshot()
+            context: GhostypeTestFixtures.focusedInputSnapshot()
         )
-        var enabled = CotabbyTestFixtures.settingsSnapshot()
+        var enabled = GhostypeTestFixtures.settingsSnapshot()
         enabled.synonymsForSelectedWord = true
-        var disabledApp = CotabbyTestFixtures.settingsSnapshot(disabledAppBundleIdentifiers: ["com.example.TestApp"])
+        var disabledApp = GhostypeTestFixtures.settingsSnapshot(disabledAppBundleIdentifiers: ["com.example.TestApp"])
         disabledApp.synonymsForSelectedWord = true
 
         let off = retained(makeCoordinatorRig())
@@ -117,7 +117,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
         startVisibleSession(in: rig, fullText: " world")
 
         let consumed = rig.coordinator.handleInputEvent(
-            CotabbyTestFixtures.inputEvent(kind: .textMutation, characters: " "),
+            GhostypeTestFixtures.inputEvent(kind: .textMutation, characters: " "),
             with: rig.interactionState.activeSession!
         )
 
@@ -135,7 +135,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
         startVisibleSession(in: rig, fullText: " world")
 
         let consumed = rig.coordinator.handleInputEvent(
-            CotabbyTestFixtures.inputEvent(kind: .textMutation, characters: "x"),
+            GhostypeTestFixtures.inputEvent(kind: .textMutation, characters: "x"),
             with: rig.interactionState.activeSession!
         )
 
@@ -145,7 +145,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
 
         // The reschedule waits for the host to publish the keystroke; simulate the publish by
         // changing the live preceding text so the poll's change gate fires.
-        setFocusedInput(CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hellox"), in: rig)
+        setFocusedInput(GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hellox"), in: rig)
         await waitUntil("Divergent typing never rescheduled generation") {
             rig.coordinator.state == .debouncing || rig.engine.requests.count == 1
         }
@@ -156,7 +156,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
         startVisibleSession(in: rig)
 
         _ = rig.coordinator.handleInputEvent(
-            CotabbyTestFixtures.inputEvent(kind: .navigation),
+            GhostypeTestFixtures.inputEvent(kind: .navigation),
             with: rig.interactionState.activeSession!
         )
 
@@ -174,7 +174,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
         startVisibleSession(in: rig)
 
         _ = rig.coordinator.handleInputEvent(
-            CotabbyTestFixtures.inputEvent(kind: .shortcutMutation, characters: "z"),
+            GhostypeTestFixtures.inputEvent(kind: .shortcutMutation, characters: "z"),
             with: rig.interactionState.activeSession!
         )
 
@@ -191,7 +191,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
         let session = startVisibleSession(in: rig)
 
         _ = rig.coordinator.handleInputEvent(
-            CotabbyTestFixtures.inputEvent(kind: .textMutation, characters: "x"),
+            GhostypeTestFixtures.inputEvent(kind: .textMutation, characters: "x"),
             with: session
         )
 
@@ -207,7 +207,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
 
     func test_invalidatedCorrectionIsNotRememberedForRollback() {
         let rig = retained(makeCoordinatorRig(
-            snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Please recieve ")
+            snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Please recieve ")
         ))
         let context = rig.interactionState.materializeContext(from: rig.focusProvider.snapshot.context!)
         let correction = rig.interactionState.startSession(
@@ -231,7 +231,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
         startVisibleSession(in: rig)
 
         _ = rig.coordinator.handleInputEvent(
-            CotabbyTestFixtures.inputEvent(kind: .other),
+            GhostypeTestFixtures.inputEvent(kind: .other),
             with: rig.interactionState.activeSession!
         )
 
@@ -243,16 +243,16 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
 
     func test_typingWithoutASessionClearsStaleUIAndReschedules() async {
         let rig = retained(makeCoordinatorRig())
-        rig.overlayController.showSuggestion(" stale", geometry: CotabbyTestFixtures.overlayGeometry())
+        rig.overlayController.showSuggestion(" stale", geometry: GhostypeTestFixtures.overlayGeometry())
 
         let consumed = rig.coordinator.handleInputEvent(
-            CotabbyTestFixtures.inputEvent(kind: .textMutation, characters: "a")
+            GhostypeTestFixtures.inputEvent(kind: .textMutation, characters: "a")
         )
 
         XCTAssertFalse(consumed)
         XCTAssertFalse(rig.coordinator.overlayState.isVisible)
 
-        setFocusedInput(CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Helloa"), in: rig)
+        setFocusedInput(GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Helloa"), in: rig)
         await waitUntil("Keystroke never rescheduled generation") {
             rig.coordinator.state == .debouncing || !rig.engine.requests.isEmpty
         }
@@ -260,9 +260,9 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
 
     func test_dismissalWithoutASessionEndsIdleWithoutRescheduling() async {
         let rig = retained(makeCoordinatorRig())
-        rig.overlayController.showSuggestion(" stale", geometry: CotabbyTestFixtures.overlayGeometry())
+        rig.overlayController.showSuggestion(" stale", geometry: GhostypeTestFixtures.overlayGeometry())
 
-        _ = rig.coordinator.handleInputEvent(CotabbyTestFixtures.inputEvent(kind: .dismissal))
+        _ = rig.coordinator.handleInputEvent(GhostypeTestFixtures.inputEvent(kind: .dismissal))
 
         XCTAssertEqual(rig.coordinator.state, .idle)
         XCTAssertFalse(rig.coordinator.overlayState.isVisible)
@@ -275,7 +275,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
         let rig = retained(makeCoordinatorRig())
         rig.coordinator.armPostExhaustionAcceptance()
 
-        _ = rig.coordinator.handleInputEvent(CotabbyTestFixtures.inputEvent(kind: .navigation))
+        _ = rig.coordinator.handleInputEvent(GhostypeTestFixtures.inputEvent(kind: .navigation))
 
         // Moving the caret means a held Tab no longer refers to the text it was pressed against.
         XCTAssertFalse(rig.coordinator.postExhaustionAcceptanceState.isArmed)
@@ -295,7 +295,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
 
     func test_focusChangeInFastModeSkipsVisualContextCapture() {
         let rig = retained(makeCoordinatorRig(
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(debounceMilliseconds: 1, isFastModeEnabled: true)
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(debounceMilliseconds: 1, isFastModeEnabled: true)
         ))
 
         rig.coordinator.handleFocusSnapshotChange(rig.focusProvider.snapshot)
@@ -305,7 +305,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
 
     func test_focusChangeToDisabledAppPreservesVisualContextSession() {
         let rig = retained(makeCoordinatorRig(
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(
                 disabledAppBundleIdentifiers: ["com.example.TestApp"],
                 debounceMilliseconds: 1
             )
@@ -324,7 +324,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
         _ = rig.interactionState.materializeContext(from: rig.focusProvider.snapshot.context!)
         rig.coordinator.state = .disabled("old reason")
 
-        let otherApp = CotabbyTestFixtures.focusedInputSnapshot(
+        let otherApp = GhostypeTestFixtures.focusedInputSnapshot(
             processIdentifier: 456,
             precedingText: "Hi"
         )
@@ -355,7 +355,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
         rig.clipboardFilter.filtered = "Quarterly numbers attached"
         rig.visualContext.excerptValue = "Calendar: Q3 planning 3pm"
 
-        let otherApp = CotabbyTestFixtures.focusedInputSnapshot(processIdentifier: 456, precedingText: "Hi")
+        let otherApp = GhostypeTestFixtures.focusedInputSnapshot(processIdentifier: 456, precedingText: "Hi")
         rig.coordinator.handleSupportedSnapshot(FocusSnapshot(
             applicationName: otherApp.applicationName,
             bundleIdentifier: otherApp.bundleIdentifier,
@@ -401,7 +401,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
 
     func test_handleSupportedSnapshot_hidesAStaleOverlayWhenNoSessionRemains() {
         let rig = retained(makeCoordinatorRig())
-        rig.overlayController.showSuggestion(" stale", geometry: CotabbyTestFixtures.overlayGeometry())
+        rig.overlayController.showSuggestion(" stale", geometry: GhostypeTestFixtures.overlayGeometry())
 
         rig.coordinator.handleSupportedSnapshot(rig.focusProvider.snapshot)
 
@@ -452,7 +452,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
 
     func test_lowPowerModePublisher_leavesPipelineRunningWhenAutoDisableOptedOut() {
         let rig = retained(makeCoordinatorRig(
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(isLowPowerModeAutoDisableEnabled: false)
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(isLowPowerModeAutoDisableEnabled: false)
         ))
 
         rig.lowPowerModeProvider.setLowPowerModeEnabled(true)
@@ -490,7 +490,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
         let marked = markedLength > 0
             ? NSRange(location: (precedingText as NSString).length, length: markedLength)
             : nil
-        let context = CotabbyTestFixtures.focusedInputSnapshot(
+        let context = GhostypeTestFixtures.focusedInputSnapshot(
             precedingText: precedingText,
             hostMarkedTextRange: marked
         )
@@ -529,7 +529,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
         let shownBefore = rig.overlayController.shownTexts.count
 
         _ = rig.coordinator.handleInputEvent(
-            CotabbyTestFixtures.inputEvent(kind: .textMutation, characters: " ")
+            GhostypeTestFixtures.inputEvent(kind: .textMutation, characters: " ")
         )
 
         XCTAssertEqual(rig.interactionState.activeSession?.remainingText, "world")
@@ -555,40 +555,40 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
     // MARK: - Speculative typing
 
     func test_speculatedCharacters_plainLetter() {
-        let event = CotabbyTestFixtures.inputEvent(kind: .textMutation, characters: "a")
+        let event = GhostypeTestFixtures.inputEvent(kind: .textMutation, characters: "a")
         XCTAssertEqual(SuggestionCoordinator.speculatedCharacters(for: event), "a")
     }
 
     func test_speculatedCharacters_shiftUppercasesLetter() {
-        let event = CotabbyTestFixtures.inputEvent(kind: .textMutation, characters: "s", flags: .maskShift)
+        let event = GhostypeTestFixtures.inputEvent(kind: .textMutation, characters: "s", flags: .maskShift)
         XCTAssertEqual(SuggestionCoordinator.speculatedCharacters(for: event), "S")
     }
 
     func test_speculatedCharacters_shiftXorCapsLock() {
         // Shift + Caps Lock cancel out: the host inserts the lowercase letter.
         let shiftCaps: CGEventFlags = [.maskShift, .maskAlphaShift]
-        let event = CotabbyTestFixtures.inputEvent(kind: .textMutation, characters: "s", flags: shiftCaps)
+        let event = GhostypeTestFixtures.inputEvent(kind: .textMutation, characters: "s", flags: shiftCaps)
         XCTAssertEqual(SuggestionCoordinator.speculatedCharacters(for: event), "s")
 
         // Caps Lock alone uppercases, like Shift.
-        let capsOnly = CotabbyTestFixtures.inputEvent(kind: .textMutation, characters: "s", flags: .maskAlphaShift)
+        let capsOnly = GhostypeTestFixtures.inputEvent(kind: .textMutation, characters: "s", flags: .maskAlphaShift)
         XCTAssertEqual(SuggestionCoordinator.speculatedCharacters(for: capsOnly), "S")
     }
 
     func test_speculatedCharacters_shiftedSymbolIsNotGuessed() {
         // "/" becomes "?" on US layouts with Shift; layout-dependent, so leave it to the
         // ordinary publish-gated request. Unshifted it is exactly what it says.
-        let shifted = CotabbyTestFixtures.inputEvent(kind: .textMutation, characters: "/", flags: .maskShift)
+        let shifted = GhostypeTestFixtures.inputEvent(kind: .textMutation, characters: "/", flags: .maskShift)
         XCTAssertNil(SuggestionCoordinator.speculatedCharacters(for: shifted))
-        let plain = CotabbyTestFixtures.inputEvent(kind: .textMutation, characters: "/")
+        let plain = GhostypeTestFixtures.inputEvent(kind: .textMutation, characters: "/")
         XCTAssertEqual(SuggestionCoordinator.speculatedCharacters(for: plain), "/")
     }
 
     func test_speculatedCharacters_rejectsNonSingleCharacters() {
         XCTAssertNil(SuggestionCoordinator.speculatedCharacters(for:
-            CotabbyTestFixtures.inputEvent(kind: .textMutation, characters: "ab")))
+            GhostypeTestFixtures.inputEvent(kind: .textMutation, characters: "ab")))
         XCTAssertNil(SuggestionCoordinator.speculatedCharacters(for:
-            CotabbyTestFixtures.inputEvent(kind: .textMutation, characters: "")))
+            GhostypeTestFixtures.inputEvent(kind: .textMutation, characters: "")))
     }
 
     // MARK: - Word alternatives
@@ -600,7 +600,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
         let session = rig.interactionState.startSession(
             fullText: fullText, liveContext: context, latency: 0.05, alternatives: alternatives)
         rig.overlayController.showSuggestion(
-            session.remainingText, geometry: CotabbyTestFixtures.overlayGeometry())
+            session.remainingText, geometry: GhostypeTestFixtures.overlayGeometry())
         return session
     }
 
@@ -609,7 +609,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
         startSessionWithAlternatives(in: rig, alternatives: [" again", " tomorrow"])
 
         let consumed = rig.coordinator.handleInputEvent(
-            CotabbyTestFixtures.inputEvent(kind: .cycleAlternatives))
+            GhostypeTestFixtures.inputEvent(kind: .cycleAlternatives))
 
         XCTAssertTrue(consumed, "Cycling must swallow the key so no space reaches the host")
         XCTAssertEqual(rig.interactionState.activeSession?.fullText, " again")
@@ -621,7 +621,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
         let rig = retained(makeCoordinatorRig())
         startSessionWithAlternatives(in: rig, alternatives: [" again", " tomorrow"])
 
-        let cycle = CotabbyTestFixtures.inputEvent(kind: .cycleAlternatives)
+        let cycle = GhostypeTestFixtures.inputEvent(kind: .cycleAlternatives)
         XCTAssertTrue(rig.coordinator.handleInputEvent(cycle))
         XCTAssertTrue(rig.coordinator.handleInputEvent(cycle))
         XCTAssertTrue(rig.coordinator.handleInputEvent(cycle))
@@ -636,7 +636,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
         startVisibleSession(in: rig)
 
         let consumed = rig.coordinator.handleInputEvent(
-            CotabbyTestFixtures.inputEvent(kind: .cycleAlternatives))
+            GhostypeTestFixtures.inputEvent(kind: .cycleAlternatives))
 
         XCTAssertFalse(consumed, "With nothing to cycle to, the key must fall through untouched")
         XCTAssertEqual(rig.interactionState.activeSession?.fullText, " world")
@@ -646,7 +646,7 @@ final class SuggestionCoordinatorInputTests: SuggestionCoordinatorRigTestCase {
         let rig = retained(makeCoordinatorRig())
 
         let consumed = rig.coordinator.handleInputEvent(
-            CotabbyTestFixtures.inputEvent(kind: .cycleAlternatives))
+            GhostypeTestFixtures.inputEvent(kind: .cycleAlternatives))
 
         XCTAssertFalse(consumed)
         XCTAssertNil(rig.interactionState.activeSession)

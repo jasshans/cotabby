@@ -6,10 +6,10 @@ import XCTest
 @MainActor
 final class SuggestionQualityMetricsStoreTests: XCTestCase {
     /// Persisted-blob key, mirrored from the production constant so a silent rename fails here.
-    private static let countersKey = "cotabbyQualityMetricsCounters"
+    private static let countersKey = "ghostypeQualityMetricsCounters"
 
     private func freshDefaults() -> UserDefaults {
-        let suiteName = "CotabbyTests.qualityMetrics.\(UUID().uuidString)"
+        let suiteName = "GhostypeTests.qualityMetrics.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defaults.removePersistentDomain(forName: suiteName)
         addTeardownBlock { defaults.removePersistentDomain(forName: suiteName) }

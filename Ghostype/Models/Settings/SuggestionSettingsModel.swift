@@ -414,7 +414,7 @@ final class SuggestionSettingsModel: ObservableObject {
             try endpointCredentialStore.deleteAPIKey()
             endpointCredentialRevision &+= 1
         } catch {
-            CotabbyLogger.app.error("Failed to clear endpoint API key during settings reset: \(error.localizedDescription)")
+            GhostypeLogger.app.error("Failed to clear endpoint API key during settings reset: \(error.localizedDescription)")
         }
         schedulePauseExpirationIfNeeded()
     }

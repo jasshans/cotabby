@@ -10,14 +10,14 @@ final class LlamaSuggestionEngineTests: XCTestCase {
         let runtime = RecordingRuntime()
         let engine = LlamaSuggestionEngine(runtimeManager: runtime)
 
-        _ = try await engine.generateSuggestion(for: CotabbyTestFixtures.suggestionRequest(
+        _ = try await engine.generateSuggestion(for: GhostypeTestFixtures.suggestionRequest(
             prefixText: "hel",
             prompt: "hel",
             trailingText: "lo there",
             maxPredictionTokens: 12,
             isMultiLineEnabled: false
         ))
-        _ = try await engine.generateSuggestion(for: CotabbyTestFixtures.suggestionRequest(
+        _ = try await engine.generateSuggestion(for: GhostypeTestFixtures.suggestionRequest(
             prefixText: "Hello ",
             prompt: "Hello ",
             isMultiLineEnabled: true
@@ -49,7 +49,7 @@ final class LlamaSuggestionEngineTests: XCTestCase {
     func test_prewarm_usesTheSameOptionsAsTheFollowingGeneration() async throws {
         let runtime = RecordingRuntime()
         let engine = LlamaSuggestionEngine(runtimeManager: runtime)
-        let request = CotabbyTestFixtures.suggestionRequest(prefixText: "Dear team", prompt: "Dear team")
+        let request = GhostypeTestFixtures.suggestionRequest(prefixText: "Dear team", prompt: "Dear team")
 
         await engine.prewarm(for: request)
         _ = try await engine.generateSuggestion(for: request)
@@ -59,7 +59,7 @@ final class LlamaSuggestionEngineTests: XCTestCase {
     }
 
     func test_reuseBoundaryMarksTheCaretPrefixInsideTheRenderedPrompt() {
-        let request = CotabbyTestFixtures.suggestionRequest(
+        let request = GhostypeTestFixtures.suggestionRequest(
             prefixText: "typed",
             prompt: "stable context\n\ntyped"
         )
@@ -74,8 +74,8 @@ final class LlamaSuggestionEngineTests: XCTestCase {
     func test_everyRequestOffersTheCaretBoundaryAndOnlyFailuresReset() async throws {
         let runtime = RecordingRuntime()
         let engine = LlamaSuggestionEngine(runtimeManager: runtime)
-        let first = CotabbyTestFixtures.suggestionRequest(prefixText: "Hello", prompt: "Hello")
-        let extended = CotabbyTestFixtures.suggestionRequest(prefixText: "Hello wo", prompt: "Hello wo")
+        let first = GhostypeTestFixtures.suggestionRequest(prefixText: "Hello", prompt: "Hello")
+        let extended = GhostypeTestFixtures.suggestionRequest(prefixText: "Hello wo", prompt: "Hello wo")
 
         _ = try await engine.generateSuggestion(for: first)
         runtime.generateError = LlamaRuntimeError.cancelled

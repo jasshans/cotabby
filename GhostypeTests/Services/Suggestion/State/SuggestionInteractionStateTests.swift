@@ -20,14 +20,14 @@ final class SuggestionInteractionStateAcceptanceGuardTests: XCTestCase {
     private func visibleOverlay(text: String, for snapshot: FocusedInputSnapshot) -> OverlayState {
         .visible(
             text: text,
-            geometry: CotabbyTestFixtures.overlayGeometry(caretRect: snapshot.caretRect),
+            geometry: GhostypeTestFixtures.overlayGeometry(caretRect: snapshot.caretRect),
             mode: .inline
         )
     }
 
     func test_prepareAcceptance_withoutASessionPassesTheKeyThrough() {
         let state = makeState()
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot()
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot()
 
         let preparation = state.prepareAcceptance(
             from: snapshot,
@@ -44,14 +44,14 @@ final class SuggestionInteractionStateAcceptanceGuardTests: XCTestCase {
 
     func test_prepareAcceptance_selectedTextPassesTheKeyThrough() {
         let state = makeState()
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello")
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello")
         _ = state.startSession(
             fullText: " world",
             liveContext: FocusedInputContext(snapshot: snapshot, generation: 1),
             latency: 0.05
         )
 
-        let selectedSnapshot = CotabbyTestFixtures.focusedInputSnapshot(
+        let selectedSnapshot = GhostypeTestFixtures.focusedInputSnapshot(
             precedingText: "Hello",
             selection: NSRange(location: 0, length: 3)
         )
@@ -70,7 +70,7 @@ final class SuggestionInteractionStateAcceptanceGuardTests: XCTestCase {
 
     func test_prepareAcceptance_processChangePassesTheKeyThrough() {
         let state = makeState()
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello")
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello")
         _ = state.startSession(
             fullText: " world",
             liveContext: FocusedInputContext(snapshot: snapshot, generation: 1),
@@ -79,7 +79,7 @@ final class SuggestionInteractionStateAcceptanceGuardTests: XCTestCase {
 
         // The same text in a different app must never be accepted into: the session belongs to
         // the original process.
-        let otherApp = CotabbyTestFixtures.focusedInputSnapshot(
+        let otherApp = GhostypeTestFixtures.focusedInputSnapshot(
             processIdentifier: 999,
             precedingText: "Hello"
         )
@@ -96,7 +96,7 @@ final class SuggestionInteractionStateAcceptanceGuardTests: XCTestCase {
 
     func test_prepareFullAcceptance_returnsTheEntireRemainingTail() {
         let state = makeState()
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello")
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello")
         _ = state.startSession(
             fullText: " world again",
             liveContext: FocusedInputContext(snapshot: snapshot, generation: 1),
@@ -116,12 +116,12 @@ final class SuggestionInteractionStateAcceptanceGuardTests: XCTestCase {
 
     func test_reconcileActiveSession_withoutASessionReturnsNil() {
         let state = makeState()
-        XCTAssertNil(state.reconcileActiveSession(with: CotabbyTestFixtures.focusedInputSnapshot()))
+        XCTAssertNil(state.reconcileActiveSession(with: GhostypeTestFixtures.focusedInputSnapshot()))
     }
 
     func test_matchingSpaceAndLetterSurviveStaleAXUntilTypedPrefixPublishes() throws {
         let state = makeState()
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello")
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello")
         let session = state.startSession(fullText: " world again",
                                         liveContext: FocusedInputContext(snapshot: snapshot, generation: 1), latency: 0)
         let spaced = try XCTUnwrap(state.advanceIfTypedCharactersMatch(" ", expectedSession: session))
@@ -129,7 +129,7 @@ final class SuggestionInteractionStateAcceptanceGuardTests: XCTestCase {
 
         for stalePrefix in ["Hello", "Hello "] {
             let result = state.reconcileActiveSession(
-                with: CotabbyTestFixtures.focusedInputSnapshot(precedingText: stalePrefix)
+                with: GhostypeTestFixtures.focusedInputSnapshot(precedingText: stalePrefix)
             )
             guard case let .valid(_, kept, _) = result else {
                 return XCTFail("A not-yet-published matching key should retain the continuation")
@@ -140,7 +140,7 @@ final class SuggestionInteractionStateAcceptanceGuardTests: XCTestCase {
         }
 
         guard case let .valid(_, published, _) = state.reconcileActiveSession(
-            with: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello w")
+            with: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello w")
         ) else { return XCTFail("Published matching input must reconcile") }
         XCTAssertEqual(published.remainingText, "orld again")
         XCTAssertFalse(state.isAwaitingPostInsertionSync)
@@ -152,7 +152,7 @@ final class SuggestionInteractionStateAcceptanceGuardTests: XCTestCase {
 
     func test_acceptanceAfterMatchingTypedSpaceUsesTailWhileAXStillLags() {
         let state = makeState()
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello")
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello")
         let session = state.startSession(fullText: " world again",
                                         liveContext: FocusedInputContext(snapshot: snapshot, generation: 1), latency: 0)
         _ = state.advanceIfTypedCharactersMatch(" ", expectedSession: session)
@@ -169,7 +169,7 @@ final class SuggestionInteractionStateAcceptanceGuardTests: XCTestCase {
         // the overlay's published state still shows the pre-accept tail, because the controller is
         // holding the next present. The held text must authorize the second Tab.
         let state = makeState()
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello")
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello")
         let context = FocusedInputContext(snapshot: snapshot, generation: 1)
         let session = state.startSession(fullText: " world again", liveContext: context, latency: 0)
         _ = state.commitAcceptedChunk(" world", liveContext: context, session: session)
@@ -192,7 +192,7 @@ final class SuggestionInteractionStateAcceptanceGuardTests: XCTestCase {
 
     func test_matchingTypingAfterTabPreservesOutstandingInsertionPublication() throws {
         let state = makeState()
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello")
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello")
         let context = FocusedInputContext(snapshot: snapshot, generation: 1)
         let session = state.startSession(fullText: " world again", liveContext: context, latency: 0)
         _ = state.commitAcceptedChunk(" world", liveContext: context, session: session)
@@ -205,13 +205,13 @@ final class SuggestionInteractionStateAcceptanceGuardTests: XCTestCase {
         }
         XCTAssertEqual(kept.remainingText, "again")
 
-        _ = state.reconcileActiveSession(with: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello world "))
+        _ = state.reconcileActiveSession(with: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello world "))
         XCTAssertFalse(state.isAwaitingPostInsertionSync)
     }
 
     func test_clearSuggestionRetiresPendingTypedInput() {
         let state = makeState()
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello")
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello")
         let session = state.startSession(fullText: " world again",
                                         liveContext: FocusedInputContext(snapshot: snapshot, generation: 1), latency: 0)
         _ = state.advanceIfTypedCharactersMatch(" ", expectedSession: session)
@@ -225,7 +225,7 @@ final class SuggestionInteractionStateAcceptanceGuardTests: XCTestCase {
 
     func test_fullAcceptanceOfWordEndingRevealsBufferedPhraseWithoutExhaustingSession() {
         let state = makeState()
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Build a flux")
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Build a flux")
         let context = FocusedInputContext(snapshot: snapshot, generation: 1)
         _ = state.startSession(
             fullText: "beam for the device",
@@ -256,7 +256,7 @@ final class SuggestionInteractionStateAcceptanceGuardTests: XCTestCase {
     func test_phraseAndFullAcceptanceStayWithinOneWordPresentation() {
         for useFullAcceptance in [false, true] {
             let state = makeState()
-            let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello")
+            let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello")
             _ = state.startSession(
                 fullText: " world again.",
                 showFollowingWords: false,
@@ -275,7 +275,7 @@ final class SuggestionInteractionStateAcceptanceGuardTests: XCTestCase {
 
     func test_typedWordEndingRevealsPhraseWhileAXStillShowsTheOriginalPrefix() throws {
         let state = makeState()
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Build a flux")
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Build a flux")
         let session = state.startSession(
             fullText: "beam for the device",
             initialVisibleCharacterCount: 4,
@@ -294,14 +294,14 @@ final class SuggestionInteractionStateAcceptanceGuardTests: XCTestCase {
 
     func test_acceptanceCannotCrossIntoAnUnseenWordRevealedByTheLatestAXSnapshot() {
         let state = makeState()
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Build a flux")
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Build a flux")
         _ = state.startSession(
             fullText: "beam for the device",
             initialVisibleCharacterCount: 4,
             liveContext: FocusedInputContext(snapshot: snapshot, generation: 1),
             latency: 0
         )
-        let publishedTyping = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Build a fluxbeam")
+        let publishedTyping = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Build a fluxbeam")
 
         guard case .invalid = state.prepareFullAcceptance(
             from: publishedTyping, overlayState: visibleOverlay(text: "beam", for: snapshot)
@@ -310,7 +310,7 @@ final class SuggestionInteractionStateAcceptanceGuardTests: XCTestCase {
 
     func test_predictionExtensionPreservesPendingTypedPublication() throws {
         let state = makeState()
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello")
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello")
         let session = state.startSession(
             fullText: " world", showFollowingWords: false,
             liveContext: FocusedInputContext(snapshot: snapshot, generation: 1), latency: 0
@@ -329,7 +329,7 @@ final class SuggestionInteractionStateAcceptanceGuardTests: XCTestCase {
 
     func test_predictionExtensionPreservesPendingInsertionPublication() throws {
         let state = makeState()
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello")
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello")
         let context = FocusedInputContext(snapshot: snapshot, generation: 1)
         let session = state.startSession(fullText: " world again", liveContext: context, latency: 0)
         _ = state.commitAcceptedChunk(" world", liveContext: context, session: session)
@@ -350,18 +350,18 @@ final class SuggestionInteractionStateAcceptanceGuardTests: XCTestCase {
     // MARK: - Field identity and reset
 
     func test_hasFocusedElementChanged_isFalseBeforeAnyContextOrSession() {
-        XCTAssertFalse(makeState().hasFocusedElementChanged(comparedTo: CotabbyTestFixtures.focusedInputSnapshot()))
+        XCTAssertFalse(makeState().hasFocusedElementChanged(comparedTo: GhostypeTestFixtures.focusedInputSnapshot()))
     }
 
     func test_hasFocusedElementChanged_tracksSessionIdentityNotAXWrapperChurn() {
         let state = makeState()
-        _ = state.materializeContext(from: CotabbyTestFixtures.focusedInputSnapshot())
+        _ = state.materializeContext(from: GhostypeTestFixtures.focusedInputSnapshot())
 
         let cases: [(FocusedInputSnapshot, Bool, String)] = [
-            (CotabbyTestFixtures.focusedInputSnapshot(), false, "same field"),
-            (CotabbyTestFixtures.focusedInputSnapshot(elementIdentifier: "new-wrapper"), false, "wrapper refresh"),
-            (CotabbyTestFixtures.focusedInputSnapshot(focusChangeSequence: 2), true, "real focus change"),
-            (CotabbyTestFixtures.focusedInputSnapshot(windowTitle: "Other chat"), true, "reused composer, new chat")
+            (GhostypeTestFixtures.focusedInputSnapshot(), false, "same field"),
+            (GhostypeTestFixtures.focusedInputSnapshot(elementIdentifier: "new-wrapper"), false, "wrapper refresh"),
+            (GhostypeTestFixtures.focusedInputSnapshot(focusChangeSequence: 2), true, "real focus change"),
+            (GhostypeTestFixtures.focusedInputSnapshot(windowTitle: "Other chat"), true, "reused composer, new chat")
         ]
         for (snapshot, expected, label) in cases {
             XCTAssertEqual(state.hasFocusedElementChanged(comparedTo: snapshot), expected, label)
@@ -372,7 +372,7 @@ final class SuggestionInteractionStateAcceptanceGuardTests: XCTestCase {
     /// comparison, so a stale session cannot be kept alive just because no snapshot was buffered.
     func test_hasFocusedElementChanged_fallsBackToTheSessionBaseContext() {
         let state = makeState()
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot()
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot()
         _ = state.startSession(
             fullText: " world",
             liveContext: FocusedInputContext(snapshot: snapshot, generation: 1),
@@ -382,13 +382,13 @@ final class SuggestionInteractionStateAcceptanceGuardTests: XCTestCase {
 
         XCTAssertFalse(state.hasFocusedElementChanged(comparedTo: snapshot))
         XCTAssertTrue(state.hasFocusedElementChanged(
-            comparedTo: CotabbyTestFixtures.focusedInputSnapshot(focusChangeSequence: 2)
+            comparedTo: GhostypeTestFixtures.focusedInputSnapshot(focusChangeSequence: 2)
         ))
     }
 
     func test_resetAllDropsSessionContextAndSentinelsAndAdvancesTheGeneration() throws {
         let state = makeState()
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello")
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello")
         let context = state.materializeContext(from: snapshot)
         let session = state.startSession(fullText: " world again", liveContext: context, latency: 0)
         _ = try XCTUnwrap(state.advanceIfTypedCharactersMatch(" ", expectedSession: session))
@@ -405,7 +405,7 @@ final class SuggestionInteractionStateAcceptanceGuardTests: XCTestCase {
 
     func test_extendPredictionWithoutAnActiveSessionIsRejected() {
         let state = makeState()
-        let orphan = CotabbyTestFixtures.activeSession(fullText: " world")
+        let orphan = GhostypeTestFixtures.activeSession(fullText: " world")
 
         XCTAssertNil(state.extendPrediction(fullText: " world again", expectedSession: orphan))
         XCTAssertNil(state.activeSession)
@@ -413,7 +413,7 @@ final class SuggestionInteractionStateAcceptanceGuardTests: XCTestCase {
 
     func test_predictionExtensionRejectsRevisionsAndAnOutdatedExpectedSession() throws {
         let state = makeState()
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello")
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello")
         let session = state.startSession(
             fullText: " world", liveContext: FocusedInputContext(snapshot: snapshot, generation: 1), latency: 0
         )

@@ -88,7 +88,7 @@ final class EmojiCatalogTests: XCTestCase {
     /// whose resources live at the root, which is exactly how `bundled(in:)` probes for emoji.json.
     private func makeResourceBundle(emojiJSON: String?) throws -> Bundle {
         let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("cotabby-emoji-catalog-test-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("ghostype-emoji-catalog-test-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         temporaryDirectories.append(dir)
         if let emojiJSON {

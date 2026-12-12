@@ -120,7 +120,7 @@ final class ScreenshotContextGenerator: ScreenshotContextGenerating {
             }
 
             let finalTitleContext = boundedSummaryText(normalizedTitle, configuration: configuration)
-            CotabbyLogger.app.debug(
+            GhostypeLogger.app.debug(
                 "Visual context ready source=\(ContextSource.ocrFallback.rawValue) chars=\(finalTitleContext.count)"
             )
             return VisualContextExcerpt(text: finalTitleContext)
@@ -177,7 +177,7 @@ final class ScreenshotContextGenerator: ScreenshotContextGenerating {
         }.value
         try Task.checkCancellation()
 
-        if CotabbyDebugOptions.isEnabled {
+        if GhostypeDebugOptions.isEnabled {
             saveDebugScreenshot(
                 screenshot.image,
                 text: extracted.text,
@@ -192,7 +192,7 @@ final class ScreenshotContextGenerator: ScreenshotContextGenerating {
             )
         }
 
-        CotabbyLogger.app.debug(
+        GhostypeLogger.app.debug(
             "Visual context ready source=\(ContextSource.ocrFallback.rawValue) chars=\(finalContextText.count)",
             metadata: [
                 "ocr": .string(reusedExtraction ? "cached" : "fresh"),

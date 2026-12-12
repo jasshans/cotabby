@@ -290,11 +290,11 @@ private var retainedCoordinatorRigs: [CoordinatorRig] = []
 
 @MainActor
 func makeCoordinatorRig(
-    snapshot: FocusedInputSnapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello"),
+    snapshot: FocusedInputSnapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello"),
     capability: FocusCapability = .supported,
     overlayState: OverlayState = .hidden(reason: "initial"),
     lowPowerModeEnabled: Bool = false,
-    settingsSnapshot: SuggestionSettingsSnapshot = CotabbyTestFixtures.settingsSnapshot(debounceMilliseconds: 1),
+    settingsSnapshot: SuggestionSettingsSnapshot = GhostypeTestFixtures.settingsSnapshot(debounceMilliseconds: 1),
     generationEngine: (any SuggestionGenerating)? = nil,
     configuration: SuggestionConfiguration = .standard
 ) -> CoordinatorRig {
@@ -334,13 +334,13 @@ func makeCoordinatorRig(
         spellChecker: CurrentWordSpellChecker(),
         symSpellCorrector: SymSpellCorrector(preloadLanguage: nil),
         qualityMetricsStore: SuggestionQualityMetricsStore(
-            userDefaults: UserDefaults(suiteName: "CotabbyTests.rig.quality.\(UUID().uuidString)") ?? .standard
+            userDefaults: UserDefaults(suiteName: "GhostypeTests.rig.quality.\(UUID().uuidString)") ?? .standard
         ),
         dailyCompletionStats: DailyCompletionStats(
-            userDefaults: UserDefaults(suiteName: "CotabbyTests.rig.dailystats.\(UUID().uuidString)") ?? .standard
+            userDefaults: UserDefaults(suiteName: "GhostypeTests.rig.dailystats.\(UUID().uuidString)") ?? .standard
         ),
         userDefaults: {
-            let defaults = UserDefaults(suiteName: "CotabbyTests.rig.\(UUID().uuidString)") ?? .standard
+            let defaults = UserDefaults(suiteName: "GhostypeTests.rig.\(UUID().uuidString)") ?? .standard
             // A suite also reads the global domain, so pin smart quotes off: the developer's own
             // System Settings choice must not change what these tests insert.
             defaults.set(false, forKey: SmartQuoteSubstitution.defaultsKey)

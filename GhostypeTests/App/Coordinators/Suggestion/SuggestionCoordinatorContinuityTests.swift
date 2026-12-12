@@ -9,8 +9,8 @@ import XCTest
 final class SuggestionCoordinatorContinuityTests: XCTestCase {
     func testConfiguredEndpointWaitsForCorrectionAcceptanceAndPublicationBeforeRequesting() async {
         let rig = makeCoordinatorRig(
-            snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Please recieve "),
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(
+            snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Please recieve "),
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(
                 selectedEngine: .openAICompatible, debounceMilliseconds: 1, offerTypoCorrections: true
             )
         )
@@ -25,13 +25,13 @@ final class SuggestionCoordinatorContinuityTests: XCTestCase {
         XCTAssertTrue(rig.engine.requests.isEmpty, "An unaccepted hypothetical edit must not create endpoint traffic")
         XCTAssertTrue(rig.coordinator.acceptCurrentSuggestion())
         XCTAssertTrue(rig.engine.requests.isEmpty)
-        publish(CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Please receive "), in: rig)
+        publish(GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Please receive "), in: rig)
         await waitUntil { !rig.engine.requests.isEmpty }
         XCTAssertTrue(rig.engine.requests.allSatisfy { $0.prefixText == "Please receive " })
     }
 
     func testUnknownWordEndingRetainsFollowingWordsUntilTheVisibleEndingIsAccepted() async {
-        let rig = makeCoordinatorRig(snapshot: CotabbyTestFixtures.focusedInputSnapshot(
+        let rig = makeCoordinatorRig(snapshot: GhostypeTestFixtures.focusedInputSnapshot(
             precedingText: "Use Zorbquux"
         ))
         defer { rig.coordinator.stop() }
@@ -57,8 +57,8 @@ final class SuggestionCoordinatorContinuityTests: XCTestCase {
 
     func testOneWordPresentationFullAcceptInsertsOnlyTheVisibleWordThenOffersTheNext() async {
         let rig = makeCoordinatorRig(
-            snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello "),
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(debounceMilliseconds: 1, showFollowingWords: false)
+            snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello "),
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(debounceMilliseconds: 1, showFollowingWords: false)
         )
         defer { rig.coordinator.stop() }
         rig.engine.resultProvider = { request in
@@ -79,8 +79,8 @@ final class SuggestionCoordinatorContinuityTests: XCTestCase {
 
     func testStreamingGrowsFollowingWordBufferWithoutRedisplayingTheSameVisibleWord() async {
         let rig = makeCoordinatorRig(
-            snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello "),
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(
+            snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello "),
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(
                 debounceMilliseconds: 1, showFollowingWords: false, streamSuggestionsWhileGenerating: true
             )
         )
@@ -110,8 +110,8 @@ final class SuggestionCoordinatorContinuityTests: XCTestCase {
 
     func testAcceptingAStreamedWordNeverRevealsAnIncompleteHiddenFollowingWord() async {
         let rig = makeCoordinatorRig(
-            snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello "),
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(
+            snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello "),
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(
                 debounceMilliseconds: 1, showFollowingWords: false, streamSuggestionsWhileGenerating: true
             )
         )
@@ -142,7 +142,7 @@ final class SuggestionCoordinatorContinuityTests: XCTestCase {
     }
 
     func testLocalFallbackPredictsAfterTheCompletedWordAndAttachesTheHiddenContinuation() async {
-        let rig = makeCoordinatorRig(snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Please schedu"))
+        let rig = makeCoordinatorRig(snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Please schedu"))
         defer { rig.coordinator.stop() }
         rig.coordinator.symSpellCorrector.loadForTesting(contents: "schedule 100\nscheduled 5\n")
         rig.engine.resultProvider = { request in
@@ -162,7 +162,7 @@ final class SuggestionCoordinatorContinuityTests: XCTestCase {
     }
 
     func testAXOnlyWordExhaustionPreservesTheInflightContinuation() async {
-        let rig = makeCoordinatorRig(snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Please schedu"))
+        let rig = makeCoordinatorRig(snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Please schedu"))
         let gate = ResultGate()
         defer { gate.resume(text: "a meeting"); rig.coordinator.stop() }
         rig.engine.resultProvider = { request in
@@ -190,7 +190,7 @@ final class SuggestionCoordinatorContinuityTests: XCTestCase {
     }
 
     func testRestoredCachedWordEndingImmediatelyPreparesItsFollowingWords() async {
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Please schedu")
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Please schedu")
         let rig = makeCoordinatorRig(snapshot: snapshot)
         let gate = ResultGate()
         defer { gate.resume(text: "a meeting"); rig.coordinator.stop() }
@@ -282,7 +282,7 @@ final class SuggestionCoordinatorContinuityTests: XCTestCase {
 
         // The corrected text has already published, so its publication poll may stand down while
         // the engine still runs. There is no active session left to notice a subsequent field switch.
-        publish(CotabbyTestFixtures.focusedInputSnapshot(
+        publish(GhostypeTestFixtures.focusedInputSnapshot(
             elementIdentifier: "other-field", precedingText: "Please receive ", focusChangeSequence: 2
         ), in: rig)
         rig.coordinator.handleSupportedSnapshot(rig.focusProvider.snapshot)
@@ -385,7 +385,7 @@ final class SuggestionCoordinatorContinuityTests: XCTestCase {
         rig.coordinator.schedulePrediction()
         await waitUntil { gate.isWaiting }
 
-        _ = rig.coordinator.handleInputEvent(CotabbyTestFixtures.inputEvent(kind: .dismissal))
+        _ = rig.coordinator.handleInputEvent(GhostypeTestFixtures.inputEvent(kind: .dismissal))
         XCTAssertNil(rig.coordinator.preparedContinuation)
         XCTAssertNil(rig.interactionState.activeSession)
 
@@ -406,7 +406,7 @@ final class SuggestionCoordinatorContinuityTests: XCTestCase {
         rig.coordinator.schedulePrediction()
         await waitUntil { gate.isWaiting }
 
-        let otherField = CotabbyTestFixtures.focusedInputSnapshot(
+        let otherField = GhostypeTestFixtures.focusedInputSnapshot(
             elementIdentifier: "other-field", precedingText: "Please recieve ", focusChangeSequence: 2
         )
         publish(otherField, in: rig)
@@ -424,10 +424,10 @@ final class SuggestionCoordinatorContinuityTests: XCTestCase {
 
     func testCorrectionAndItsPreparedContinuationSurviveAXElementTokenChurn() async {
         let rig = makeCoordinatorRig(
-            snapshot: CotabbyTestFixtures.focusedInputSnapshot(
+            snapshot: GhostypeTestFixtures.focusedInputSnapshot(
                 precedingText: "Please recieve ", isWebContentField: true
             ),
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(
                 debounceMilliseconds: 1, offerTypoCorrections: true
             )
         )
@@ -442,7 +442,7 @@ final class SuggestionCoordinatorContinuityTests: XCTestCase {
         // Chromium may replace the AX element token without a focus change. Sequence and exact
         // content still identify the original edit; treating token churn as a field switch would
         // remove the correction just as the user reaches for Tab.
-        publish(CotabbyTestFixtures.focusedInputSnapshot(
+        publish(GhostypeTestFixtures.focusedInputSnapshot(
             elementIdentifier: "recycled-ax-token", precedingText: "Please recieve ",
             isWebContentField: true, focusChangeSequence: 1
         ), in: rig)
@@ -452,7 +452,7 @@ final class SuggestionCoordinatorContinuityTests: XCTestCase {
         XCTAssertTrue(rig.coordinator.acceptCurrentSuggestion())
         XCTAssertEqual(rig.inserter.replacements.map(\.text), ["receive "])
 
-        publish(CotabbyTestFixtures.focusedInputSnapshot(
+        publish(GhostypeTestFixtures.focusedInputSnapshot(
             elementIdentifier: "recycled-ax-token", precedingText: "Please receive ",
             isWebContentField: true, focusChangeSequence: 1
         ), in: rig)
@@ -463,8 +463,8 @@ final class SuggestionCoordinatorContinuityTests: XCTestCase {
 
     private func correctionRig() -> CoordinatorRig {
         let rig = makeCoordinatorRig(
-            snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Please recieve "),
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(
+            snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Please recieve "),
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(
                 debounceMilliseconds: 1, offerTypoCorrections: true
             )
         )
@@ -473,7 +473,7 @@ final class SuggestionCoordinatorContinuityTests: XCTestCase {
     }
 
     private func publishText(_ text: String, in rig: CoordinatorRig) {
-        publish(CotabbyTestFixtures.focusedInputSnapshot(precedingText: text), in: rig)
+        publish(GhostypeTestFixtures.focusedInputSnapshot(precedingText: text), in: rig)
     }
 
     private func publish(_ snapshot: FocusedInputSnapshot, in rig: CoordinatorRig) {

@@ -133,7 +133,7 @@ final class OverlayController: SuggestionOverlayControlling {
 
     /// Where `hostFaceMemory` is kept between launches; nil keeps it in memory only (tests).
     private let faceMemoryDefaults: UserDefaults?
-    static let faceMemoryDefaultsKey = "cotabbyHostFaceMemory"
+    static let faceMemoryDefaultsKey = "ghostypeHostFaceMemory"
 
     /// `"<bundle id>|<font name>"` pairs already handed to `HostFontRegistry`, so a font the host
     /// bundle does not contain is looked up once rather than on every render. Grows only with the
@@ -200,7 +200,7 @@ final class OverlayController: SuggestionOverlayControlling {
         // `CaretLagPolicy`): the next snapshot brings the real one, and a ghost drawn from this one
         // would sit over the typed text, sized from an empty line's box.
         if caretLagsTypedText(requestedGeometry) {
-            CotabbyLogger.suggestion.debug(
+            GhostypeLogger.suggestion.debug(
                 "Held a presentation whose caret lags the typed text",
                 metadata: [
                     "stage": .string("caret-lag-hold"),
@@ -230,7 +230,7 @@ final class OverlayController: SuggestionOverlayControlling {
             bundleIdentifier: geometry.bundleIdentifier
         )
 
-        CotabbyLogger.suggestion.debug(
+        GhostypeLogger.suggestion.debug(
             "Show suggestion",
             metadata: [
                 "stage": .string("overlay-show"),
@@ -298,7 +298,7 @@ final class OverlayController: SuggestionOverlayControlling {
         if covered {
             panelHeldForCapture = true
             panel.orderOut(nil)
-            CotabbyLogger.suggestion.debug(
+            GhostypeLogger.suggestion.debug(
                 "Ghost taken down for a pixel caret read",
                 metadata: [
                     "stage": .string("pixel-caret-hold"),
@@ -322,7 +322,7 @@ final class OverlayController: SuggestionOverlayControlling {
         pixelCaretShowToken &+= 1
         panelHeldForCapture = false
         heldPresentationText = nil
-        CotabbyLogger.suggestion.debug("Overlay hidden", metadata: ["stage": .string("overlay-hide"), "reason": .string(reason)])
+        GhostypeLogger.suggestion.debug("Overlay hidden", metadata: ["stage": .string("overlay-hide"), "reason": .string(reason)])
         panel.orderOut(nil)
         inlineSession = nil
         stopReveal()
@@ -822,7 +822,7 @@ final class OverlayController: SuggestionOverlayControlling {
             minimumSpan: request.advanceFitMinimumSpan
         )
         hostAdvanceFits[identity] = fit
-        guard let adopted, CotabbyLogger.suggestion.logLevel <= .debug else { return }
+        guard let adopted, GhostypeLogger.suggestion.logLevel <= .debug else { return }
         let assumedSize = Double(hostFace.pointSize)
         let fittedSize = Double(adopted.pointSize)
         let span = Double(adopted.span)
@@ -836,7 +836,7 @@ final class OverlayController: SuggestionOverlayControlling {
             "captures": .stringConvertible(adopted.captures),
             "refinements": .stringConvertible(fit.refinements)
         ]
-        CotabbyLogger.suggestion.debug("Host advance fit adopted", metadata: metadata)
+        GhostypeLogger.suggestion.debug("Host advance fit adopted", metadata: metadata)
     }
 
     /// The reported CSS size and zoom ladder a web field's pixel-matched size snaps to (see
@@ -984,7 +984,7 @@ final class OverlayController: SuggestionOverlayControlling {
             "adopted": .string(evidence.adoptedFamily ?? "-"),
             "verdict": .string("\(verdict)")
         ]
-        CotabbyLogger.suggestion.debug("Typeface evidence", metadata: evidenceMetadata)
+        GhostypeLogger.suggestion.debug("Typeface evidence", metadata: evidenceMetadata)
         return Self.settledResolution(for: verdict, replacing: resolution, systemFamily: systemFamily, size: size, evidence: evidence)
     }
 
@@ -1053,7 +1053,7 @@ final class OverlayController: SuggestionOverlayControlling {
     /// One record per adopted sample: the text, the host's width of it, and what the current face
     /// makes of the same text, so a ghost sized from a bad sample can be traced to the sample.
     private static func logAdoptedWidthSample(_ sample: TypefaceEvidence.Sample, font: NSFont, identity: UInt64) {
-        guard CotabbyLogger.suggestion.logLevel <= .debug else { return }
+        guard GhostypeLogger.suggestion.logLevel <= .debug else { return }
         let hostWidth = Double(sample.width)
         let fontSize = Double(font.pointSize)
         let fontWidth = Double(GhostFontResolver.width(of: sample.text, font: font))
@@ -1067,7 +1067,7 @@ final class OverlayController: SuggestionOverlayControlling {
             "font_size": .stringConvertible(fontSize),
             "font_width": .stringConvertible(fontWidth)
         ]
-        CotabbyLogger.suggestion.debug("Width sample adopted", metadata: metadata)
+        GhostypeLogger.suggestion.debug("Width sample adopted", metadata: metadata)
     }
 
     /// The host's measured width sample for this geometry, when it has one.
@@ -1690,7 +1690,7 @@ final class OverlayController: SuggestionOverlayControlling {
         )
         // Last-resort guard: AppKit raises on a non-finite frame.
         guard AXHelper.rectHasFiniteComponents(frame), frame.width > 0, frame.height > 0 else {
-            CotabbyLogger.suggestion.warning("Skipped inline overlay: computed a non-finite frame")
+            GhostypeLogger.suggestion.warning("Skipped inline overlay: computed a non-finite frame")
             hide(reason: "invalid inline frame")
             return
         }
@@ -1784,7 +1784,7 @@ final class OverlayController: SuggestionOverlayControlling {
 
         let panelFrame = layout.panelFrame
         guard AXHelper.rectHasFiniteComponents(panelFrame) else {
-            CotabbyLogger.suggestion.warning("Skipped mirror overlay: computed a non-finite frame")
+            GhostypeLogger.suggestion.warning("Skipped mirror overlay: computed a non-finite frame")
             return
         }
         if panel.frame != panelFrame || !panel.isVisible {
@@ -1829,7 +1829,7 @@ final class OverlayController: SuggestionOverlayControlling {
     /// One structured record per inline paint so a misplaced ghost in a field report can be joined
     /// to the exact font, baseline, and frame that produced it.
     private func logInlinePresentation(_ session: InlineSession, panelFrame: CGRect) {
-        guard CotabbyLogger.suggestion.logLevel <= .debug else { return }
+        guard GhostypeLogger.suggestion.logLevel <= .debug else { return }
         let firstRow = session.layout.rows.first
         let metadata: Logger.Metadata = [
             "stage": .string("overlay-present"),
@@ -1871,7 +1871,7 @@ final class OverlayController: SuggestionOverlayControlling {
             "style_size": .stringConvertible(Double(session.geometry.resolvedFieldStyle?.fontPointSize ?? 0)),
             "style_name": .string(session.geometry.resolvedFieldStyle?.fontName ?? "")
         ]
-        CotabbyLogger.suggestion.debug("Inline ghost presented", metadata: metadata)
+        GhostypeLogger.suggestion.debug("Inline ghost presented", metadata: metadata)
     }
 
     private func logMirrorPresentation(
@@ -1879,7 +1879,7 @@ final class OverlayController: SuggestionOverlayControlling {
         reason: CompletionRenderMode.MirrorReason,
         panelFrame: CGRect
     ) {
-        guard CotabbyLogger.suggestion.logLevel <= .debug else { return }
+        guard GhostypeLogger.suggestion.logLevel <= .debug else { return }
         let caretX = Double(geometry.caretRect.minX)
         let caretTop = Double(geometry.caretRect.maxY)
         let caretHeight = Double(geometry.caretRect.height)
@@ -1897,7 +1897,7 @@ final class OverlayController: SuggestionOverlayControlling {
             "panel_x": .stringConvertible(panelX),
             "panel_y": .stringConvertible(panelY)
         ]
-        CotabbyLogger.suggestion.debug("Mirror card presented", metadata: metadata)
+        GhostypeLogger.suggestion.debug("Mirror card presented", metadata: metadata)
     }
 
     private func logInlineDeclined(
@@ -1905,8 +1905,8 @@ final class OverlayController: SuggestionOverlayControlling {
         fontResolution: GhostFontResolver.Resolution,
         reason: CompletionRenderMode.MirrorReason
     ) {
-        guard CotabbyLogger.suggestion.logLevel <= .debug else { return }
-        CotabbyLogger.suggestion.debug(
+        guard GhostypeLogger.suggestion.logLevel <= .debug else { return }
+        GhostypeLogger.suggestion.debug(
             "Inline ghost declined; showing the card",
             metadata: [
                 "stage": .string("overlay-inline-declined"),

@@ -136,7 +136,7 @@ nonisolated final class SymSpellCorrector: @unchecked Sendable {
                 lock.lock()
                 loadingLanguages.remove(language)
                 lock.unlock()
-                CotabbyLogger.app.error(
+                GhostypeLogger.app.error(
                     "SymSpell dictionary resource \(language.resourceName).txt not found in bundle"
                 )
                 return
@@ -150,7 +150,7 @@ nonisolated final class SymSpellCorrector: @unchecked Sendable {
             publish(symSpell, prefixes: prefixes, for: language)
             loadingLanguages.remove(language)
             lock.unlock()
-            CotabbyLogger.app.info(
+            GhostypeLogger.app.info(
                 "SymSpell loaded \(symSpell.wordCount) \(language.displayName) words for correction"
             )
         }

@@ -10,7 +10,7 @@ import SwiftUI
 /// Navigation (Back/Continue) is owned by `WelcomeView`'s pinned footer rather than this view, so
 /// the Continue button can never scroll off-screen behind tall content.
 ///
-/// The list is derived from `CotabbyPermissionKind` (required cards from
+/// The list is derived from `GhostypePermissionKind` (required cards from
 /// `isRequiredForAutocomplete`, then optional-enhancement cards from `isOptionalEnhancement`) so
 /// the product's permission model and first-run UI cannot drift apart.
 struct WelcomePermissionStepView: View {
@@ -19,14 +19,14 @@ struct WelcomePermissionStepView: View {
     let permissionGuidanceController: PermissionGuidanceController
 
     /// Permissions that block core autocomplete; the user must grant these to continue.
-    private var requiredPermissions: [CotabbyPermissionKind] {
-        CotabbyPermissionKind.allCases.filter(\.isRequiredForAutocomplete)
+    private var requiredPermissions: [GhostypePermissionKind] {
+        GhostypePermissionKind.allCases.filter(\.isRequiredForAutocomplete)
     }
 
     /// Optional enhancements (Screen Recording today). Shown so visual context is discoverable at
     /// first run, but they never block the Continue button.
-    private var optionalPermissions: [CotabbyPermissionKind] {
-        CotabbyPermissionKind.allCases.filter(\.isOptionalEnhancement)
+    private var optionalPermissions: [GhostypePermissionKind] {
+        GhostypePermissionKind.allCases.filter(\.isOptionalEnhancement)
     }
 
     var body: some View {
@@ -85,13 +85,13 @@ struct WelcomePermissionStepView: View {
 
 // MARK: - Permission tint
 
-extension CotabbyPermissionKind {
+extension GhostypePermissionKind {
     /// Per-permission tile tint, defined here in the UI layer so `PermissionModels` stays free of
     /// SwiftUI. Distinct hues per row is the System Settings idiom and makes the step scannable.
     var onboardingTint: Color {
         switch self {
         case .accessibility:
-            CotabbyBrand.accent
+            GhostypeBrand.accent
         case .inputMonitoring:
             .indigo
         case .screenRecording:
@@ -108,7 +108,7 @@ extension CotabbyPermissionKind {
 /// controller needs a global rect to anchor its drag-helper animation. That screen-space concern
 /// stays here in the view rather than leaking into the controller.
 private struct PermissionCard: View {
-    let permission: CotabbyPermissionKind
+    let permission: GhostypePermissionKind
     let granted: Bool
     var isOptional = false
     let permissionGuidanceController: PermissionGuidanceController
@@ -154,7 +154,7 @@ private struct PermissionCard: View {
                     )
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(CotabbyBrand.accent)
+                .tint(GhostypeBrand.accent)
                 .controlSize(.regular)
                 .background(ScreenFrameReader(frameInScreen: $actionButtonFrame))
                 .transition(.opacity)

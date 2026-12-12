@@ -4,18 +4,18 @@ import XCTest
 /// Replays navigation with identical composer geometry, without depending on a live browser.
 final class FocusedInputPollingSignatureTests: XCTestCase {
     func test_sameHostDifferentConversationAndFragmentAreNavigation() {
-        let first = FocusedInputPollingSignature(context: CotabbyTestFixtures.focusedInputSnapshot(
+        let first = FocusedInputPollingSignature(context: GhostypeTestFixtures.focusedInputSnapshot(
             focusedURLString: "https://chat.example/conversation/one#thread-a"
         ))
         for url in ["https://chat.example/conversation/two#thread-a", "https://chat.example/conversation/one#thread-b"] {
             XCTAssertNotEqual(first, FocusedInputPollingSignature(context:
-                CotabbyTestFixtures.focusedInputSnapshot(focusedURLString: url)))
+                GhostypeTestFixtures.focusedInputSnapshot(focusedURLString: url)))
         }
     }
 
     func test_typingAndAXWrapperChurnDoNotSignalNavigation() {
-        let first = FocusedInputPollingSignature(context: CotabbyTestFixtures.focusedInputSnapshot())
-        let typed = FocusedInputPollingSignature(context: CotabbyTestFixtures.focusedInputSnapshot(
+        let first = FocusedInputPollingSignature(context: GhostypeTestFixtures.focusedInputSnapshot())
+        let typed = FocusedInputPollingSignature(context: GhostypeTestFixtures.focusedInputSnapshot(
             elementIdentifier: "new-wrapper", precedingText: "Hello world", focusChangeSequence: 2
         ))
         XCTAssertEqual(first, typed)
@@ -47,15 +47,15 @@ final class FocusedInputPollingSignatureTests: XCTestCase {
     /// Every identity fact must match for continuity, even when the composer geometry is reused
     /// verbatim (a chat app swapping conversations inside one window is the motivating case).
     func test_identityFactsDistinguishReusedComposerAndBreakContinuity() {
-        let original = FocusedInputPollingSignature(context: CotabbyTestFixtures.focusedInputSnapshot())
+        let original = FocusedInputPollingSignature(context: GhostypeTestFixtures.focusedInputSnapshot())
         let changes: [(label: String, snapshot: FocusedInputSnapshot)] = [
-            ("url", CotabbyTestFixtures.focusedInputSnapshot(focusedURLString: "https://chat.example/conversation/two")),
-            ("window title", CotabbyTestFixtures.focusedInputSnapshot(windowTitle: "Another conversation")),
-            ("placeholder", CotabbyTestFixtures.focusedInputSnapshot(fieldPlaceholder: "Message #another-channel")),
-            ("pid", CotabbyTestFixtures.focusedInputSnapshot(processIdentifier: 456)),
-            ("bundle", CotabbyTestFixtures.focusedInputSnapshot(bundleIdentifier: "com.example.Other")),
-            ("role", CotabbyTestFixtures.focusedInputSnapshot(role: "AXTextArea")),
-            ("subrole", CotabbyTestFixtures.focusedInputSnapshot(subrole: "AXSearchField"))
+            ("url", GhostypeTestFixtures.focusedInputSnapshot(focusedURLString: "https://chat.example/conversation/two")),
+            ("window title", GhostypeTestFixtures.focusedInputSnapshot(windowTitle: "Another conversation")),
+            ("placeholder", GhostypeTestFixtures.focusedInputSnapshot(fieldPlaceholder: "Message #another-channel")),
+            ("pid", GhostypeTestFixtures.focusedInputSnapshot(processIdentifier: 456)),
+            ("bundle", GhostypeTestFixtures.focusedInputSnapshot(bundleIdentifier: "com.example.Other")),
+            ("role", GhostypeTestFixtures.focusedInputSnapshot(role: "AXTextArea")),
+            ("subrole", GhostypeTestFixtures.focusedInputSnapshot(subrole: "AXSearchField"))
         ]
         for (label, snapshot) in changes {
             let changed = FocusedInputPollingSignature(context: snapshot)
@@ -73,7 +73,7 @@ final class FocusedInputPollingSignatureTests: XCTestCase {
             ("", shown), ("d", shown), ("df", nil), ("dfasdf", nil), ("", nil), ("", shown), ("h", nil)
         ]
         let boundaries = sessionBoundaries(polls.map { poll in
-            CotabbyTestFixtures.focusedInputSnapshot(precedingText: poll.text, fieldPlaceholder: poll.placeholder)
+            GhostypeTestFixtures.focusedInputSnapshot(precedingText: poll.text, fieldPlaceholder: poll.placeholder)
         })
         XCTAssertEqual(boundaries, [0], "Only the first poll opens a focus session")
     }
@@ -85,18 +85,18 @@ final class FocusedInputPollingSignatureTests: XCTestCase {
             ("", shown), ("d", ""), ("df", " "), ("", shown)
         ]
         let boundaries = sessionBoundaries(polls.map { poll in
-            CotabbyTestFixtures.focusedInputSnapshot(precedingText: poll.text, fieldPlaceholder: poll.placeholder)
+            GhostypeTestFixtures.focusedInputSnapshot(precedingText: poll.text, fieldPlaceholder: poll.placeholder)
         })
         XCTAssertEqual(boundaries, [0])
-        let empty = FocusedInputPollingSignature(context: CotabbyTestFixtures.focusedInputSnapshot(fieldPlaceholder: ""))
+        let empty = FocusedInputPollingSignature(context: GhostypeTestFixtures.focusedInputSnapshot(fieldPlaceholder: ""))
         XCTAssertNil(empty.fieldPlaceholder)
     }
 
     func test_continuationRemembersTheLastShownPlaceholderWhileTheHostHidesIt() {
-        let empty = FocusedInputPollingSignature(context: CotabbyTestFixtures.focusedInputSnapshot(
+        let empty = FocusedInputPollingSignature(context: GhostypeTestFixtures.focusedInputSnapshot(
             precedingText: "", fieldPlaceholder: "Message #general"
         ))
-        let typed = FocusedInputPollingSignature(context: CotabbyTestFixtures.focusedInputSnapshot(
+        let typed = FocusedInputPollingSignature(context: GhostypeTestFixtures.focusedInputSnapshot(
             precedingText: "Hello", fieldPlaceholder: nil
         ))
         XCTAssertEqual(typed.continuation(of: empty)?.fieldPlaceholder, "Message #general")
@@ -106,9 +106,9 @@ final class FocusedInputPollingSignatureTests: XCTestCase {
     /// when the user had typed in the first one (so its placeholder was hidden at the time).
     func test_differentPlaceholderIsNavigationEvenAfterTypingHidThePreviousOne() {
         let polls: [FocusedInputSnapshot] = [
-            CotabbyTestFixtures.focusedInputSnapshot(precedingText: "", fieldPlaceholder: "Message #general"),
-            CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Draft", fieldPlaceholder: nil),
-            CotabbyTestFixtures.focusedInputSnapshot(precedingText: "", fieldPlaceholder: "Message #random")
+            GhostypeTestFixtures.focusedInputSnapshot(precedingText: "", fieldPlaceholder: "Message #general"),
+            GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Draft", fieldPlaceholder: nil),
+            GhostypeTestFixtures.focusedInputSnapshot(precedingText: "", fieldPlaceholder: "Message #random")
         ]
         XCTAssertEqual(sessionBoundaries(polls), [0, 2])
     }
@@ -117,10 +117,10 @@ final class FocusedInputPollingSignatureTests: XCTestCase {
     /// keeps detecting navigation from a drafted field to an empty one that reuses the geometry, at
     /// the cost of one new session when a field first observed with text is cleared.
     func test_placeholderAppearingWhereNoneWasShownIsNavigation() {
-        let drafted = FocusedInputPollingSignature(context: CotabbyTestFixtures.focusedInputSnapshot(
+        let drafted = FocusedInputPollingSignature(context: GhostypeTestFixtures.focusedInputSnapshot(
             precedingText: "Draft", fieldPlaceholder: nil
         ))
-        let cleared = FocusedInputPollingSignature(context: CotabbyTestFixtures.focusedInputSnapshot(
+        let cleared = FocusedInputPollingSignature(context: GhostypeTestFixtures.focusedInputSnapshot(
             precedingText: "", fieldPlaceholder: "Reply"
         ))
         XCTAssertNil(cleared.continuation(of: drafted))
@@ -128,12 +128,12 @@ final class FocusedInputPollingSignatureTests: XCTestCase {
     }
 
     func test_changedFactsNamesOnlyTheFactsThatBrokeContinuity() {
-        let original = FocusedInputPollingSignature(context: CotabbyTestFixtures.focusedInputSnapshot(
+        let original = FocusedInputPollingSignature(context: GhostypeTestFixtures.focusedInputSnapshot(
             fieldPlaceholder: "Reply"
         ))
-        let hidden = FocusedInputPollingSignature(context: CotabbyTestFixtures.focusedInputSnapshot())
+        let hidden = FocusedInputPollingSignature(context: GhostypeTestFixtures.focusedInputSnapshot())
         XCTAssertEqual(hidden.changedFacts(since: original), [], "A hidden placeholder is not a changed fact")
-        let moved = FocusedInputPollingSignature(context: CotabbyTestFixtures.focusedInputSnapshot(
+        let moved = FocusedInputPollingSignature(context: GhostypeTestFixtures.focusedInputSnapshot(
             inputFrameRect: CGRect(x: 40, y: 0, width: 240, height: 32),
             windowTitle: "Another conversation"
         ))
@@ -151,16 +151,16 @@ final class FocusedInputPollingSignatureTests: XCTestCase {
 
     func test_geometryAndGeometrylessSnapshotsNeverContinueEachOther() {
         // Losing (or gaining) the frame switches the anchor kind; the two kinds are never comparable.
-        let withFrame = FocusedInputPollingSignature(context: CotabbyTestFixtures.focusedInputSnapshot())
-        let withoutFrame = FocusedInputPollingSignature(context: CotabbyTestFixtures.focusedInputSnapshot(inputFrameRect: nil))
+        let withFrame = FocusedInputPollingSignature(context: GhostypeTestFixtures.focusedInputSnapshot())
+        let withoutFrame = FocusedInputPollingSignature(context: GhostypeTestFixtures.focusedInputSnapshot(inputFrameRect: nil))
         XCTAssertFalse(withoutFrame.continuesField(of: withFrame))
         XCTAssertFalse(withFrame.continuesField(of: withoutFrame))
     }
 
     func test_fieldsWithoutGeometryContinueOnlyWithTheSameElement() {
-        let original = FocusedInputPollingSignature(context: CotabbyTestFixtures.focusedInputSnapshot(inputFrameRect: nil))
-        let same = FocusedInputPollingSignature(context: CotabbyTestFixtures.focusedInputSnapshot(inputFrameRect: nil))
-        let other = FocusedInputPollingSignature(context: CotabbyTestFixtures.focusedInputSnapshot(
+        let original = FocusedInputPollingSignature(context: GhostypeTestFixtures.focusedInputSnapshot(inputFrameRect: nil))
+        let same = FocusedInputPollingSignature(context: GhostypeTestFixtures.focusedInputSnapshot(inputFrameRect: nil))
+        let other = FocusedInputPollingSignature(context: GhostypeTestFixtures.focusedInputSnapshot(
             elementIdentifier: "other-field", inputFrameRect: nil
         ))
         XCTAssertTrue(same.continuesField(of: original))
@@ -168,7 +168,7 @@ final class FocusedInputPollingSignatureTests: XCTestCase {
     }
 
     private func signature(frame: CGRect) -> FocusedInputPollingSignature {
-        FocusedInputPollingSignature(context: CotabbyTestFixtures.focusedInputSnapshot(inputFrameRect: frame))
+        FocusedInputPollingSignature(context: GhostypeTestFixtures.focusedInputSnapshot(inputFrameRect: frame))
     }
 
     /// Folds polls the way `FocusTracker.captureSnapshot` does and returns the indices of the polls

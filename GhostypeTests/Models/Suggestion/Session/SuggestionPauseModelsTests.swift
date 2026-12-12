@@ -104,7 +104,7 @@ final class SuggestionPauseModelsTests: XCTestCase {
     // MARK: - Persistence shape
 
     func test_decodesThePersistedJSONShape() throws {
-        // `cotabbySuggestionPauseState` stores the synthesized Codable form. Decoding literals pins
+        // `ghostypeSuggestionPauseState` stores the synthesized Codable form. Decoding literals pins
         // that shape, so a case rename cannot silently drop a user's pause across an update.
         let indefinite = try JSONDecoder().decode(SuggestionPauseState.self, from: Data(#"{"indefinitely":{}}"#.utf8))
         XCTAssertEqual(indefinite, .indefinitely)

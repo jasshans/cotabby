@@ -9,7 +9,7 @@ extension SuggestionCoordinator {
     // MARK: - Environment and Input Handling
 
     func handlePermissionChange() {
-        CotabbyLogger.suggestion.debug("Permission state changed, reconciling")
+        GhostypeLogger.suggestion.debug("Permission state changed, reconciling")
         reconcileWithCurrentEnvironment()
 
         // Screen Recording is optional, so revoking it no longer trips `disabledReason` and the
@@ -40,7 +40,7 @@ extension SuggestionCoordinator {
 
     /// Re-evaluates the pipeline immediately instead of waiting for another input or focus event.
     func handleLowPowerModeChange() {
-        CotabbyLogger.suggestion.debug("Low Power Mode state changed, reconciling")
+        GhostypeLogger.suggestion.debug("Low Power Mode state changed, reconciling")
         reconcileWithCurrentEnvironment()
 
         if SuggestionAvailabilityEvaluator.shouldSchedulePrediction(
@@ -68,7 +68,7 @@ extension SuggestionCoordinator {
             // Single-poll AX flicker on the same element (see FocusCapabilityFlickerGate). Drop the
             // event so the overlay does not bounce; log it so the suppression is observable.
             let suppressedDetail = snapshot.capability.summary
-            CotabbyLogger.suggestion.trace(
+            GhostypeLogger.suggestion.trace(
                 // swiftlint:disable:next line_length
                 "Focus snapshot flicker suppressed: app=\(snapshot.applicationName) capability=\(snapshot.capability.shortLabel) detail=\(suppressedDetail) pendingBlockedReads=\(count)"
             )
@@ -76,7 +76,7 @@ extension SuggestionCoordinator {
         }
 
         let changedDetail = snapshot.capability.summary
-        CotabbyLogger.suggestion.trace(
+        GhostypeLogger.suggestion.trace(
             "Focus snapshot changed: app=\(snapshot.applicationName) capability=\(snapshot.capability.shortLabel) detail=\(changedDetail)"
         )
         // Start capturing visual context for a newly focused input even when predictions are
@@ -249,7 +249,7 @@ extension SuggestionCoordinator {
 
     /// Debug timing follows input routing but owns no suggestion state transitions.
     private func recordInputPresentationTiming(_ event: CapturedInputEvent) {
-        if CotabbyDebugOptions.isEnabled {
+        if GhostypeDebugOptions.isEnabled {
             if event.shouldSchedulePrediction || event.kind == .acceptance || event.kind == .fullAcceptance,
                let context = focusModel.snapshot.context {
                 suggestionPresentationTiming.begin(
@@ -442,7 +442,7 @@ extension SuggestionCoordinator {
     private func logSpeculationMiss(expected: FocusedInputContext, published: FocusedInputSnapshot) {
         let lhs = Array(expected.precedingText.utf16), rhs = Array(published.precedingText.utf16)
         let shared = zip(lhs, rhs).prefix { $0 == $1 }.count
-        CotabbyLogger.suggestion.debug(
+        GhostypeLogger.suggestion.debug(
             "Speculation missed the published text",
             metadata: [
                 "stage": .string("speculation-missed"),
@@ -671,7 +671,7 @@ extension SuggestionCoordinator {
                 return false
             }
 
-            CotabbyLogger.suggestion.debug(
+            GhostypeLogger.suggestion.debug(
                 "Typed text did not match the suggestion",
                 metadata: [
                     "stage": .string("typed-mismatch"),

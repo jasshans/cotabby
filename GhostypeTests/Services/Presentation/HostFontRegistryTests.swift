@@ -113,7 +113,7 @@ final class HostFontRegistryTests: XCTestCase {
 
     func test_unknownFontIsUnavailableUnlessTheHostIsTrustedAndSigned() async {
         let registry = HostFontRegistry()
-        let missingFont = "CotabbyNoSuchFont-Regular"
+        let missingFont = "GhostypeNoSuchFont-Regular"
 
         let untrustedHost = await registry.ensureFontAvailable(
             named: missingFont,

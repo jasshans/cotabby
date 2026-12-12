@@ -273,7 +273,7 @@ final class HostBaselineCalibrator {
         } catch {
             waiters.removeValue(forKey: request.key)
             if attemptTypeface { typefaceSearchInFlight = false }
-            CotabbyLogger.suggestion.debug("Baseline calibration failed: \(error.localizedDescription)")
+            GhostypeLogger.suggestion.debug("Baseline calibration failed: \(error.localizedDescription)")
         }
     }
 
@@ -594,7 +594,7 @@ final class HostBaselineCalibrator {
     }
 
     private static func log(_ analysis: Analysis, request: Request, elapsedMilliseconds: Int) {
-        guard CotabbyLogger.suggestion.logLevel <= .debug else { return }
+        guard GhostypeLogger.suggestion.logLevel <= .debug else { return }
         // Typed locals and an annotated literal keep these within what Xcode 26.3 type-checks.
         let measured = Double(analysis.baselineOffset)
         let policy = Double(request.policyOffset)
@@ -609,7 +609,7 @@ final class HostBaselineCalibrator {
             "line_top": .stringConvertible(request.key.lineTop),
             "analysis_ms": .stringConvertible(elapsedMilliseconds)
         ]
-        CotabbyLogger.suggestion.debug("Host baseline calibration", metadata: baselineMetadata)
+        GhostypeLogger.suggestion.debug("Host baseline calibration", metadata: baselineMetadata)
         guard analysis.typefaceAttempted else { return }
         // Pulled out of the literal below: a dozen interpolated entries in one dictionary is more
         // than the type checker resolves in reasonable time.
@@ -644,7 +644,7 @@ final class HostBaselineCalibrator {
             "host_fonts": .stringConvertible(request.hostFontNames.count),
             "analysis_ms": .stringConvertible(elapsedMilliseconds)
         ]
-        CotabbyLogger.suggestion.debug("Host typeface match", metadata: matchMetadata)
+        GhostypeLogger.suggestion.debug("Host typeface match", metadata: matchMetadata)
     }
 
     enum CalibrationError: Error {

@@ -145,7 +145,7 @@ final class VisualContextCoordinator {
 
     /// Launches the screenshot-derived augmentation session for a settled focused field.
     private func launchSession(for snapshotContext: FocusedInputSnapshot) {
-        CotabbyLogger.app.debug("Starting visual context session for element \(snapshotContext.elementIdentifier)")
+        GhostypeLogger.app.debug("Starting visual context session for element \(snapshotContext.elementIdentifier)")
         let hasPermission = screenRecordingPermissionProvider()
         let initialStatus: VisualContextStatus =
             hasPermission
@@ -223,13 +223,13 @@ final class VisualContextCoordinator {
                     capturedAt: capturedAt
                 )
             } catch is CancellationError {
-                CotabbyLogger.app.debug("Visual context generation cancelled")
+                GhostypeLogger.app.debug("Visual context generation cancelled")
                 return
             } catch let error as ScreenshotContextGenerationError {
-                CotabbyLogger.app.warning("Visual context generation error: \(error.localizedDescription)")
+                GhostypeLogger.app.warning("Visual context generation error: \(error.localizedDescription)")
                 setStatus(errorStatus(for: error), for: session.sessionID)
             } catch {
-                CotabbyLogger.app.error("Visual context generation failed: \(error.localizedDescription)")
+                GhostypeLogger.app.error("Visual context generation failed: \(error.localizedDescription)")
                 setStatus(.failed(error.localizedDescription), for: session.sessionID)
             }
             guard !Task.isCancelled, activeAugmentationSession?.sessionID == session.sessionID else { return }
@@ -362,7 +362,7 @@ final class VisualContextCoordinator {
         if let current, !VisualContextExcerptStability.isMaterialChange(from: current.text, to: excerpt.text) {
             adopted = current
             if current.text != excerpt.text {
-                CotabbyLogger.app.debug("Visual context refresh kept the current excerpt; only OCR jitter changed")
+                GhostypeLogger.app.debug("Visual context refresh kept the current excerpt; only OCR jitter changed")
             }
         } else {
             adopted = excerpt
@@ -374,7 +374,7 @@ final class VisualContextCoordinator {
         latestExcerpt = adopted.text
         excerptCapturedAt = capturedAt
         scheduleExpiry(sessionID: sessionID, capturedAt: capturedAt)
-        CotabbyLogger.app.debug("Visual context ready: \(adopted.text.count) chars")
+        GhostypeLogger.app.debug("Visual context ready: \(adopted.text.count) chars")
         publishState()
         if changed { onInjectedContextReady?(identity) }
     }

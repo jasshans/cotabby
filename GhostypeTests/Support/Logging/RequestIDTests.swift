@@ -2,7 +2,7 @@ import XCTest
 @testable import Ghostype
 
 /// Locks the correlation-ID format that the structured-logging workflow depends on: `jq` filters,
-/// the symptom-to-category debugging map, and cross-file joins between `cotabby.jsonl` and
+/// the symptom-to-category debugging map, and cross-file joins between `ghostype.jsonl` and
 /// `llm-io.jsonl` all assume a stable `req_` + 8 base32 shape.
 final class RequestIDTests: XCTestCase {
     /// Crockford-style alphabet copied from the production contract: no `i`, `l`, `o`, or `u`,

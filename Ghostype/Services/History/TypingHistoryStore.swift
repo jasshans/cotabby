@@ -5,7 +5,7 @@ import Logging
 /// Owns the user's typing history: its preferences, the encrypted archive, recording new typing, and
 /// the search structures that turn history into prompt examples and phrase shortcuts.
 ///
-/// Ownership: built once by `CotabbyAppEnvironment` and kept for the app's lifetime. The suggestion
+/// Ownership: built once by `GhostypeAppEnvironment` and kept for the app's lifetime. The suggestion
 /// coordinator and the phrase engine read it through `SuggestionHistoryProviding`; the Context
 /// settings pane observes it directly (`@ObservedObject`) for its toggles, counts, Import, and
 /// Delete All. Its preferences live here rather than in `SuggestionSettingsModel` because they only
@@ -110,12 +110,12 @@ final class TypingHistoryStore: ObservableObject, SuggestionHistoryProviding {
     }
 
     private enum DefaultsKey {
-        static let isUsingHistory = "cotabbyTypingHistoryEnabled"
-        static let isRecording = "cotabbyTypingHistoryRecordingEnabled"
-        static let excludedBundleIdentifiers = "cotabbyTypingHistoryExcludedApps"
+        static let isUsingHistory = "ghostypeTypingHistoryEnabled"
+        static let isRecording = "ghostypeTypingHistoryRecordingEnabled"
+        static let excludedBundleIdentifiers = "ghostypeTypingHistoryExcludedApps"
         /// Stamps the preferences migration. Version 1 (2026-10-09) adopts the new defaults
         /// (history on) for installs that never made an explicit choice.
-        static let prefsVersion = "cotabbyTypingHistoryPrefsVersion"
+        static let prefsVersion = "ghostypeTypingHistoryPrefsVersion"
     }
 
     /// Current preferences schema version. Bump when defaults change and old installs need a
@@ -228,7 +228,7 @@ final class TypingHistoryStore: ObservableObject, SuggestionHistoryProviding {
             rebuildSearchStructures()
         } catch {
             status = .unavailable("Typing history couldn't be opened, so it's paused to avoid overwriting it.")
-            CotabbyLogger.app.error("Typing history archive could not be loaded: \(error)")
+            GhostypeLogger.app.error("Typing history archive could not be loaded: \(error)")
         }
     }
 
@@ -243,7 +243,7 @@ final class TypingHistoryStore: ObservableObject, SuggestionHistoryProviding {
             try writer.save(save.records, generation: save.generation, sequence: save.sequence)
             savedChangeCount = max(savedChangeCount, save.changeCount)
         } catch {
-            CotabbyLogger.app.error("Typing history could not be saved: \(error)")
+            GhostypeLogger.app.error("Typing history could not be saved: \(error)")
         }
     }
 
@@ -264,7 +264,7 @@ final class TypingHistoryStore: ObservableObject, SuggestionHistoryProviding {
                 // Only now are these changes on disk; until here a quit flushes them again.
                 self.savedChangeCount = max(self.savedChangeCount, save.changeCount)
             } catch {
-                CotabbyLogger.app.error("Typing history could not be saved: \(error)")
+                GhostypeLogger.app.error("Typing history could not be saved: \(error)")
             }
         }
     }
@@ -313,7 +313,7 @@ final class TypingHistoryStore: ObservableObject, SuggestionHistoryProviding {
     /// Called for every focus snapshot. Cheap unless the field's text changed.
     ///
     /// `isAllowed` carries Ghostype's own availability rule (on, not paused, app or site not
-    /// disabled; see `CotabbyAppEnvironment`), so history is only ever recorded where Ghostype itself
+    /// disabled; see `GhostypeAppEnvironment`), so history is only ever recorded where Ghostype itself
     /// is active. It is a closure because it builds a settings snapshot, and this runs on every
     /// focus change: it is only evaluated once recording is on and the field's text changed. Secure
     /// fields never reach here as supported, and are checked again below.
@@ -583,7 +583,7 @@ final class TypingHistoryStore: ObservableObject, SuggestionHistoryProviding {
             // gone, so the kept records count as unsaved until written again.
             changeCount += 1
             deletionError = "Typing history couldn't be deleted: \(error.localizedDescription)"
-            CotabbyLogger.app.error("Typing history could not be deleted: \(error)")
+            GhostypeLogger.app.error("Typing history could not be deleted: \(error)")
             return
         }
         activeRecording = nil

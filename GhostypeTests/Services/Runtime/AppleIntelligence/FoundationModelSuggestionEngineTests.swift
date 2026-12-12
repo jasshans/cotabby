@@ -90,7 +90,7 @@ final class FoundationModelSuggestionEngineTests: XCTestCase {
         line: UInt = #line
     ) async {
         do {
-            _ = try await engine.generateSuggestion(for: CotabbyTestFixtures.suggestionRequest())
+            _ = try await engine.generateSuggestion(for: GhostypeTestFixtures.suggestionRequest())
             XCTFail("Expected an unavailable error", file: file, line: line)
         } catch let SuggestionClientError.unavailable(message) {
             XCTAssertEqual(message, expected, file: file, line: line)

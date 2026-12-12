@@ -76,7 +76,7 @@ final class TypingHistoryStoreTests: XCTestCase {
     override func setUp() {
         super.setUp()
         directory = FileManager.default.temporaryDirectory.appendingPathComponent("typing-history-\(UUID().uuidString)")
-        suiteName = "cotabby.test.typingHistory.\(UUID().uuidString)"
+        suiteName = "ghostype.test.typingHistory.\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suiteName)!
     }
 
@@ -164,11 +164,11 @@ final class TypingHistoryStoreTests: XCTestCase {
         XCTAssertEqual(store.recordCount, 6)
         XCTAssertEqual(store.lastImportMessage, "Imported 0 entries (6 were already in your history).")
 
-        let request = CotabbyTestFixtures.suggestionRequest(precedingText: "Thanks!\nBest regards, ")
+        let request = GhostypeTestFixtures.suggestionRequest(precedingText: "Thanks!\nBest regards, ")
         await waitUntil { store.phraseContinuation(for: request, engine: .appleIntelligence) != nil }
         XCTAssertEqual(store.phraseContinuation(for: request, engine: .appleIntelligence), "Senad")
 
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             bundleIdentifier: "com.microsoft.Outlook",
             precedingText: "Topic update: the Imperum POC with Sentinel is going well, the connectors look fine and stable today "
         )
@@ -179,9 +179,9 @@ final class TypingHistoryStoreTests: XCTestCase {
         let store = makeStore()
         store.setUsingHistory(true)
         await store.importCotypistExport(from: try writeExport(signOffRows(count: 6)))
-        let request = CotabbyTestFixtures.suggestionRequest(precedingText: "Thanks!\nBest regards, ")
+        let request = GhostypeTestFixtures.suggestionRequest(precedingText: "Thanks!\nBest regards, ")
         await waitUntil { store.phraseContinuation(for: request, engine: .appleIntelligence) != nil }
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             bundleIdentifier: "com.microsoft.Outlook",
             precedingText: "Topic update: the Imperum POC with Sentinel is going well, the connectors look fine and stable today "
         )
@@ -220,7 +220,7 @@ final class TypingHistoryStoreTests: XCTestCase {
     // MARK: - Recording
 
     private func focus(_ text: String, element: String = "field", app: String = "com.apple.mail", isSecure: Bool = false) -> FocusSnapshot {
-        let input = CotabbyTestFixtures.focusedInputSnapshot(
+        let input = GhostypeTestFixtures.focusedInputSnapshot(
             bundleIdentifier: app, elementIdentifier: element, precedingText: text, isSecure: isSecure
         )
         return FocusSnapshot(applicationName: "Mail", bundleIdentifier: app, capability: .supported, context: input)
@@ -323,7 +323,7 @@ final class TypingHistoryStoreTests: XCTestCase {
 
     private func focus(_ text: String, element: String, sequence: UInt64, app: String = "com.apple.mail",
                        isIntegratedTerminal: Bool = false, windowTitle: String? = nil) -> FocusSnapshot {
-        let input = CotabbyTestFixtures.focusedInputSnapshot(
+        let input = GhostypeTestFixtures.focusedInputSnapshot(
             bundleIdentifier: app, elementIdentifier: element, precedingText: text,
             isIntegratedTerminal: isIntegratedTerminal, focusChangeSequence: sequence, windowTitle: windowTitle
         )
@@ -600,9 +600,9 @@ final class TypingHistoryStoreTests: XCTestCase {
         ]]))
         // 16 words: the query block for both lookups below.
         let opening = "Draft notes for Friday about unrelated budget items we will review the Imperum connector plan with "
-        let earlier = CotabbyTestFixtures.focusedInputContext(precedingText: opening)
+        let earlier = GhostypeTestFixtures.focusedInputContext(precedingText: opening)
         // Five more words, still inside the same 8-word block, and now the field holds the past text.
-        let later = CotabbyTestFixtures.focusedInputContext(precedingText: opening + "the SOC team on Monday")
+        let later = GhostypeTestFixtures.focusedInputContext(precedingText: opening + "the SOC team on Monday")
         XCTAssertEqual(
             TypingHistoryQuery.stableText(from: earlier.precedingText),
             TypingHistoryQuery.stableText(from: later.precedingText)
@@ -632,12 +632,12 @@ final class TypingHistoryStoreTests: XCTestCase {
         let sticky = makeStore()
         sticky.setUsingHistory(true)
         await sticky.importCotypistExport(from: try writeExport(rows))
-        let first = CotabbyTestFixtures.focusedInputContext(precedingText: opening)
+        let first = GhostypeTestFixtures.focusedInputContext(precedingText: opening)
         await waitUntil { !sticky.historyExamples(for: first, engine: .llamaOpenSource).isEmpty }
         let shown = sticky.historyExamples(for: first, engine: .llamaOpenSource)
         XCTAssertFalse(shown.contains { $0.contains("Detections rollout") })
 
-        let laterContext = CotabbyTestFixtures.focusedInputContext(precedingText: later)
+        let laterContext = GhostypeTestFixtures.focusedInputContext(precedingText: later)
         XCTAssertEqual(sticky.historyExamples(for: laterContext, engine: .llamaOpenSource), shown)
 
         let fresh = makeStore()
@@ -665,7 +665,7 @@ final class TypingHistoryStoreTests: XCTestCase {
         await store.importCotypistExport(from: try writeExport([[
             "appBundleIdentifier": "com.example.TestApp", "textUpToCursor": earlier
         ]]))
-        let probe = CotabbyTestFixtures.focusedInputContext(
+        let probe = GhostypeTestFixtures.focusedInputContext(
             elementIdentifier: "probe", precedingText: "Imperum connector plan review notes for the steering group "
         )
         await waitUntil { !store.historyExamples(for: probe, engine: .llamaOpenSource).isEmpty }
@@ -673,11 +673,11 @@ final class TypingHistoryStoreTests: XCTestCase {
         let echoing = "Budget notes for Friday and several other items: please review the Imperum connector plan with "
             + "the SOC team on Monday"
         XCTAssertEqual(
-            store.historyExamples(for: CotabbyTestFixtures.focusedInputContext(precedingText: echoing), engine: .llamaOpenSource), []
+            store.historyExamples(for: GhostypeTestFixtures.focusedInputContext(precedingText: echoing), engine: .llamaOpenSource), []
         )
 
         // Two more words, same 8-word block: the wording has moved on, so the passage is usable again.
-        let movedOn = CotabbyTestFixtures.focusedInputContext(precedingText: echoing + " evening instead")
+        let movedOn = GhostypeTestFixtures.focusedInputContext(precedingText: echoing + " evening instead")
         XCTAssertEqual(
             TypingHistoryQuery.stableText(from: echoing), TypingHistoryQuery.stableText(from: movedOn.precedingText)
         )

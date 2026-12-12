@@ -86,4 +86,4 @@ EOF
 echo "Wrote $local_xcconfig"
 echo "  DEVELOPMENT_TEAM = $team"
 echo
-echo "Next: run scripts/prepare_cotabby_workspace.sh, open build/cotabby-dependencies/Ghostype.xcworkspace, select the \"Ghostype Dev\" scheme, and run."
+echo "Next: run xcodegen generate, open Ghostype.xcodeproj, select the \"Ghostype Dev\" scheme, and run."

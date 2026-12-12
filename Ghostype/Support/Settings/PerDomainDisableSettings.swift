@@ -10,9 +10,9 @@ enum PerDomainDisableSettings {
     /// Turns on per-site disable, *including* the Accessibility URL read in focus capture. Default-off
     /// so the focus-capture hot path is untouched until a dogfooder opts in and validates the URL read
     /// on device.
-    static let enabledKey = "cotabbyPerDomainDisableEnabled"
+    static let enabledKey = "ghostypePerDomainDisableEnabled"
     /// Holds the disabled-domain entries (an array of strings; bare hosts or full URLs both work).
-    static let disabledDomainsKey = "cotabbyDisabledDomains"
+    static let disabledDomainsKey = "ghostypeDisabledDomains"
 
     static func isEnabled(_ defaults: UserDefaults = .standard) -> Bool {
         defaults.bool(forKey: enabledKey)

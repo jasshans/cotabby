@@ -12,7 +12,7 @@ final class SuggestionCoordinatorPredictionTests: SuggestionCoordinatorRigTestCa
     func test_schedulePrediction_generatesAndPresentsTheSuggestion() async {
         // A word boundary, so the field already supplies the space before the next word.
         let rig = retained(makeCoordinatorRig(
-            snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello ")
+            snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello ")
         ))
 
         rig.coordinator.schedulePrediction()
@@ -46,7 +46,7 @@ final class SuggestionCoordinatorPredictionTests: SuggestionCoordinatorRigTestCa
         // the backend is instant. The suggestion still presents; only the latency signals
         // stay untouched.
         let rig = retained(makeCoordinatorRig(
-            snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello ")
+            snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello ")
         ))
         rig.engine.resultProvider = { request in
             SuggestionResult(generation: request.generation, rawText: " world", text: " world", latency: 0.0004)
@@ -71,7 +71,7 @@ final class SuggestionCoordinatorPredictionTests: SuggestionCoordinatorRigTestCa
 
     func test_schedulePrediction_disabledAppGoesStraightToDisabledState() async {
         let rig = retained(makeCoordinatorRig(
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(
                 disabledAppBundleIdentifiers: ["com.example.TestApp"],
                 debounceMilliseconds: 1
             )
@@ -87,7 +87,7 @@ final class SuggestionCoordinatorPredictionTests: SuggestionCoordinatorRigTestCa
 
     func test_generate_emptyFieldEndsIdleWithoutCallingTheEngine() async {
         let rig = retained(makeCoordinatorRig(
-            snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "")
+            snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "")
         ))
 
         rig.coordinator.schedulePrediction()
@@ -99,7 +99,7 @@ final class SuggestionCoordinatorPredictionTests: SuggestionCoordinatorRigTestCa
 
     func test_generate_holdsWithoutCallingTheEngineWhileTheHostShowsItsOwnInlineText() async {
         let rig = retained(makeCoordinatorRig(
-            snapshot: CotabbyTestFixtures.focusedInputSnapshot(
+            snapshot: GhostypeTestFixtures.focusedInputSnapshot(
                 precedingText: "The quick brown fox ju",
                 hostMarkedTextRange: NSRange(location: 22, length: 3)
             )
@@ -188,7 +188,7 @@ final class SuggestionCoordinatorPredictionTests: SuggestionCoordinatorRigTestCa
 
     func test_apply_selectedTextDropsTheSuggestion() async {
         let rig = retained(makeCoordinatorRig(
-            snapshot: CotabbyTestFixtures.focusedInputSnapshot(
+            snapshot: GhostypeTestFixtures.focusedInputSnapshot(
                 precedingText: "Hello",
                 selection: NSRange(location: 2, length: 3)
             )
@@ -253,8 +253,8 @@ final class SuggestionCoordinatorPredictionTests: SuggestionCoordinatorRigTestCa
     func test_typoGate_unknownWordWithoutCorrectionKeepsPredicting() async {
         // Names and words the dictionary does not know used to hide every prediction after them.
         let rig = retained(makeCoordinatorRig(
-            snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "I typed qzxkvjw "),
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(
+            snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "I typed qzxkvjw "),
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(
                 debounceMilliseconds: 1,
                 offerTypoCorrections: true
             )
@@ -267,8 +267,8 @@ final class SuggestionCoordinatorPredictionTests: SuggestionCoordinatorRigTestCa
 
     func test_typoGate_offersACorrectionSessionInsteadOfGenerating() async {
         let rig = retained(makeCoordinatorRig(
-            snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "I typed recieve "),
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(
+            snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "I typed recieve "),
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(
                 debounceMilliseconds: 1,
                 offerTypoCorrections: true
             )
@@ -290,8 +290,8 @@ final class SuggestionCoordinatorPredictionTests: SuggestionCoordinatorRigTestCa
     func test_typoGate_neverChangesTextWithoutTheAcceptKey() async {
         // A stored "automatically fix" preference from older builds now only offers the fix.
         let rig = retained(makeCoordinatorRig(
-            snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "I typed recieve "),
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(
+            snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "I typed recieve "),
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(
                 debounceMilliseconds: 1,
                 offerTypoCorrections: true
             )
@@ -314,7 +314,7 @@ final class SuggestionCoordinatorPredictionTests: SuggestionCoordinatorRigTestCa
         XCTAssertEqual(rig.coordinator.state, .idle)
 
         // With a real blocker present the same call must keep predictions disabled.
-        rig.coordinator.settingsSnapshot = CotabbyTestFixtures.settingsSnapshot(isGloballyEnabled: false)
+        rig.coordinator.settingsSnapshot = GhostypeTestFixtures.settingsSnapshot(isGloballyEnabled: false)
         rig.coordinator.reconcileWithCurrentEnvironment()
         XCTAssertEqual(rig.coordinator.state, .disabled("Ghostype is turned off."))
     }
@@ -355,7 +355,7 @@ final class SuggestionCoordinatorPredictionTests: SuggestionCoordinatorRigTestCa
         let rig = retained(makeCoordinatorRig())
         rig.overlayController.showSuggestion(
             " stale",
-            geometry: CotabbyTestFixtures.overlayGeometry()
+            geometry: GhostypeTestFixtures.overlayGeometry()
         )
 
         rig.coordinator.reconcileActiveSession(with: rig.focusProvider.snapshot)
@@ -370,7 +370,7 @@ final class SuggestionCoordinatorPredictionTests: SuggestionCoordinatorRigTestCa
         _ = rig.interactionState.startSession(fullText: " world", liveContext: context, latency: 0.05)
 
         // The user typed the next three expected characters; the session must advance, not die.
-        setFocusedInput(CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello wo"), in: rig)
+        setFocusedInput(GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello wo"), in: rig)
         rig.coordinator.reconcileActiveSession(with: rig.focusProvider.snapshot)
 
         XCTAssertEqual(rig.coordinator.state, .ready(text: "rld", latency: 0.05))
@@ -379,7 +379,7 @@ final class SuggestionCoordinatorPredictionTests: SuggestionCoordinatorRigTestCa
 
     func test_reconcileActiveSession_correctionSurvivesUnchangedFieldAndDropsOnEdit() {
         let rig = retained(makeCoordinatorRig(
-            snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "I typed recieve ")
+            snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "I typed recieve ")
         ))
         let context = FocusedInputContext(snapshot: rig.focusProvider.snapshot.context!, generation: 1)
         _ = rig.interactionState.startSession(
@@ -388,14 +388,14 @@ final class SuggestionCoordinatorPredictionTests: SuggestionCoordinatorRigTestCa
             latency: 0,
             kind: .correction(typoWord: "recieve")
         )
-        rig.overlayController.showSuggestion("receive", geometry: CotabbyTestFixtures.overlayGeometry())
+        rig.overlayController.showSuggestion("receive", geometry: GhostypeTestFixtures.overlayGeometry())
 
         // Unchanged field: the offer stays.
         rig.coordinator.reconcileActiveSession(with: rig.focusProvider.snapshot)
         XCTAssertEqual(rig.interactionState.activeSession?.kind, .correction(typoWord: "recieve"))
 
         // Any edit to the trailing word drops the offer; the next prediction re-runs the gate.
-        setFocusedInput(CotabbyTestFixtures.focusedInputSnapshot(precedingText: "I typed recievex"), in: rig)
+        setFocusedInput(GhostypeTestFixtures.focusedInputSnapshot(precedingText: "I typed recievex"), in: rig)
         rig.coordinator.reconcileActiveSession(with: rig.focusProvider.snapshot)
         XCTAssertNil(rig.interactionState.activeSession)
         XCTAssertFalse(rig.coordinator.overlayState.isVisible)
@@ -477,7 +477,7 @@ final class SuggestionCoordinatorPredictionTests: SuggestionCoordinatorRigTestCa
         XCTAssertNotNil(rig.interactionState.activeSession)
 
         // The host publishes: the same reconcile path clears the sentinel and may settle normally.
-        setFocusedInput(CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello world"), in: rig)
+        setFocusedInput(GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello world"), in: rig)
         rig.coordinator.reconcileActiveSession(with: rig.focusProvider.snapshot)
 
         XCTAssertFalse(
@@ -638,7 +638,7 @@ final class SuggestionCoordinatorPredictionTests: SuggestionCoordinatorRigTestCa
         }
 
         rig.coordinator.state = .idle
-        rig.overlayController.showSuggestion(" stale", geometry: CotabbyTestFixtures.overlayGeometry())
+        rig.overlayController.showSuggestion(" stale", geometry: GhostypeTestFixtures.overlayGeometry())
         XCTAssertTrue(rig.coordinator.hasSuggestionArtifactsToClear, "A visible overlay always needs clearing")
     }
 
@@ -646,7 +646,7 @@ final class SuggestionCoordinatorPredictionTests: SuggestionCoordinatorRigTestCa
 
     func test_pinnedClipboardContext_isNilWhenTheFeatureIsDisabled() {
         let rig = retained(makeCoordinatorRig(
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(isClipboardContextEnabled: false, debounceMilliseconds: 1)
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(isClipboardContextEnabled: false, debounceMilliseconds: 1)
         ))
         rig.clipboardFilter.filtered = "copied text"
 
@@ -676,7 +676,7 @@ final class SuggestionCoordinatorPredictionTests: SuggestionCoordinatorRigTestCa
         XCTAssertEqual(rig.coordinator.pinnedClipboardContext(rawContext: raw), "after copy")
 
         rig.clipboardFilter.filtered = "after field switch"
-        let otherField = CotabbyTestFixtures.focusedInputSnapshot(focusChangeSequence: raw.focusChangeSequence + 1)
+        let otherField = GhostypeTestFixtures.focusedInputSnapshot(focusChangeSequence: raw.focusChangeSequence + 1)
         XCTAssertEqual(rig.coordinator.pinnedClipboardContext(rawContext: otherField), "after field switch")
     }
 
@@ -698,7 +698,7 @@ final class SuggestionCoordinatorPredictionTests: SuggestionCoordinatorRigTestCa
         _ = rig.coordinator.pinnedClipboardContext(rawContext: rig.focusProvider.snapshot.context!)
         XCTAssertNotNil(rig.coordinator.clipboardPrefaceMemo)
 
-        let otherApp = CotabbyTestFixtures.focusedInputSnapshot(processIdentifier: 456)
+        let otherApp = GhostypeTestFixtures.focusedInputSnapshot(processIdentifier: 456)
         setFocusedInput(otherApp, in: rig)
         rig.coordinator.handleSupportedSnapshot(rig.focusProvider.snapshot)
 

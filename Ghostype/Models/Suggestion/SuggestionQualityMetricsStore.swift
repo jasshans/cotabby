@@ -37,7 +37,7 @@ final class SuggestionQualityMetricsStore: ObservableObject {
     @Published private(set) var isRatingEnabled: Bool
 
     private let userDefaults: UserDefaults
-    private static let defaultsKey = "cotabbyQualityMetricsCounters"
+    private static let defaultsKey = "ghostypeQualityMetricsCounters"
     static let ratingLogKey = "ghostypeAcceptedSuggestionRatings"
     static let ratingEnabledKey = "ghostypeAcceptedSuggestionRatingEnabled"
 

@@ -7,7 +7,7 @@ import XCTest
 /// facts, so pure value tests give us deterministic coverage of the heuristic policy.
 final class FocusCapabilityResolverTests: XCTestCase {
     func test_evaluate_reportsMissingCapabilitiesInStableRequirementOrder() {
-        let candidate = CotabbyTestFixtures.focusCapabilityCandidate(
+        let candidate = GhostypeTestFixtures.focusCapabilityCandidate(
             hasStrongEditabilitySignal: false,
             isKnownReadOnlyRole: true,
             hasTextValue: false,
@@ -26,7 +26,7 @@ final class FocusCapabilityResolverTests: XCTestCase {
 
     func test_evaluate_fullyCapableCandidateHasNoGapsAndMaxCapabilityScore() {
         let evaluation = FocusCapabilityResolver.evaluate(
-            CotabbyTestFixtures.focusCapabilityCandidate(editableHintScore: 11)
+            GhostypeTestFixtures.focusCapabilityCandidate(editableHintScore: 11)
         )
 
         XCTAssertEqual(evaluation.missingCapabilities, [])
@@ -37,15 +37,15 @@ final class FocusCapabilityResolverTests: XCTestCase {
     func test_evaluate_anyMissingCapabilityOutweighsTheLargestEditableHint() {
         // Capabilities are worth 100 each while the hint tops out at 11 (explicit flag + known role),
         // so a fully capable candidate always outranks one missing a capability.
-        let complete = FocusCapabilityResolver.evaluate(CotabbyTestFixtures.focusCapabilityCandidate())
+        let complete = FocusCapabilityResolver.evaluate(GhostypeTestFixtures.focusCapabilityCandidate())
         let gapped = FocusCapabilityResolver.evaluate(
-            CotabbyTestFixtures.focusCapabilityCandidate(editableHintScore: 11, hasCaretBounds: false)
+            GhostypeTestFixtures.focusCapabilityCandidate(editableHintScore: 11, hasCaretBounds: false)
         )
         XCTAssertGreaterThan(complete.score, gapped.score)
     }
 
     func test_evaluate_scoresAvailableCapabilitiesBeforeEditableHint() {
-        let candidate = CotabbyTestFixtures.focusCapabilityCandidate(
+        let candidate = GhostypeTestFixtures.focusCapabilityCandidate(
             editableHintScore: 7,
             hasStrongEditabilitySignal: true,
             hasTextValue: true,
@@ -59,7 +59,7 @@ final class FocusCapabilityResolverTests: XCTestCase {
     }
 
     func test_resolution_usesTheFirstMissingCapabilityAsItsUnsupportedReason() {
-        let candidate = CotabbyTestFixtures.focusCapabilityCandidate(
+        let candidate = GhostypeTestFixtures.focusCapabilityCandidate(
             hasStrongEditabilitySignal: false
         )
         let evaluation = FocusCapabilityResolver.evaluate(candidate)
@@ -78,7 +78,7 @@ final class FocusCapabilityResolverTests: XCTestCase {
     }
 
     func test_evaluate_readOnlyRoleCannotBecomeEditableTarget() {
-        let candidate = CotabbyTestFixtures.focusCapabilityCandidate(
+        let candidate = GhostypeTestFixtures.focusCapabilityCandidate(
             role: "AXStaticText",
             hasStrongEditabilitySignal: true,
             isKnownReadOnlyRole: true,

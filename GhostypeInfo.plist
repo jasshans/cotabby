@@ -36,9 +36,9 @@
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
 	<key>SUFeedURL</key>
-	<string>https://github.com/jasshans/cotabby/releases/download/stable/appcast.xml</string>
+	<string>https://github.com/jasshans/ghostype/releases/download/stable/appcast.xml</string>
 	<key>SUPublicEDKey</key>
-	<string>2ebzkKv9WGFRr/nby60euezBxEWXHSbbdAdH1+XsZSE=</string>
+	<string>YOsLgtH0PFm4Na+uFh9JSWZHbobZnqvCRfuM++/YxkM=</string>
 	<key>SUScheduledCheckInterval</key>
 	<integer>86400</integer>
 </dict>

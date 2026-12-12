@@ -34,7 +34,7 @@ final class SuggestionAvailabilityEvaluatorTests: XCTestCase {
 
     /// A supported snapshot whose field is currently displaying `focusedURLString` in a browser.
     private func makeBrowserSnapshot(url: String) -> FocusSnapshot {
-        makeSnapshot(context: CotabbyTestFixtures.focusedInputSnapshot(focusedURLString: url))
+        makeSnapshot(context: GhostypeTestFixtures.focusedInputSnapshot(focusedURLString: url))
     }
 
     /// A supported focus snapshot whose field is an xterm.js integrated terminal. The bundle id is a
@@ -44,7 +44,7 @@ final class SuggestionAvailabilityEvaluatorTests: XCTestCase {
         makeSnapshot(
             applicationName: "Code",
             bundleIdentifier: "com.microsoft.VSCode",
-            context: CotabbyTestFixtures.focusedInputSnapshot(
+            context: GhostypeTestFixtures.focusedInputSnapshot(
                 applicationName: "Code",
                 bundleIdentifier: "com.microsoft.VSCode",
                 isIntegratedTerminal: true
@@ -198,7 +198,7 @@ final class SuggestionAvailabilityEvaluatorTests: XCTestCase {
             makeSnapshot(
                 applicationName: "Terminal",
                 bundleIdentifier: "com.apple.Terminal",
-                context: CotabbyTestFixtures.focusedInputSnapshot(
+                context: GhostypeTestFixtures.focusedInputSnapshot(
                     applicationName: "Terminal",
                     bundleIdentifier: "com.apple.Terminal",
                     isCodingAgentPrompt: atAgentPrompt
@@ -215,7 +215,7 @@ final class SuggestionAvailabilityEvaluatorTests: XCTestCase {
         let agent = makeSnapshot(
             applicationName: "Code",
             bundleIdentifier: "com.microsoft.VSCode",
-            context: CotabbyTestFixtures.focusedInputSnapshot(
+            context: GhostypeTestFixtures.focusedInputSnapshot(
                 applicationName: "Code",
                 bundleIdentifier: "com.microsoft.VSCode",
                 isIntegratedTerminal: true,
@@ -233,7 +233,7 @@ final class SuggestionAvailabilityEvaluatorTests: XCTestCase {
             makeSnapshot(
                 applicationName: "Code",
                 bundleIdentifier: bundle,
-                context: CotabbyTestFixtures.focusedInputSnapshot(
+                context: GhostypeTestFixtures.focusedInputSnapshot(
                     applicationName: "Code",
                     bundleIdentifier: bundle,
                     isCodeEditorSurface: isEditor
@@ -438,19 +438,19 @@ final class SuggestionAvailabilityEvaluatorTests: XCTestCase {
     /// The field is unchanged, so its screen context must survive instead of being re-captured.
     func test_keepVisualContext_whenTheFieldsOwnTransientStateDisablesPredictions() {
         let selected = makeSnapshot(
-            capability: .blocked(Self.textSelected), context: CotabbyTestFixtures.focusedInputSnapshot()
+            capability: .blocked(Self.textSelected), context: GhostypeTestFixtures.focusedInputSnapshot()
         )
         XCTAssertTrue(keepsVisualContext(focusSnapshot: selected))
         XCTAssertTrue(keepsVisualContext(
             reason: "Missing caret bounds.",
             focusSnapshot: makeSnapshot(
-                capability: .unsupported("Missing caret bounds."), context: CotabbyTestFixtures.focusedInputSnapshot()
+                capability: .unsupported("Missing caret bounds."), context: GhostypeTestFixtures.focusedInputSnapshot()
             )
         ))
     }
 
     func test_keepVisualContext_endsForEnvironmentReasonsAndUnusableFields() {
-        let field = CotabbyTestFixtures.focusedInputSnapshot(bundleIdentifier: "app.test")
+        let field = GhostypeTestFixtures.focusedInputSnapshot(bundleIdentifier: "app.test")
         let selected = makeSnapshot(capability: .blocked(Self.textSelected), context: field)
         let cases: [(label: String, keeps: Bool)] = [
             ("environment reason", keepsVisualContext(reason: Self.turnedOff, focusSnapshot: selected)),
@@ -458,7 +458,7 @@ final class SuggestionAvailabilityEvaluatorTests: XCTestCase {
             ("no field", keepsVisualContext(focusSnapshot: makeSnapshot(capability: .blocked(Self.textSelected)))),
             ("secure field", keepsVisualContext(focusSnapshot: makeSnapshot(
                 capability: .blocked(Self.textSelected),
-                context: CotabbyTestFixtures.focusedInputSnapshot(isSecure: true)
+                context: GhostypeTestFixtures.focusedInputSnapshot(isSecure: true)
             ))),
             ("turned off", keepsVisualContext(globallyEnabled: false, focusSnapshot: selected)),
             ("disabled app", keepsVisualContext(disabledAppBundleIdentifiers: ["app.test"], focusSnapshot: selected)),
@@ -479,7 +479,7 @@ final class SuggestionAvailabilityEvaluatorTests: XCTestCase {
             focusChangeSequence: UInt64 = 42,
             precedingText: String = "hello"
         ) -> FocusedInputSnapshot {
-            CotabbyTestFixtures.focusedInputSnapshot(
+            GhostypeTestFixtures.focusedInputSnapshot(
                 elementIdentifier: elementIdentifier,
                 precedingText: precedingText,
                 focusChangeSequence: focusChangeSequence

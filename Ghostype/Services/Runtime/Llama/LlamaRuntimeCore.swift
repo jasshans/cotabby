@@ -1,6 +1,6 @@
 import Foundation
 import Logging
-import CotabbyInference
+import GhostypeInference
 
 /// File overview:
 /// Owns the C++ inference engine and manages the autocomplete KV cache lifecycle. This is the
@@ -24,7 +24,7 @@ struct PreparedLlamaRuntime: Sendable {
 }
 
 nonisolated final class LlamaRuntimeCore: @unchecked Sendable {
-    private var engine = CotabbyInferenceEngine()
+    private var engine = GhostypeInferenceEngine()
     private var preparedRuntime: PreparedLlamaRuntime?
 
     private let autocompleteLock = NSLock()
@@ -83,24 +83,26 @@ nonisolated final class LlamaRuntimeCore: @unchecked Sendable {
             shutdown()
         }
 
-        CotabbyLogger.runtime.info(
+        GhostypeLogger.runtime.info(
             "Loading model",
             metadata: [
                 "model_path": .string(resolvedRuntime.modelFileURL.path),
                 "context_window_tokens": .stringConvertible(configuration.contextWindowTokens),
                 "batch_size": .stringConvertible(configuration.batchSize),
-                "gpu_layers": .stringConvertible(configuration.gpuLayerCount)
+                "gpu_layers": .stringConvertible(configuration.gpuLayerCount),
+                "memory_loading_mode": .string(configuration.modelLoadingMode.rawValue)
             ]
         )
         let status = engine.loadModel(
             resolvedRuntime.modelFileURL.path,
             configuration.gpuLayerCount,
             configuration.contextWindowTokens,
-            configuration.batchSize
+            configuration.batchSize,
+            configuration.modelLoadingMode == .mmapAndMlock
         )
 
         guard status == .ok else {
-            CotabbyLogger.runtime.error(
+            GhostypeLogger.runtime.error(
                 "Model load failed",
                 metadata: [
                     "model": .string(resolvedRuntime.modelDisplayName),
@@ -108,7 +110,7 @@ nonisolated final class LlamaRuntimeCore: @unchecked Sendable {
                 ]
             )
             throw LlamaRuntimeError.unavailable(
-                "Unable to load \(resolvedRuntime.modelDisplayName) with CotabbyInferenceEngine."
+                "Unable to load \(resolvedRuntime.modelDisplayName) with GhostypeInferenceEngine."
             )
         }
 
@@ -118,7 +120,7 @@ nonisolated final class LlamaRuntimeCore: @unchecked Sendable {
             batchSize: Int(engine.getBatchSize()),
             threadCount: Int(engine.getThreadCount()),
             gpuLayerCount: Int(engine.getGPULayerCount()),
-            backendName: "CotabbyInferenceEngine (llama.cpp in-process)"
+            backendName: "GhostypeInferenceEngine (llama.cpp in-process)"
         )
         // A new model means a new vocabulary: drop the tokenization memo (see tokenize).
         // Guarded by autocompleteLock like the rest of the autocomplete KV state.
@@ -128,7 +130,7 @@ nonisolated final class LlamaRuntimeCore: @unchecked Sendable {
         autocompleteLock.unlock()
         self.preparedRuntime = result
         loggedTrimRejectionForCurrentModel = false
-        CotabbyLogger.runtime.info(
+        GhostypeLogger.runtime.info(
             "Model loaded",
             metadata: [
                 "model": .string(resolvedRuntime.modelDisplayName),
@@ -317,13 +319,13 @@ nonisolated final class LlamaRuntimeCore: @unchecked Sendable {
         let promptBytes = Array(prompt.utf8)
         let allPromptTokens = tokenize(prompt)
         guard !allPromptTokens.isEmpty else {
-            CotabbyLogger.runtime.error(
+            GhostypeLogger.runtime.error(
                 "Tokenization returned no prompt tokens",
                 metadata: ["prompt_bytes": .stringConvertible(promptBytes.count)]
             )
             throw LlamaRuntimeError.generationFailed("Tokenization returned no prompt tokens.")
         }
-        CotabbyLogger.runtime.debug(
+        GhostypeLogger.runtime.debug(
             "Decode start",
             metadata: [
                 "kind": .string(kind),
@@ -477,7 +479,7 @@ nonisolated final class LlamaRuntimeCore: @unchecked Sendable {
             }
         }
 
-        CotabbyLogger.runtime.debug(
+        GhostypeLogger.runtime.debug(
             "Decode end",
             metadata: [
                 "kind": .string("generate"),
@@ -557,7 +559,7 @@ nonisolated final class LlamaRuntimeCore: @unchecked Sendable {
             floor: options.confidenceFloor
         )
         if suppress {
-            CotabbyLogger.runtime.debug(
+            GhostypeLogger.runtime.debug(
                 "Suppressed low-confidence completion",
                 metadata: [
                     "tokens_generated": .stringConvertible(tokensGenerated),
@@ -585,7 +587,7 @@ nonisolated final class LlamaRuntimeCore: @unchecked Sendable {
     /// together prevents failed restoration from masquerading as a reusable prefix on the next run.
     private func discardAutocompleteSequence() {
         if autocompleteSequenceID >= 0 {
-            CotabbyLogger.runtime.debug(
+            GhostypeLogger.runtime.debug(
                 "Prompt cache reset",
                 metadata: ["sequence_id": .stringConvertible(autocompleteSequenceID)]
             )
@@ -605,7 +607,7 @@ nonisolated final class LlamaRuntimeCore: @unchecked Sendable {
     /// with `engine.unloadModel()` so the caller (typically `applicationWillTerminate`) does not
     /// hang the main thread on a runaway generation. A nil timeout waits indefinitely.
     func shutdown(timeoutSeconds: TimeInterval? = nil) {
-        CotabbyLogger.runtime.info(
+        GhostypeLogger.runtime.info(
             "Runtime shutdown requested",
             metadata: [
                 "timeout_seconds": .string(timeoutSeconds.map { String(format: "%.1f", $0) } ?? "unbounded")
@@ -632,7 +634,7 @@ nonisolated final class LlamaRuntimeCore: @unchecked Sendable {
         resetPromptCache()
         engine.unloadModel()
         preparedRuntime = nil
-        CotabbyLogger.runtime.info("Runtime shutdown complete")
+        GhostypeLogger.runtime.info("Runtime shutdown complete")
 
         lifecycleCondition.lock()
         isShuttingDown = false
@@ -716,7 +718,7 @@ nonisolated final class LlamaRuntimeCore: @unchecked Sendable {
                             }
                         }
                         lastReusedPromptTokens = reusableTokenCount
-                        CotabbyLogger.runtime.debug(
+                        GhostypeLogger.runtime.debug(
                             "KV prefix reused",
                             metadata: [
                                 "reused_tokens": .stringConvertible(reusableTokenCount),
@@ -795,7 +797,7 @@ nonisolated final class LlamaRuntimeCore: @unchecked Sendable {
     private func logTrimRejectionIfNeeded(reusableTokenCount: Int) {
         if !loggedTrimRejectionForCurrentModel {
             loggedTrimRejectionForCurrentModel = true
-            CotabbyLogger.runtime.info(
+            GhostypeLogger.runtime.info(
                 "Prompt cache restoration missed; rebuilding this request",
                 metadata: [
                     "model": .string(preparedRuntime?.resolvedRuntime.modelDisplayName ?? "unknown"),
@@ -805,7 +807,7 @@ nonisolated final class LlamaRuntimeCore: @unchecked Sendable {
             return
         }
 
-        CotabbyLogger.runtime.debug(
+        GhostypeLogger.runtime.debug(
             "KV prefix trim rejected; rebuilding sequence",
             metadata: ["rejected_reusable_tokens": .stringConvertible(reusableTokenCount)]
         )
@@ -814,9 +816,9 @@ nonisolated final class LlamaRuntimeCore: @unchecked Sendable {
     private func logCacheRestoration(sequenceID: Int32) {
         // The .debug call below is free in Release, but getCacheDiagnostics is a native call
         // that would otherwise run on every KV reuse (i.e. per keystroke) even with debug off.
-        guard CotabbyLogger.runtime.logLevel <= .debug else { return }
+        guard GhostypeLogger.runtime.logLevel <= .debug else { return }
         let cache = engine.getCacheDiagnostics(sequenceID)
-        CotabbyLogger.runtime.debug(
+        GhostypeLogger.runtime.debug(
             "Prompt cache restored",
             metadata: [
                 "reused_tokens": .stringConvertible(cache.decoded_token_count),
@@ -869,7 +871,7 @@ nonisolated final class LlamaRuntimeCore: @unchecked Sendable {
 
     private static func samplingConfig(from options: LlamaGenerationOptions) -> SamplingConfig {
         // Assign the fields after default construction so the app remains source-compatible while
-        // CotabbyInference removes native configuration fields that Swift never consumed. C++
+        // GhostypeInference removes native configuration fields that Swift never consumed. C++
         // aggregate memberwise initializers otherwise require every imported field at the call site.
         var config = SamplingConfig()
         config.temperature = Float(options.temperature)

@@ -9,9 +9,9 @@ enum ProjectLinks {
     ///
     /// Source, Support and Guide all open this page — it carries the readme, the release list and
     /// the link to the issue tracker, so one address covers every "where do I look this up" button.
-    static let repository: URL? = URL(string: "https://github.com/jasshans/cotabby")
+    static let repository: URL? = URL(string: "https://github.com/jasshans/ghostype")
 
     /// The repository's issue tracker. Used only by the bug-report action, which appends the
     /// user's host details so the landing form arrives pre-filled.
-    static let issues: URL? = URL(string: "https://github.com/jasshans/cotabby/issues")
+    static let issues: URL? = URL(string: "https://github.com/jasshans/ghostype/issues")
 }

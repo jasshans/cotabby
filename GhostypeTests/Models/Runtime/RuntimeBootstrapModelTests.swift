@@ -18,7 +18,7 @@ final class RuntimeBootstrapModelTests: XCTestCase {
 
     /// Persisted-selection key, mirrored from the production constant: it is a persistence
     /// contract across launches, so a silent rename should fail a test.
-    private static let selectionKey = "cotabbySelectedModelFilename"
+    private static let selectionKey = "ghostypeSelectedModelFilename"
 
     private var temporaryDirectories: [URL] = []
     private var userDefaultsSuites: [(suiteName: String, userDefaults: UserDefaults)] = []
@@ -53,7 +53,7 @@ final class RuntimeBootstrapModelTests: XCTestCase {
     }
 
     private func makeUserDefaults() -> UserDefaults {
-        let suiteName = "io.cotabby.tests.RuntimeBootstrapModelTests-\(UUID().uuidString)"
+        let suiteName = "io.ghostype.tests.RuntimeBootstrapModelTests-\(UUID().uuidString)"
         guard let userDefaults = UserDefaults(suiteName: suiteName) else {
             XCTFail("Expected an isolated UserDefaults suite")
             return .standard

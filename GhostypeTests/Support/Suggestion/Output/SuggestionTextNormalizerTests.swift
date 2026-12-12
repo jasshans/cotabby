@@ -22,7 +22,7 @@ final class SuggestionTextNormalizerTests: XCTestCase {
     }
 
     private func request(for testCase: Case, isMultiLineEnabled: Bool = false) -> SuggestionRequest {
-        CotabbyTestFixtures.suggestionRequest(
+        GhostypeTestFixtures.suggestionRequest(
             prefixText: testCase.prefixText ?? testCase.precedingText,
             prompt: "PROMPT",
             precedingText: testCase.precedingText,
@@ -54,7 +54,7 @@ final class SuggestionTextNormalizerTests: XCTestCase {
     // MARK: - Backend scaffolding and prompt echo
 
     func test_normalize_removesChatTemplateMarkersAndPromptEcho() {
-        let request = CotabbyTestFixtures.suggestionRequest(prompt: "PROMPT_PAYLOAD")
+        let request = GhostypeTestFixtures.suggestionRequest(prompt: "PROMPT_PAYLOAD")
 
         XCTAssertEqual(
             SuggestionTextNormalizer.normalize(
@@ -68,7 +68,7 @@ final class SuggestionTextNormalizerTests: XCTestCase {
     /// The model answers, then hallucinates a new chat turn. Only the answer before the stop marker
     /// survives; the new turn must not leak into the ghost text.
     func test_normalize_truncatesAtStopMarkerSalvagingPrefix() {
-        let request = CotabbyTestFixtures.suggestionRequest(prefixText: "I will ")
+        let request = GhostypeTestFixtures.suggestionRequest(prefixText: "I will ")
 
         XCTAssertEqual(
             SuggestionTextNormalizer.normalize(
@@ -80,7 +80,7 @@ final class SuggestionTextNormalizerTests: XCTestCase {
     }
 
     func test_normalize_removesBackendSpecificPromptEchoCandidate() {
-        let request = CotabbyTestFixtures.suggestionRequest(prefixText: "Hello world", prompt: "LLAMA_PROMPT")
+        let request = GhostypeTestFixtures.suggestionRequest(prefixText: "Hello world", prompt: "LLAMA_PROMPT")
 
         XCTAssertEqual(
             SuggestionTextNormalizer.normalize(
@@ -159,7 +159,7 @@ final class SuggestionTextNormalizerTests: XCTestCase {
 
     /// Cumulative partials must retain one stable insertion boundary as the first word arrives.
     func test_normalize_leadingNewlineCumulativePartialsKeepBoundary() {
-        let request = CotabbyTestFixtures.suggestionRequest(prefixText: "Hello")
+        let request = GhostypeTestFixtures.suggestionRequest(prefixText: "Hello")
         for partial in ["w", "wor", "world"] {
             XCTAssertEqual(SuggestionTextNormalizer.normalize("\n" + partial, for: request), " " + partial)
         }
@@ -187,10 +187,10 @@ final class SuggestionTextNormalizerTests: XCTestCase {
             Case(name: "prefix exposes its own boundary", precedingText: "Hello", raw: "PROMPT\nHello\nworld", expected: " world"),
             Case(name: "tab only after prompt", precedingText: "sched", raw: "PROMPT\tule", expected: "ule")
         ])
-        let request = CotabbyTestFixtures.suggestionRequest(prefixText: "Hello", prompt: "PROMPT")
+        let request = GhostypeTestFixtures.suggestionRequest(prefixText: "Hello", prompt: "PROMPT")
         XCTAssertEqual(SuggestionTextNormalizer.normalize("BACKEND\nworld", for: request,
                                                          promptEchoCandidates: ["BACKEND"]), " world")
-        let multilineRequest = CotabbyTestFixtures.suggestionRequest(prefixText: "Hello", prompt: "PROMPT",
+        let multilineRequest = GhostypeTestFixtures.suggestionRequest(prefixText: "Hello", prompt: "PROMPT",
                                                                      isMultiLineEnabled: true)
         XCTAssertEqual(SuggestionTextNormalizer.normalize("PROMPT\nworld", for: multilineRequest), "world")
     }
@@ -225,7 +225,7 @@ final class SuggestionTextNormalizerTests: XCTestCase {
     /// Prompt formatting may precede an indented echoed prefix; only formatting before the match is discarded.
     func test_normalize_preservesWhitespaceOwnedByEchoedPrefix() {
         for prefix in [" sched", "  sched", "\tsched", "\n sched"] {
-            let request = CotabbyTestFixtures.suggestionRequest(prefixText: prefix, prompt: "PROMPT")
+            let request = GhostypeTestFixtures.suggestionRequest(prefixText: prefix, prompt: "PROMPT")
             for separator in ["\n", "\r\n", "\t\n", " \n"] {
                 for suffix in ["u", "ul", "ule"] {
                     let raw = "PROMPT" + separator + prefix + suffix
@@ -239,7 +239,7 @@ final class SuggestionTextNormalizerTests: XCTestCase {
     /// Control characters are trimmed at the edges (a leading tab is formatting), but an interior
     /// tab reaches the safety gate and is rejected rather than inserted.
     func test_normalize_trimsEdgeControlCharactersButRejectsInteriorOnes() {
-        let request = CotabbyTestFixtures.suggestionRequest(prefixText: "x")
+        let request = GhostypeTestFixtures.suggestionRequest(prefixText: "x")
 
         XCTAssertEqual(SuggestionTextNormalizer.normalize("\tfoo", for: request), "foo")
         XCTAssertEqual(
@@ -325,7 +325,7 @@ final class SuggestionTextNormalizerTests: XCTestCase {
     /// Streaming feeds cumulative partials through the normalizer; every partial must keep the same
     /// insertion boundary so the ghost text does not flicker between spaced and unspaced forms.
     func test_normalize_multiLineCumulativePartialsKeepTheInsertionBoundary() {
-        let request = CotabbyTestFixtures.suggestionRequest(
+        let request = GhostypeTestFixtures.suggestionRequest(
             prefixText: "I look forward to hearing",
             isMultiLineEnabled: true
         )
@@ -337,7 +337,7 @@ final class SuggestionTextNormalizerTests: XCTestCase {
 
     /// Multi-line mode allows line breaks, not unlimited length: the word-count preset still caps it.
     func test_normalize_multiLineStillHonorsTheWordRange() {
-        let request = CotabbyTestFixtures.suggestionRequest(
+        let request = GhostypeTestFixtures.suggestionRequest(
             prefixText: "Notes",
             isMultiLineEnabled: true,
             wordRange: SuggestionWordRange(lowWords: 2, highWords: 4)
@@ -391,7 +391,7 @@ final class SuggestionTextNormalizerTests: XCTestCase {
         ]
 
         for testCase in cases {
-            let request = CotabbyTestFixtures.suggestionRequest(
+            let request = GhostypeTestFixtures.suggestionRequest(
                 prefixText: testCase.precedingText,
                 trailingText: testCase.trailingText
             )

@@ -9,14 +9,14 @@ import XCTest
 final class ProjectLinksTests: XCTestCase {
     func test_repositoryLink_isTheGitHubRepositoryRoot() throws {
         let url = try XCTUnwrap(ProjectLinks.repository)
-        XCTAssertEqual(url.absoluteString, "https://github.com/jasshans/cotabby")
-        XCTAssertEqual(url.path, "/jasshans/cotabby")
+        XCTAssertEqual(url.absoluteString, "https://github.com/jasshans/ghostype")
+        XCTAssertEqual(url.path, "/jasshans/ghostype")
         XCTAssertNil(url.query, "the repository root carries no query string")
     }
 
     func test_issueLink_isTheRepositoryIssueTracker() throws {
         let url = try XCTUnwrap(ProjectLinks.issues)
-        XCTAssertEqual(url.absoluteString, "https://github.com/jasshans/cotabby/issues")
+        XCTAssertEqual(url.absoluteString, "https://github.com/jasshans/ghostype/issues")
     }
 
     func test_bothLinks_areHTTPSAddressesOnGitHub() throws {

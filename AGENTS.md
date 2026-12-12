@@ -56,9 +56,9 @@ When adding a `struct`, `class`, `enum`, actor, or protocol, explain:
   sanitization, logging, and low-level bridging helpers grouped by subsystem.
 - `GhostypeTests/`: unit and microbench tests that mirror the production subsystem map. Prefer
   testing pure `Support/` and `Models/` logic when possible.
-- `CotabbyInference`: the llama.cpp wrapper, consumed as a SwiftPM package
-  (`github.com/FuJacob/cotabbyinference`). The build workspace pins a revision and applies
-  `patches/cotabbyinference-upstream-pending.patch` until those APIs are accepted upstream.
+- `GhostypeInference/`: the locally maintained SwiftPM package that wraps llama.cpp. Its native
+  source is included in this repository, and its third-party license attribution is documented in
+  `Ghostype/Resources/ThirdPartyLicenses/SOURCES.md`.
 
 Within a subsystem, child folders describe stable responsibilities rather than Swift namespaces.
 Examples include `Services/Runtime/{AppleIntelligence,Llama,OpenAICompatible}` and
@@ -71,11 +71,11 @@ the production responsibility wherever a direct correspondence exists.
 
 Start here when you need to understand lifecycle:
 
-1. `Ghostype/App/Core/CotabbyApp.swift`
+1. `Ghostype/App/Core/GhostypeApp.swift`
 2. `Ghostype/App/Core/AppDelegate.swift`
-3. `Ghostype/App/Core/CotabbyAppEnvironment.swift`
+3. `Ghostype/App/Core/GhostypeAppEnvironment.swift`
 
-`CotabbyAppEnvironment` builds the long-lived dependency graph once. `AppDelegate` starts, stops,
+`GhostypeAppEnvironment` builds the long-lived dependency graph once. `AppDelegate` starts, stops,
 and wires cross-subsystem subscriptions. SwiftUI views should observe objects from that graph
 rather than creating services directly.
 
@@ -196,7 +196,7 @@ Runtime generation is split by responsibility:
 cache/decode, and shutdown work serialized while heavy generation runs away from MainActor. The
 manager should publish state; the core should own native correctness.
 
-Ghostype owns one autocomplete sequence. CotabbyInference therefore exposes one live native sequence
+Ghostype owns one autocomplete sequence. GhostypeInference therefore exposes one live native sequence
 backed by llama.cpp slot zero; a changing external sequence ID rejects stale handles after reset.
 The Swift generation loop owns the maximum output-token budget.
 
@@ -332,7 +332,7 @@ symptom → category map. Do not ask the user to re-explain symptoms before chec
 
 Build, run, and test with Xcode as documented in
 [`CONTRIBUTING.md`](CONTRIBUTING.md). Prepare the pinned inference workspace with
-`scripts/prepare_cotabby_workspace.sh` first. Local launches use the developer's own signing
+`xcodegen generate` first. Local launches use the developer's own signing
 team configured through `scripts/dev-setup.sh` and the isolated `Ghostype Dev` scheme; production
 uses `Ghostype`, its own bundle identity (`com.jasshans.ghostype`), and Sparkle updates. Shared CI uses unsigned compile checks and
 app-hosted tests.

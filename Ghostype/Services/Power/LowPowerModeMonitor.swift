@@ -3,7 +3,7 @@ import Foundation
 
 /// Bridges `ProcessInfo.isLowPowerModeEnabled` into the suggestion pipeline.
 ///
-/// `CotabbyAppEnvironment` owns one instance for the process lifetime. The coordinator reads its
+/// `GhostypeAppEnvironment` owns one instance for the process lifetime. The coordinator reads its
 /// initial state synchronously and subscribes to later transitions. Main-actor isolation protects
 /// `@Published` state because Foundation does not guarantee the notification's delivery queue.
 ///

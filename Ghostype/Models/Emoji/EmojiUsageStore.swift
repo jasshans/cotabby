@@ -41,7 +41,7 @@ final class EmojiUsageStore {
     /// `frequencyTrimTarget` so steady use does not re-sort the map on every commit.
     private static let frequencyCap = 300
     private static let frequencyTrimTarget = 200
-    private static let storageKey = "cotabbyEmojiUsage"
+    private static let storageKey = "ghostypeEmojiUsage"
 
     private struct Persisted: Codable {
         var recents: [String]

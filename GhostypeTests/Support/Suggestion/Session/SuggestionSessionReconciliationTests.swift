@@ -6,11 +6,11 @@ import XCTest
 /// tolerate a host that has not published yet without excusing unrelated edits.
 final class SuggestionSessionReconciliationTests: XCTestCase {
     func test_identicalTextInAnotherConversationRejectsEvenDuringInsertionLag() {
-        let session = CotabbyTestFixtures.activeSession()
+        let session = GhostypeTestFixtures.activeSession()
         let targets = [
-            CotabbyTestFixtures.focusedInputContext(focusChangeSequence: 2),
-            CotabbyTestFixtures.focusedInputContext(windowTitle: "Other chat"),
-            CotabbyTestFixtures.focusedInputContext(focusedURLString: "https://chat.example/two")
+            GhostypeTestFixtures.focusedInputContext(focusChangeSequence: 2),
+            GhostypeTestFixtures.focusedInputContext(windowTitle: "Other chat"),
+            GhostypeTestFixtures.focusedInputContext(focusedURLString: "https://chat.example/two")
         ]
         for target in targets {
             assertInvalid(SuggestionSessionReconciler.reconcile(
@@ -20,20 +20,20 @@ final class SuggestionSessionReconciliationTests: XCTestCase {
     }
 
     func test_wrapperChurnInsideSessionStillAcceptsSuggestion() {
-        let session = CotabbyTestFixtures.activeSession()
-        let target = CotabbyTestFixtures.focusedInputContext(elementIdentifier: "refreshed-wrapper")
+        let session = GhostypeTestFixtures.activeSession()
+        let target = GhostypeTestFixtures.focusedInputContext(elementIdentifier: "refreshed-wrapper")
         guard case .valid = SuggestionSessionReconciler.reconcile(
             session: session, with: target, pendingInsertionConsumedCount: nil
         ) else { return XCTFail("AX wrapper churn must not discard an otherwise matching suggestion") }
     }
 
     func test_reconcile_validWhenLiveContextStillMatchesBaseContext() {
-        let session = CotabbyTestFixtures.activeSession(
+        let session = GhostypeTestFixtures.activeSession(
             fullText: " world again",
             basePrecedingText: "Hello",
             baseTrailingText: " tail"
         )
-        let liveContext = CotabbyTestFixtures.focusedInputContext(
+        let liveContext = GhostypeTestFixtures.focusedInputContext(
             precedingText: "Hello",
             trailingText: " tail"
         )
@@ -55,8 +55,8 @@ final class SuggestionSessionReconciliationTests: XCTestCase {
     }
 
     func test_reconcile_invalidWhenProcessChanges() {
-        let session = CotabbyTestFixtures.activeSession(processIdentifier: 123)
-        let liveContext = CotabbyTestFixtures.focusedInputContext(processIdentifier: 456)
+        let session = GhostypeTestFixtures.activeSession(processIdentifier: 123)
+        let liveContext = GhostypeTestFixtures.focusedInputContext(processIdentifier: 456)
 
         let reconciliation = SuggestionSessionReconciler.reconcile(
             session: session,
@@ -71,8 +71,8 @@ final class SuggestionSessionReconciliationTests: XCTestCase {
     }
 
     func test_reconcile_invalidWhenTextIsSelected() {
-        let session = CotabbyTestFixtures.activeSession()
-        let liveContext = CotabbyTestFixtures.focusedInputContext(
+        let session = GhostypeTestFixtures.activeSession()
+        let liveContext = GhostypeTestFixtures.focusedInputContext(
             selection: NSRange(location: 1, length: 2)
         )
 
@@ -86,12 +86,12 @@ final class SuggestionSessionReconciliationTests: XCTestCase {
     }
 
     func test_reconcile_invalidWhenTrailingTextChangesOutsideInsertionSyncWindow() {
-        let session = CotabbyTestFixtures.activeSession(
+        let session = GhostypeTestFixtures.activeSession(
             fullText: " world again",
             basePrecedingText: "Hello",
             baseTrailingText: " tail"
         )
-        let liveContext = CotabbyTestFixtures.focusedInputContext(
+        let liveContext = GhostypeTestFixtures.focusedInputContext(
             precedingText: "Hello",
             trailingText: " changed"
         )
@@ -109,13 +109,13 @@ final class SuggestionSessionReconciliationTests: XCTestCase {
     }
 
     func test_reconcile_toleratesTrailingTextRaceAfterAcceptedInsertion() {
-        let session = CotabbyTestFixtures.activeSession(
+        let session = GhostypeTestFixtures.activeSession(
             fullText: " world again",
             consumedCharacterCount: 6,
             basePrecedingText: "Hello",
             baseTrailingText: " tail"
         )
-        let liveContext = CotabbyTestFixtures.focusedInputContext(
+        let liveContext = GhostypeTestFixtures.focusedInputContext(
             precedingText: "Hello",
             trailingText: " changed"
         )
@@ -137,11 +137,11 @@ final class SuggestionSessionReconciliationTests: XCTestCase {
     }
 
     func test_reconcile_invalidWhenPrefixAnchorChangesOutsideInsertionSyncWindow() {
-        let session = CotabbyTestFixtures.activeSession(
+        let session = GhostypeTestFixtures.activeSession(
             fullText: " world again",
             basePrecedingText: "Hello"
         )
-        let liveContext = CotabbyTestFixtures.focusedInputContext(precedingText: "Goodbye")
+        let liveContext = GhostypeTestFixtures.focusedInputContext(precedingText: "Goodbye")
 
         let reconciliation = SuggestionSessionReconciler.reconcile(
             session: session,
@@ -156,11 +156,11 @@ final class SuggestionSessionReconciliationTests: XCTestCase {
     }
 
     func test_reconcile_invalidWhenConsumedSuffixDivergesFromSuggestion() {
-        let session = CotabbyTestFixtures.activeSession(
+        let session = GhostypeTestFixtures.activeSession(
             fullText: " world again",
             basePrecedingText: "Hello"
         )
-        let liveContext = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello there")
+        let liveContext = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello there")
 
         let reconciliation = SuggestionSessionReconciler.reconcile(
             session: session,
@@ -175,11 +175,11 @@ final class SuggestionSessionReconciliationTests: XCTestCase {
     }
 
     func test_reconcile_advancesSessionWhenLiveTextConsumedSuggestionPrefix() {
-        let session = CotabbyTestFixtures.activeSession(
+        let session = GhostypeTestFixtures.activeSession(
             fullText: " world again",
             basePrecedingText: "Hello"
         )
-        let liveContext = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello world")
+        let liveContext = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello world")
 
         let reconciliation = SuggestionSessionReconciler.reconcile(
             session: session,
@@ -205,12 +205,12 @@ final class SuggestionSessionReconciliationTests: XCTestCase {
     func test_reconcile_invalidWhenSuggestionPartiallyUndoneOutsideInsertionSyncWindow() {
         // The session has consumed " worl" (5 chars) but the live field only shows " wo": the user
         // deleted part of the accepted text, so the session must die.
-        let session = CotabbyTestFixtures.activeSession(
+        let session = GhostypeTestFixtures.activeSession(
             fullText: " world again",
             consumedCharacterCount: 5,
             basePrecedingText: "Hello"
         )
-        let liveContext = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello wo")
+        let liveContext = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello wo")
 
         let reconciliation = SuggestionSessionReconciler.reconcile(
             session: session,
@@ -228,12 +228,12 @@ final class SuggestionSessionReconciliationTests: XCTestCase {
         // Same field state as the undo case, but we just Tab-inserted up to 5 consumed characters
         // (the sentinel matches): AX simply has not published the full insert yet, so the session
         // must survive untouched for one more cycle.
-        let session = CotabbyTestFixtures.activeSession(
+        let session = GhostypeTestFixtures.activeSession(
             fullText: " world again",
             consumedCharacterCount: 5,
             basePrecedingText: "Hello"
         )
-        let liveContext = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello wo")
+        let liveContext = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello wo")
 
         let reconciliation = SuggestionSessionReconciler.reconcile(
             session: session,
@@ -254,12 +254,12 @@ final class SuggestionSessionReconciliationTests: XCTestCase {
     func test_reconcile_toleratesPrefixAnchorRaceRightAfterAcceptedInsertion() {
         // Inverse Chromium race: trailing text already stable, but the prefix still reflects the
         // pre-insertion snapshot. With the sentinel armed the session waits instead of dying.
-        let session = CotabbyTestFixtures.activeSession(
+        let session = GhostypeTestFixtures.activeSession(
             fullText: " world again",
             consumedCharacterCount: 6,
             basePrecedingText: "Hello"
         )
-        let liveContext = CotabbyTestFixtures.focusedInputContext(precedingText: "Goodbye")
+        let liveContext = GhostypeTestFixtures.focusedInputContext(precedingText: "Goodbye")
 
         let reconciliation = SuggestionSessionReconciler.reconcile(
             session: session,
@@ -279,12 +279,12 @@ final class SuggestionSessionReconciliationTests: XCTestCase {
     func test_reconcile_toleratesConsumedSuffixDivergenceRightAfterAcceptedInsertion() {
         // The preceding text grew with characters that do not match the suggestion: outside the
         // sync window that is invalidating, but right after Tab it is just stale AX content.
-        let session = CotabbyTestFixtures.activeSession(
+        let session = GhostypeTestFixtures.activeSession(
             fullText: " world again",
             consumedCharacterCount: 6,
             basePrecedingText: "Hello"
         )
-        let liveContext = CotabbyTestFixtures.focusedInputContext(precedingText: "Helloxyz")
+        let liveContext = GhostypeTestFixtures.focusedInputContext(precedingText: "Helloxyz")
 
         let reconciliation = SuggestionSessionReconciler.reconcile(
             session: session,
@@ -302,12 +302,12 @@ final class SuggestionSessionReconciliationTests: XCTestCase {
     }
 
     func test_reconcile_clearsPendingInsertionSentinelWhenAXCatchesUp() {
-        let session = CotabbyTestFixtures.activeSession(
+        let session = GhostypeTestFixtures.activeSession(
             fullText: " world again",
             consumedCharacterCount: 6,
             basePrecedingText: "Hello"
         )
-        let liveContext = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello world")
+        let liveContext = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello world")
 
         let reconciliation = SuggestionSessionReconciler.reconcile(
             session: session,
@@ -323,15 +323,15 @@ final class SuggestionSessionReconciliationTests: XCTestCase {
     }
 
     func test_pendingTypedInputNeverToleratesUnrelatedEditsOrAnEarlierPublishedPrefix() {
-        let session = CotabbyTestFixtures.activeSession(fullText: " world again", consumedCharacterCount: 7,
+        let session = GhostypeTestFixtures.activeSession(fullText: " world again", consumedCharacterCount: 7,
                                                        basePrecedingText: "Hello", baseTrailingText: " tail")
         let invalidContexts = [
-            CotabbyTestFixtures.focusedInputContext(precedingText: "Hello world", trailingText: " changed"),
-            CotabbyTestFixtures.focusedInputContext(precedingText: "Goodbye", trailingText: " tail"),
-            CotabbyTestFixtures.focusedInputContext(precedingText: "Hello there", trailingText: " tail"),
-            CotabbyTestFixtures.focusedInputContext(precedingText: "Hello", trailingText: " tail"),
-            CotabbyTestFixtures.focusedInputContext(precedingText: "Hello world", trailingText: " tail", focusChangeSequence: 2),
-            CotabbyTestFixtures.focusedInputContext(precedingText: "Hello world", trailingText: " tail",
+            GhostypeTestFixtures.focusedInputContext(precedingText: "Hello world", trailingText: " changed"),
+            GhostypeTestFixtures.focusedInputContext(precedingText: "Goodbye", trailingText: " tail"),
+            GhostypeTestFixtures.focusedInputContext(precedingText: "Hello there", trailingText: " tail"),
+            GhostypeTestFixtures.focusedInputContext(precedingText: "Hello", trailingText: " tail"),
+            GhostypeTestFixtures.focusedInputContext(precedingText: "Hello world", trailingText: " tail", focusChangeSequence: 2),
+            GhostypeTestFixtures.focusedInputContext(precedingText: "Hello world", trailingText: " tail",
                                                     selection: NSRange(location: 11, length: 1))
         ]
 
@@ -349,8 +349,8 @@ final class SuggestionSessionReconciliationTests: XCTestCase {
     func test_reconcile_reportsExhaustionWhenOnlyWhitespaceRemains() {
         // A whitespace-only tail counts as exhausted, so the coordinator can retire the ghost
         // instead of rendering a trailing "ghost space".
-        let session = CotabbyTestFixtures.activeSession(fullText: " world ", basePrecedingText: "Hello")
-        let liveContext = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello world")
+        let session = GhostypeTestFixtures.activeSession(fullText: " world ", basePrecedingText: "Hello")
+        let liveContext = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello world")
 
         guard case let .valid(reconciledSession, advancement, _) = SuggestionSessionReconciler.reconcile(
             session: session, with: liveContext, pendingInsertionConsumedCount: nil
@@ -366,8 +366,8 @@ final class SuggestionSessionReconciliationTests: XCTestCase {
     }
 
     func test_reconcile_countsConsumedTextInUserCharactersNotUTF16Units() {
-        let session = CotabbyTestFixtures.activeSession(fullText: " 🐈 cat", basePrecedingText: "Hello")
-        let liveContext = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello 🐈")
+        let session = GhostypeTestFixtures.activeSession(fullText: " 🐈 cat", basePrecedingText: "Hello")
+        let liveContext = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello 🐈")
 
         guard case let .valid(reconciledSession, advancement, _) = SuggestionSessionReconciler.reconcile(
             session: session, with: liveContext, pendingInsertionConsumedCount: nil
@@ -380,10 +380,10 @@ final class SuggestionSessionReconciliationTests: XCTestCase {
 
     func test_reconcile_clearsSentinelAndAdvancesWhenAXPublishesBeyondTheInsertedChunk() {
         // The user kept typing matching characters after Tab and AX published both at once.
-        let session = CotabbyTestFixtures.activeSession(
+        let session = GhostypeTestFixtures.activeSession(
             fullText: " world again", consumedCharacterCount: 6, basePrecedingText: "Hello"
         )
-        let liveContext = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello world ag")
+        let liveContext = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello world ag")
 
         guard case let .valid(reconciledSession, advancement, nextPending) = SuggestionSessionReconciler.reconcile(
             session: session, with: liveContext, pendingInsertionConsumedCount: 6
@@ -398,10 +398,10 @@ final class SuggestionSessionReconciliationTests: XCTestCase {
     func test_reconcile_staleSentinelForAnEarlierChunkDoesNotExcuseAnUndo() {
         // The sentinel only protects the chunk it was armed for. After a later accept moved the
         // session to 6 consumed characters, a sentinel of 3 must not hide a real deletion.
-        let session = CotabbyTestFixtures.activeSession(
+        let session = GhostypeTestFixtures.activeSession(
             fullText: " world again", consumedCharacterCount: 6, basePrecedingText: "Hello"
         )
-        let liveContext = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello wo")
+        let liveContext = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello wo")
 
         assertInvalid(
             SuggestionSessionReconciler.reconcile(
@@ -412,11 +412,11 @@ final class SuggestionSessionReconciliationTests: XCTestCase {
     }
 
     func test_reconcile_trailingTextRaceIsOnlyToleratedWhileThePrefixAnchorHolds() {
-        let session = CotabbyTestFixtures.activeSession(
+        let session = GhostypeTestFixtures.activeSession(
             fullText: " world again", consumedCharacterCount: 6,
             basePrecedingText: "Hello", baseTrailingText: " tail"
         )
-        let liveContext = CotabbyTestFixtures.focusedInputContext(precedingText: "Goodbye", trailingText: " changed")
+        let liveContext = GhostypeTestFixtures.focusedInputContext(precedingText: "Goodbye", trailingText: " changed")
 
         assertInvalid(
             SuggestionSessionReconciler.reconcile(
@@ -429,9 +429,9 @@ final class SuggestionSessionReconciliationTests: XCTestCase {
     func test_pendingTypedInputToleratesTheUnpublishedKeystrokesOnly() {
         // The tap saw " " (the 7th character) before the host published it; the live prefix still
         // shows 6 consumed characters, which the typed range 6..<7 explicitly covers.
-        let session = CotabbyTestFixtures.activeSession(fullText: " world again", consumedCharacterCount: 7,
+        let session = GhostypeTestFixtures.activeSession(fullText: " world again", consumedCharacterCount: 7,
                                                        basePrecedingText: "Hello", baseTrailingText: " tail")
-        let lagging = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello world", trailingText: " tail")
+        let lagging = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello world", trailingText: " tail")
 
         XCTAssertEqual(
             SuggestionSessionReconciler.reconcile(
@@ -469,11 +469,11 @@ final class SuggestionSessionReconciliationTests: XCTestCase {
         // Chromium contenteditable fields store a trailing typed space as U+00A0 until the next
         // character arrives. The user typed exactly the space the ghost suggested, so the session
         // must advance instead of reading as "typed text diverged".
-        let session = CotabbyTestFixtures.activeSession(
+        let session = GhostypeTestFixtures.activeSession(
             fullText: " world again",
             basePrecedingText: "Hello"
         )
-        let liveContext = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello\u{00A0}")
+        let liveContext = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello\u{00A0}")
 
         let reconciliation = SuggestionSessionReconciler.reconcile(
             session: session,
@@ -493,12 +493,12 @@ final class SuggestionSessionReconciliationTests: XCTestCase {
     func test_reconcile_keepsAnchorWhenChromiumRevertsNonBreakingSpaceMidWord() {
         // Once the next letter lands, Chromium rewrites the U+00A0 back to a plain space. A
         // session anchored while the field still held the non-breaking form must keep matching.
-        let session = CotabbyTestFixtures.activeSession(
+        let session = GhostypeTestFixtures.activeSession(
             fullText: "world again",
             basePrecedingText: "Hello\u{00A0}",
             baseTrailingText: "\u{00A0}tail"
         )
-        let liveContext = CotabbyTestFixtures.focusedInputContext(
+        let liveContext = GhostypeTestFixtures.focusedInputContext(
             precedingText: "Hello wor",
             trailingText: " tail"
         )

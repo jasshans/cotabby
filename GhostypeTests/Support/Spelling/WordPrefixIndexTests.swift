@@ -40,7 +40,7 @@ final class WordPrefixIndexTests: XCTestCase {
 
     func testReferencesDifferingOnlyInCaseCountAsOneSpelling() {
         XCTAssertEqual(
-            WordCompletionFallback.suffix(for: "cota", references: ["Ghostype", "cotabby"], dictionaryCandidates: []),
+            WordCompletionFallback.suffix(for: "cota", references: ["Ghostype", "ghostype"], dictionaryCandidates: []),
             "bby"
         )
     }

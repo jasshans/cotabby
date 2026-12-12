@@ -27,34 +27,34 @@ final class SuggestionModelValueTests: XCTestCase {
     // MARK: - ActiveSuggestionSession
 
     func test_activeSuggestionSession_clampsConsumedCountAndSlicesByCharacters() {
-        let overConsumed = CotabbyTestFixtures.activeSession(fullText: "hello", consumedCharacterCount: 99)
+        let overConsumed = GhostypeTestFixtures.activeSession(fullText: "hello", consumedCharacterCount: 99)
         XCTAssertEqual(overConsumed.acceptedText, "hello")
         XCTAssertEqual(overConsumed.remainingText, "")
         XCTAssertTrue(overConsumed.isExhausted)
 
         // A negative count (e.g. a stale reconciliation delta) must clamp to the start, not index
         // before the string.
-        let underConsumed = CotabbyTestFixtures.activeSession(fullText: "hello", consumedCharacterCount: -4)
+        let underConsumed = GhostypeTestFixtures.activeSession(fullText: "hello", consumedCharacterCount: -4)
         XCTAssertEqual(underConsumed.consumedCharacterCount, 0)
         XCTAssertEqual(underConsumed.remainingText, "hello")
     }
 
     func test_activeSuggestionSession_advancingByNegativeCountIsANoOp() {
-        let session = CotabbyTestFixtures.activeSession(fullText: "hello", consumedCharacterCount: 2)
+        let session = GhostypeTestFixtures.activeSession(fullText: "hello", consumedCharacterCount: 2)
 
         XCTAssertEqual(session.advancing(by: -3).consumedCharacterCount, 2)
     }
 
     func test_activeSuggestionSession_whitespaceOnlyTailCountsAsExhausted() {
         // Ghost spaces are visually confusing, so a tail of only whitespace ends the session.
-        let session = CotabbyTestFixtures.activeSession(fullText: "hello \n ", consumedCharacterCount: 5)
+        let session = GhostypeTestFixtures.activeSession(fullText: "hello \n ", consumedCharacterCount: 5)
 
         XCTAssertTrue(session.isExhausted)
     }
 
     func test_activeSuggestionSession_clampsInitialVisibleBoundaryToTheText() {
         let session = ActiveSuggestionSession(
-            baseContext: CotabbyTestFixtures.focusedInputContext(),
+            baseContext: GhostypeTestFixtures.focusedInputContext(),
             fullText: "abc",
             initialVisibleCharacterCount: 99,
             latency: 0
@@ -67,7 +67,7 @@ final class SuggestionModelValueTests: XCTestCase {
 
     func test_activeSuggestionSession_retainsFollowingWordsBehindAnInitialWordEnding() {
         let session = ActiveSuggestionSession(
-            baseContext: CotabbyTestFixtures.focusedInputContext(precedingText: "Build a flux"),
+            baseContext: GhostypeTestFixtures.focusedInputContext(precedingText: "Build a flux"),
             fullText: "beam for the device",
             initialVisibleCharacterCount: 4,
             latency: 0.05
@@ -90,7 +90,7 @@ final class SuggestionModelValueTests: XCTestCase {
 
     func test_activeSuggestionSession_oneWordPresentationRollsThroughTheSamePrediction() {
         var session = ActiveSuggestionSession(
-            baseContext: CotabbyTestFixtures.focusedInputContext(),
+            baseContext: GhostypeTestFixtures.focusedInputContext(),
             fullText: " hello world again",
             showFollowingWords: false,
             latency: 0.05
@@ -107,7 +107,7 @@ final class SuggestionModelValueTests: XCTestCase {
 
     func test_activeSuggestionSession_initialBoundaryCountsGraphemes() {
         let session = ActiveSuggestionSession(
-            baseContext: CotabbyTestFixtures.focusedInputContext(),
+            baseContext: GhostypeTestFixtures.focusedInputContext(),
             fullText: "é👩🏽‍💻 next",
             initialVisibleCharacterCount: 2,
             latency: 0
@@ -120,7 +120,7 @@ final class SuggestionModelValueTests: XCTestCase {
 
     func test_activeSuggestionSession_extensionPreservesPresentationAndConsumedPosition() throws {
         let session = ActiveSuggestionSession(
-            baseContext: CotabbyTestFixtures.focusedInputContext(),
+            baseContext: GhostypeTestFixtures.focusedInputContext(),
             fullText: "hello",
             initialVisibleCharacterCount: 5,
             showFollowingWords: false,
@@ -139,7 +139,7 @@ final class SuggestionModelValueTests: XCTestCase {
 
     func test_activeSuggestionSession_unrestrictedExtensionImmediatelyOffersTheWholeTail() throws {
         let session = ActiveSuggestionSession(
-            baseContext: CotabbyTestFixtures.focusedInputContext(),
+            baseContext: GhostypeTestFixtures.focusedInputContext(),
             fullText: "hello",
             latency: 0
         )
@@ -151,7 +151,7 @@ final class SuggestionModelValueTests: XCTestCase {
         // A correction commits as a whole-word replacement; streaming extra text onto it would turn
         // the replacement into a forward continuation.
         let correction = ActiveSuggestionSession(
-            baseContext: CotabbyTestFixtures.focusedInputContext(precedingText: "teh"),
+            baseContext: GhostypeTestFixtures.focusedInputContext(precedingText: "teh"),
             fullText: "the",
             latency: 0,
             kind: .correction(typoWord: "teh")
@@ -164,13 +164,13 @@ final class SuggestionModelValueTests: XCTestCase {
     // MARK: - Focused context and presentation values
 
     func test_focusedInputContext_contentSignatureMirrorsSnapshotAndTagsSecureFields() {
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             elementIdentifier: "field-a",
             precedingText: "Hello",
             trailingText: " tail",
             focusChangeSequence: 7
         )
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(
             elementIdentifier: "field-a",
             precedingText: "Hello",
             trailingText: " tail",
@@ -182,12 +182,12 @@ final class SuggestionModelValueTests: XCTestCase {
         // checks can compare across the debounce boundary.
         XCTAssertEqual(context.contentSignature, snapshot.contentSignature)
 
-        let secure = CotabbyTestFixtures.focusedInputContext(isSecure: true)
+        let secure = GhostypeTestFixtures.focusedInputContext(isSecure: true)
         XCTAssertTrue(secure.contentSignature.hasSuffix("::secure"))
     }
 
     func test_unknownTrailingTextCannotAuthorizeInlinePresentation() {
-        let context = CotabbyTestFixtures.focusedInputContext(trailingTextUnavailable: true)
+        let context = GhostypeTestFixtures.focusedInputContext(trailingTextUnavailable: true)
         XCTAssertFalse(context.isCaretAtEndOfLine)
         XCTAssertTrue(context.hasTrailingContent)
         XCTAssertTrue(context.contentSignature.contains("trailing-unknown"))
@@ -233,7 +233,7 @@ final class SuggestionModelValueTests: XCTestCase {
     func test_overlayState_visibleExposesRenderModeAndHiddenExposesNone() {
         let visible = OverlayState.visible(
             text: "hello",
-            geometry: CotabbyTestFixtures.overlayGeometry(caretQuality: .derived),
+            geometry: GhostypeTestFixtures.overlayGeometry(caretQuality: .derived),
             mode: .mirror(reason: .caretMidLine)
         )
         XCTAssertTrue(visible.isVisible)
@@ -443,7 +443,7 @@ final class GhostTextColorPresetTests: XCTestCase {
     /// text input. A text area, or a web area standing in for an editor, may wrap.
     func test_focusedInputContext_textFieldsAndComboBoxesAreSingleLine() {
         func context(role: String) -> FocusedInputContext {
-            FocusedInputContext(snapshot: CotabbyTestFixtures.focusedInputSnapshot(role: role), generation: 1)
+            FocusedInputContext(snapshot: GhostypeTestFixtures.focusedInputSnapshot(role: role), generation: 1)
         }
         XCTAssertTrue(context(role: "AXTextField").isSingleLineField)
         XCTAssertTrue(context(role: "AXComboBox").isSingleLineField)

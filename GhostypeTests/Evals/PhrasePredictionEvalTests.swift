@@ -16,7 +16,7 @@ final class PhrasePredictionEvalTests: XCTestCase {
         let environment = ProcessInfo.processInfo.environment
         // RUN_LLAMA_EVAL alone must not accidentally add thousands of generations to the older
         // opt-in suites. A second runtime switch is set only by the phrase-eval CLI.
-        try XCTSkipUnless(environment["COTABBY_PHRASE_EVAL"] == "1", "Use scripts/phrase_eval.py run")
+        try XCTSkipUnless(environment["GHOSTYPE_PHRASE_EVAL"] == "1", "Use scripts/phrase_eval.py run")
         let options = try Options(environment)
         // Developer dogfood overrides live in the app's UserDefaults domain. Pin the shipped
         // values in this test process's higher-priority, in-memory argument domain so a personal
@@ -48,7 +48,7 @@ final class PhrasePredictionEvalTests: XCTestCase {
             try await manager.prepare()
         }
         let configuration = options.configuration
-        let settings = CotabbyTestFixtures.settingsSnapshot(
+        let settings = GhostypeTestFixtures.settingsSnapshot(
             selectedEngine: .llamaOpenSource, selectedWordCountPreset: options.wordCountPreset,
             isClipboardContextEnabled: false, isSurfaceContextEnabled: options.promptVariant != "content-only",
             userName: options.profile == "personalized" && options.promptVariant != "content-only" ? "Alex" : "",
@@ -149,35 +149,35 @@ final class PhrasePredictionEvalTests: XCTestCase {
     /// Exercise the CLI/native contract without loading a model. The expected IDs are also
     /// asserted by the Python tests, catching a hash recipe or filter-order mismatch early.
     func testBenchmarkOptionsPreserveSplitAndSamplingIdentity() throws {
-        var environment = ["COTABBY_PHRASE_OUTPUT": "/tmp/cotabby-options-test"]
+        var environment = ["GHOSTYPE_PHRASE_OUTPUT": "/tmp/ghostype-options-test"]
         let defaults = try Options(environment)
         XCTAssertEqual(defaults.configuration, LlamaEvalRuntime.configuration)
         XCTAssertEqual(defaults.wordCountPreset, LlamaEvalRuntime.configuration.defaultWordCountPreset)
-        environment["COTABBY_PHRASE_WORD_COUNT"] = "4-7"
-        environment["COTABBY_PHRASE_PROFILE"] = "personalized"
-        environment["COTABBY_PHRASE_PROMPT_VARIANT"] = "compact-surface"
+        environment["GHOSTYPE_PHRASE_WORD_COUNT"] = "4-7"
+        environment["GHOSTYPE_PHRASE_PROFILE"] = "personalized"
+        environment["GHOSTYPE_PHRASE_PROMPT_VARIANT"] = "compact-surface"
         XCTAssertEqual(try Options(environment).wordCountPreset, .fourToSeven)
         var badLength = environment
-        badLength["COTABBY_PHRASE_WORD_COUNT"] = "100"
+        badLength["GHOSTYPE_PHRASE_WORD_COUNT"] = "100"
         XCTAssertThrowsError(try Options(badLength))
         environment.merge([
-            "COTABBY_PHRASE_SPLIT": "screen", "COTABBY_PHRASE_CATEGORY": "science",
-            "COTABBY_PHRASE_PER_CATEGORY": "3", "COTABBY_PHRASE_TEMPERATURE": "0",
-            "COTABBY_PHRASE_REPETITION_PENALTY": "1.025", "COTABBY_PHRASE_TOP_K": "0",
-            "COTABBY_PHRASE_TOP_P": "1", "COTABBY_PHRASE_MIN_P": "0", "COTABBY_PHRASE_SEED": "12648430"
+            "GHOSTYPE_PHRASE_SPLIT": "screen", "GHOSTYPE_PHRASE_CATEGORY": "science",
+            "GHOSTYPE_PHRASE_PER_CATEGORY": "3", "GHOSTYPE_PHRASE_TEMPERATURE": "0",
+            "GHOSTYPE_PHRASE_REPETITION_PENALTY": "1.025", "GHOSTYPE_PHRASE_TOP_K": "0",
+            "GHOSTYPE_PHRASE_TOP_P": "1", "GHOSTYPE_PHRASE_MIN_P": "0", "GHOSTYPE_PHRASE_SEED": "12648430"
         ]) { _, new in new }
         let options = try Options(environment)
         let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "phrase-prediction-1337", withExtension: "json"))
         let corpus = try JSONDecoder().decode(PhrasePredictionCorpus.self, from: Data(contentsOf: url))
         let selected = try options.select(corpus.phrases)
         XCTAssertEqual(selected.map(\.id), ["science-008", "science-127", "science-164"])
-        environment["COTABBY_PHRASE_SPLIT"] = "heldout"
+        environment["GHOSTYPE_PHRASE_SPLIT"] = "heldout"
         XCTAssertEqual(try Options(environment).select(corpus.phrases).map(\.id), ["science-101", "science-135", "science-163"])
         let phrase = try XCTUnwrap(selected.first)
         let checkpoint = try XCTUnwrap(PhrasePredictionScorer.checkpoints(for: phrase, mode: .word).first)
         let request = PhrasePredictionScreenContext.request(
             checkpoint: checkpoint, scenario: try XCTUnwrap(phrase.scenario), condition: .none,
-            settings: CotabbyTestFixtures.settingsSnapshot(selectedEngine: .llamaOpenSource),
+            settings: GhostypeTestFixtures.settingsSnapshot(selectedEngine: .llamaOpenSource),
             configuration: options.configuration
         )
         XCTAssertEqual(request.temperature, 0)
@@ -189,7 +189,7 @@ final class PhrasePredictionEvalTests: XCTestCase {
         for (key, value) in [("SEED", "0"), ("SEED", "4294967295"), ("TOP_K", "-1"),
                              ("TOP_K", "2147483648"), ("TEMPERATURE", "nan"), ("REPETITION_PENALTY", "0")] {
             var invalid = environment
-            invalid["COTABBY_PHRASE_\(key)"] = value
+            invalid["GHOSTYPE_PHRASE_\(key)"] = value
             XCTAssertThrowsError(try Options(invalid), "Should reject \(key)=\(value)")
         }
     }
@@ -312,62 +312,62 @@ final class PhrasePredictionEvalTests: XCTestCase {
         let label: String
 
         init(_ environment: [String: String]) throws {
-            if let path = environment["COTABBY_PHRASE_CORPUS"] {
+            if let path = environment["GHOSTYPE_PHRASE_CORPUS"] {
                 guard path.hasPrefix("/") else { throw Self.invalid("Corpus path must be absolute") }
                 corpusURL = URL(fileURLWithPath: path)
             } else { corpusURL = nil }
-            promptVariant = environment["COTABBY_PHRASE_PROMPT_VARIANT"] ?? "production"
-            profile = environment["COTABBY_PHRASE_PROFILE"] ?? "plain"
+            promptVariant = environment["GHOSTYPE_PHRASE_PROMPT_VARIANT"] ?? "production"
+            profile = environment["GHOSTYPE_PHRASE_PROFILE"] ?? "plain"
             guard ["production", "content-only", "compact-surface", "compact-language"].contains(promptVariant),
                   ["plain", "personalized"].contains(profile) else {
                 throw Self.invalid("Unknown prompt variant or profile")
             }
-            guard let mode = PhrasePredictionScorer.Mode(rawValue: environment["COTABBY_PHRASE_MODE"] ?? "word") else {
+            guard let mode = PhrasePredictionScorer.Mode(rawValue: environment["GHOSTYPE_PHRASE_MODE"] ?? "word") else {
                 throw Self.invalid("Mode must be word or character")
             }
             self.mode = mode
-            guard let contextMode = PhrasePredictionScorer.ContextMode(rawValue: environment["COTABBY_PHRASE_CONTEXT"] ?? "paired") else {
+            guard let contextMode = PhrasePredictionScorer.ContextMode(rawValue: environment["GHOSTYPE_PHRASE_CONTEXT"] ?? "paired") else {
                 throw Self.invalid("Context must be none, screen, or paired")
             }
             self.contextMode = contextMode
-            guard let workers = Int(environment["COTABBY_PHRASE_WORKERS"] ?? "3"), (1...3).contains(workers) else {
+            guard let workers = Int(environment["GHOSTYPE_PHRASE_WORKERS"] ?? "3"), (1...3).contains(workers) else {
                 throw Self.invalid("Workers must be 1, 2, or 3")
             }
             self.workers = workers
-            split = environment["COTABBY_PHRASE_SPLIT"] ?? "all"
+            split = environment["GHOSTYPE_PHRASE_SPLIT"] ?? "all"
             guard ["all", "screen", "heldout"].contains(split) else {
                 throw Self.invalid("Split must be all, screen, or heldout")
             }
-            guard let splitSeed = UInt32(environment["COTABBY_PHRASE_SPLIT_SEED"] ?? "1337") else {
+            guard let splitSeed = UInt32(environment["GHOSTYPE_PHRASE_SPLIT_SEED"] ?? "1337") else {
                 throw Self.invalid("Split seed must be an unsigned 32-bit integer")
             }
             self.splitSeed = splitSeed
-            guard let screenCount = Int(environment["COTABBY_PHRASE_SCREEN_PER_CATEGORY"] ?? "20"),
+            guard let screenCount = Int(environment["GHOSTYPE_PHRASE_SCREEN_PER_CATEGORY"] ?? "20"),
                   (1..<191).contains(screenCount) else {
                 throw Self.invalid("Screen per-category count must be between 1 and 190")
             }
             screenPerCategory = screenCount
             configuration = try Self.samplingConfiguration(environment)
             guard let preset = SuggestionWordCountPreset(rawValue:
-                environment["COTABBY_PHRASE_WORD_COUNT"] ?? configuration.defaultWordCountPreset.rawValue) else {
+                environment["GHOSTYPE_PHRASE_WORD_COUNT"] ?? configuration.defaultWordCountPreset.rawValue) else {
                 throw Self.invalid("Unknown word-count preset")
             }
             wordCountPreset = preset
-            category = environment["COTABBY_PHRASE_CATEGORY"]
-            phraseID = environment["COTABBY_PHRASE_ID"]
-            if let raw = environment["COTABBY_PHRASE_LIMIT"] {
+            category = environment["GHOSTYPE_PHRASE_CATEGORY"]
+            phraseID = environment["GHOSTYPE_PHRASE_ID"]
+            if let raw = environment["GHOSTYPE_PHRASE_LIMIT"] {
                 guard let value = Int(raw), value > 0 else { throw Self.invalid("Limit must be a positive integer") }
                 limit = value
             } else { limit = nil }
-            if let raw = environment["COTABBY_PHRASE_PER_CATEGORY"] {
+            if let raw = environment["GHOSTYPE_PHRASE_PER_CATEGORY"] {
                 guard let value = Int(raw), value > 0 else { throw Self.invalid("Per-category count must be positive") }
                 perCategory = value
             } else { perCategory = nil }
-            guard let path = environment["COTABBY_PHRASE_OUTPUT"], path.hasPrefix("/") else {
+            guard let path = environment["GHOSTYPE_PHRASE_OUTPUT"], path.hasPrefix("/") else {
                 throw Self.invalid("An absolute output directory is required")
             }
             output = URL(fileURLWithPath: path, isDirectory: true)
-            label = environment["COTABBY_PHRASE_LABEL"] ?? "unlabeled"
+            label = environment["GHOSTYPE_PHRASE_LABEL"] ?? "unlabeled"
         }
 
         func select(_ phrases: [PhrasePredictionCorpus.Phrase]) throws -> [PhrasePredictionCorpus.Phrase] {
@@ -415,7 +415,7 @@ final class PhrasePredictionEvalTests: XCTestCase {
         /// request construction reaches the native sampler without changing the app's settings.
         private static func samplingConfiguration(_ environment: [String: String]) throws -> SuggestionConfiguration {
             func number(_ name: String, default value: Double, range: ClosedRange<Double>) throws -> Double {
-                guard let raw = environment["COTABBY_PHRASE_\(name)"] else { return value }
+                guard let raw = environment["GHOSTYPE_PHRASE_\(name)"] else { return value }
                 guard let parsed = Double(raw), parsed.isFinite, range.contains(parsed) else {
                     throw invalid("Invalid sampling \(name): \(raw)")
                 }
@@ -427,9 +427,9 @@ final class PhrasePredictionEvalTests: XCTestCase {
             guard penalty > 0 else { throw invalid("Repetition penalty must be positive") }
             let topP = try number("TOP_P", default: defaults.topP, range: 0...1)
             let minP = try number("MIN_P", default: defaults.minP, range: 0...1)
-            guard let topK = Int(environment["COTABBY_PHRASE_TOP_K"] ?? String(defaults.topK)),
+            guard let topK = Int(environment["GHOSTYPE_PHRASE_TOP_K"] ?? String(defaults.topK)),
                   (0...Int(Int32.max)).contains(topK) else { throw invalid("Top-k must be a nonnegative Int32") }
-            guard let seed = UInt32(environment["COTABBY_PHRASE_SEED"] ?? String(LlamaEvalRuntime.seed)),
+            guard let seed = UInt32(environment["GHOSTYPE_PHRASE_SEED"] ?? String(LlamaEvalRuntime.seed)),
                   seed > 0, seed < UInt32.max else { throw invalid("Seed must be a fixed integer between 1 and 4294967294") }
             return SuggestionConfiguration(
                 maxPredictionTokens: defaults.maxPredictionTokens, debounceMilliseconds: defaults.debounceMilliseconds,

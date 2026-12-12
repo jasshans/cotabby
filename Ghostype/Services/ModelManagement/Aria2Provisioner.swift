@@ -119,7 +119,7 @@ nonisolated final class Aria2Provisioner: @unchecked Sendable {
             throw Aria2ProvisioningError.installFailed
         }
 
-        CotabbyLogger.runtime.info("Installed aria2 with Homebrew at \(executableURL.path)")
+        GhostypeLogger.runtime.info("Installed aria2 with Homebrew at \(executableURL.path)")
         return executableURL
     }
 

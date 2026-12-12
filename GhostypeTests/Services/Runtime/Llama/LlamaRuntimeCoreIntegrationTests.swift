@@ -238,9 +238,9 @@ final class LlamaRuntimeCoreIntegrationTests: XCTestCase {
 
     private func makeCore() throws -> LlamaRuntimeCore {
         let environment = ProcessInfo.processInfo.environment
-        guard let path = environment["COTABBY_TEST_MODEL_PATH"] ?? environment["COTABBY_EVAL_MODEL_PATH"],
+        guard let path = environment["GHOSTYPE_TEST_MODEL_PATH"] ?? environment["GHOSTYPE_EVAL_MODEL_PATH"],
               path.hasPrefix("/"), FileManager.default.fileExists(atPath: path) else {
-            throw XCTSkip("Set COTABBY_TEST_MODEL_PATH to an absolute GGUF path for native integration tests")
+            throw XCTSkip("Set GHOSTYPE_TEST_MODEL_PATH to an absolute GGUF path for native integration tests")
         }
         let modelURL = URL(fileURLWithPath: path)
         let core = LlamaRuntimeCore()

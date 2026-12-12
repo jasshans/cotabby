@@ -29,7 +29,7 @@ final class LlamaSuggestionEngine {
     /// threshold with no quality difference). Under streaming the gate also paints a partial and
     /// then clears it, which reads as suggestions flickering away. Until the floor is recalibrated
     /// against a representative real-usage distribution, it stays opt-in via
-    /// `cotabbyConfidenceFloorOverride`; the eval harness sets that key to measure with the gate on.
+    /// `ghostypeConfidenceFloorOverride`; the eval harness sets that key to measure with the gate on.
     static let defaultConfidenceFloor: Double = -.infinity
     /// Split confidence gate (TabType's measured finding): finishing a half-typed word is much
     /// easier for the model than guessing the next word after a space, so one bar for both either
@@ -42,10 +42,10 @@ final class LlamaSuggestionEngine {
     static let defaultConfidenceFloorMidWord: Double = -.infinity
     static let defaultConfidenceFloorWordBoundary: Double = -.infinity
     /// `defaults write` escape hatches for dogfooding and field diagnosis without a rebuild.
-    static let confidenceFloorOverrideKey = "cotabbyConfidenceFloorOverride"
-    static let confidenceFloorMidWordOverrideKey = "cotabbyConfidenceFloorMidWordOverride"
-    static let confidenceFloorWordBoundaryOverrideKey = "cotabbyConfidenceFloorWordBoundaryOverride"
-    static let argmaxStopDisabledKey = "cotabbyArgmaxStopDisabled"
+    static let confidenceFloorOverrideKey = "ghostypeConfidenceFloorOverride"
+    static let confidenceFloorMidWordOverrideKey = "ghostypeConfidenceFloorMidWordOverride"
+    static let confidenceFloorWordBoundaryOverrideKey = "ghostypeConfidenceFloorWordBoundaryOverride"
+    static let argmaxStopDisabledKey = "ghostypeArgmaxStopDisabled"
 
     static func resolvedConfidenceFloor(_ defaults: UserDefaults = .standard) -> Double {
         guard defaults.object(forKey: confidenceFloorOverrideKey) != nil else {
@@ -100,7 +100,7 @@ final class LlamaSuggestionEngine {
                     options: options
                 )
             } catch {
-                CotabbyLogger.suggestion.debug(
+                GhostypeLogger.suggestion.debug(
                     "Llama prewarm skipped: \(error.localizedDescription)",
                     metadata: ["request_id": .string(request.requestID), "engine": .string("llama")]
                 )
@@ -136,7 +136,7 @@ final class LlamaSuggestionEngine {
             let startTime = Date()
             let caretPrefixStartBytes = Self.caretPrefixStartBytes(for: request)
             let hintDesc = String(caretPrefixStartBytes)
-            CotabbyLogger.suggestion.debug(
+            GhostypeLogger.suggestion.debug(
                 "Llama generating",
                 metadata: baseMetadata.merging([
                     "prompt_bytes": .stringConvertible(request.prompt.count),
@@ -198,7 +198,7 @@ final class LlamaSuggestionEngine {
             // nothing from one a filter dropped — the join key for judging decode quality on device.
             let suppressionReason = normalization.suppression?.rawValue ?? "none"
             let averageLogprobDescription = output.averageLogprob.map { String(format: "%.3f", $0) } ?? "off"
-            CotabbyLogger.suggestion.debug(
+            GhostypeLogger.suggestion.debug(
                 "Llama generated",
                 metadata: baseMetadata.merging([
                     "raw_chars": .stringConvertible(rawChars),
@@ -208,7 +208,7 @@ final class LlamaSuggestionEngine {
                     "latency_ms": .stringConvertible(latencyMs)
                 ]) { _, new in new }
             )
-            CotabbyLogger.llmIO.debug(
+            GhostypeLogger.llmIO.debug(
                 "llama generation",
                 metadata: baseMetadata.merging([
                     "prompt": .string(request.prompt),
@@ -235,7 +235,7 @@ final class LlamaSuggestionEngine {
                 spacingIsExact: true
             )
         } catch is CancellationError {
-            CotabbyLogger.suggestion.debug("Llama generation cancelled", metadata: baseMetadata)
+            GhostypeLogger.suggestion.debug("Llama generation cancelled", metadata: baseMetadata)
             throw SuggestionClientError.cancelled
         } catch LlamaRuntimeError.cancelled {
             // A cancelled generation is NOT a runtime failure, so it must not reset the KV cache.
@@ -252,24 +252,24 @@ final class LlamaSuggestionEngine {
             // its validated prompt descriptor. The next request restores that prefix before reuse,
             // or rebuilds on a cache miss. Keep the sequence available for that decision rather
             // than discarding every cancelled request's reusable context here.
-            CotabbyLogger.suggestion.debug("Llama generation cancelled (runtime task)", metadata: baseMetadata)
+            GhostypeLogger.suggestion.debug("Llama generation cancelled (runtime task)", metadata: baseMetadata)
             throw SuggestionClientError.cancelled
         } catch let error as LlamaRuntimeError {
-            CotabbyLogger.suggestion.error(
+            GhostypeLogger.suggestion.error(
                 "Llama runtime error, resetting cache: \(error.localizedDescription)",
                 metadata: baseMetadata
             )
             await resetCachedGenerationContext()
             throw SuggestionClientError.unavailable(error.localizedDescription)
         } catch let error as SuggestionClientError {
-            CotabbyLogger.suggestion.error(
+            GhostypeLogger.suggestion.error(
                 "Suggestion client error, resetting cache: \(error.localizedDescription)",
                 metadata: baseMetadata
             )
             await resetCachedGenerationContext()
             throw error
         } catch {
-            CotabbyLogger.suggestion.error(
+            GhostypeLogger.suggestion.error(
                 "Unexpected generation error, resetting cache: \(error.localizedDescription)",
                 metadata: baseMetadata
             )

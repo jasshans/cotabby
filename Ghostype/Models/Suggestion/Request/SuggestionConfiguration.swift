@@ -234,6 +234,7 @@ enum SpeedSettings {
     static let lightFocusChecksKey = "ghostypeSpeedLightFocusChecks"
     static let lightScreenReadingKey = "ghostypeSpeedLightScreenReading"
     static let hostTextCheckIntervalKey = "ghostypeSpeedHostTextCheckIntervalMs"
+    static let modelLoadingModeKey = "ghostypeSpeedModelLoadingMode"
 
     /// Default ON: keystrokes already force a focus read, so the timer only has to catch clicks
     /// and app switches quickly while a suggestion is on screen.

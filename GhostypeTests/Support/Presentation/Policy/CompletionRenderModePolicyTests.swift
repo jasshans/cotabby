@@ -72,7 +72,7 @@ final class CompletionRenderModePolicyTests: XCTestCase {
                 userPreference: testCase.preference,
                 perAppOverrides: testCase.overrides
             )
-            let geometry = CotabbyTestFixtures.overlayGeometry(
+            let geometry = GhostypeTestFixtures.overlayGeometry(
                 caretQuality: testCase.quality,
                 isCaretAtEndOfLine: testCase.atEndOfLine
             )

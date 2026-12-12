@@ -58,7 +58,7 @@ final class FoundationModelAvailabilityService: ObservableObject {
         let previousState = state
         state = provider.refresh()
         if state != previousState {
-            CotabbyLogger.runtime.info("Foundation model availability changed: \(self.state.summary)")
+            GhostypeLogger.runtime.info("Foundation model availability changed: \(self.state.summary)")
         }
     }
 
