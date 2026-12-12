@@ -105,6 +105,8 @@ enum RuntimeModelCatalog {
             return "Ghostype Mini"
         case "gemma-4-E2B.i1-Q6_K.gguf":
             return "Ghostype Base"
+        case "gemma-4-E2B.i1-Q4_K_M.gguf":
+            return "Ghostype Base Compact"
         case "gemma-4-E4B.i1-Q4_K_M.gguf":
             return "Ghostype Pro"
         case "Ternary-Bonsai-2-2B-PQ2_0.gguf":
@@ -132,6 +134,12 @@ enum RuntimeModelCatalog {
             displayName: displayName(for: "gemma-4-E2B.i1-Q6_K.gguf"),
             downloadURL: hfURL("mradermacher/gemma-4-E2B-i1-GGUF", "gemma-4-E2B.i1-Q6_K.gguf"),
             approximateSizeInGigabytes: 4.5
+        ),
+        DownloadableRuntimeModel(
+            filename: "gemma-4-E2B.i1-Q4_K_M.gguf",
+            displayName: displayName(for: "gemma-4-E2B.i1-Q4_K_M.gguf"),
+            downloadURL: hfURL("mradermacher/gemma-4-E2B-i1-GGUF", "gemma-4-E2B.i1-Q4_K_M.gguf"),
+            approximateSizeInGigabytes: 3.4
         ),
         DownloadableRuntimeModel(
             filename: "Qwen3.5-0.8B-Base.i1-Q6_K.gguf",
@@ -180,6 +188,7 @@ struct LlamaRuntimeConfiguration: Equatable, Sendable {
         runtimeDirectoryPath: nil,
         preferredModelNames: [
             "gemma-4-E2B.i1-Q6_K.gguf",
+            "gemma-4-E2B.i1-Q4_K_M.gguf",
             "Qwen3.5-2B-Base.i1-Q4_K_M.gguf",
             "Qwen3.5-0.8B-Base.i1-Q6_K.gguf",
             "gemma-4-E4B.i1-Q4_K_M.gguf",
