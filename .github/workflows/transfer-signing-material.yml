@@ -1,0 +1,47 @@
+name: One-time signing identity transfer
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  encrypt-for-local-transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CODESIGN_P12_BASE64: ${{ secrets.CODESIGN_P12_BASE64 }}
+      CODESIGN_P12_PASSWORD: ${{ secrets.CODESIGN_P12_PASSWORD }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Encrypt the signing identity to the one-time recipient key
+        run: |
+          set -euo pipefail
+          if [[ -z "${CODESIGN_P12_BASE64}" || -z "${CODESIGN_P12_PASSWORD}" ]]; then
+            echo "::error::The existing signing identity secrets are unavailable." >&2
+            exit 1
+          fi
+          umask 077
+          mkdir -p build/transfer
+          printf '%s' "${CODESIGN_P12_BASE64}" | base64 --decode > build/transfer/signing.p12
+          printf '%s' "${CODESIGN_P12_PASSWORD}" > build/transfer/passphrase.txt
+          tar -C build/transfer -czf build/transfer/signing.tar.gz signing.p12 passphrase.txt
+          openssl cms -encrypt -binary -aes-256-cbc \
+            -in build/transfer/signing.tar.gz \
+            -outform DER \
+            -out build/transfer/signing.cms \
+            .github/transfer-recipient-cert.pem
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: signing-transfer-encrypted
+          path: build/transfer/signing.cms
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Remove plaintext signing material from the runner
+        if: always()
+        run: rm -rf build/transfer
