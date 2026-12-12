@@ -45,16 +45,13 @@ struct AcknowledgementsView: View {
     private static let entries: [AcknowledgementEntry] = [
         AcknowledgementEntry(
             name: "Ghostype",
-            summary: "Ghostype was originally created by FuJacob "
-                + "and developed with jam-cai, akramj13, and other contributors. "
-                + "Includes contributions by McHamster and other contributors. "
-                + "Distributed under AGPLv3, without warranty; redistribution is permitted under that license.",
-            url: "https://github.com/FuJacob/cotabby"
+            summary: "Open-source macOS autocomplete, distributed under the GNU Affero General Public License v3.0.",
+            url: "https://github.com/jasshans/ghostype"
         ),
         AcknowledgementEntry(
-            name: "This build’s source & license",
+            name: "Source code & license",
             summary: "Source code, build instructions, and the GNU Affero General Public License v3.0.",
-            url: "https://github.com/FuJacob/cotabby"
+            url: "https://github.com/jasshans/ghostype"
         ),
         AcknowledgementEntry(
             name: "Sparkle",
@@ -85,9 +82,9 @@ struct AcknowledgementsView: View {
             url: "https://github.com/wolfgarbe/SymSpell"
         ),
         AcknowledgementEntry(
-            name: "CotabbyInference",
-            summary: "Swift wrapper around llama.cpp that exposes the inference API Ghostype links against.",
-            url: "https://github.com/FuJacob/cotabbyinference"
+            name: "GhostypeInference",
+            summary: "Ghostype's local C++ bridge to the llama.cpp runtime.",
+            url: "https://github.com/jasshans/ghostype"
         ),
         AcknowledgementEntry(
             name: "Web fonts",

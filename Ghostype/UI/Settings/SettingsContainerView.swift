@@ -29,13 +29,13 @@ struct SettingsContainerView: View {
 
     let onShowWelcome: () -> Void
     let clearEmojiHistory: () -> Void
-    /// Owned by `CotabbyAppEnvironment`; the Context pane observes it for the Typing History section.
+    /// Owned by `GhostypeAppEnvironment`; the Context pane observes it for the Typing History section.
     let typingHistoryStore: TypingHistoryStore
-    /// Owned by `CotabbyAppEnvironment`; the Context pane observes it for the Suggestion Memory section.
+    /// Owned by `GhostypeAppEnvironment`; the Context pane observes it for the Suggestion Memory section.
     let memoryRecorder: MemoryRecorder
     let onQuit: () -> Void
 
-    @AppStorage("cotabbySettingsSelectedCategoryV2")
+    @AppStorage("ghostypeSettingsSelectedCategoryV2")
     private var storedCategoryRawValue: String = SettingsCategory.home.rawValue
 
     @StateObject private var navigation = SettingsNavigationModel()

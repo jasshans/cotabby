@@ -147,11 +147,11 @@ final class ModelDownloadManagerTests: XCTestCase {
     /// An install under any known alias short-circuits `download` without starting a transfer, and
     /// deleting that file lets the untracked dynamic state fall back to "not installed".
     func test_downloadOfInstalledAliasPublishesDownloadedThenDeleteReturnsToIdle() throws {
-        let aliasName = "cotabby-test-alias-\(UUID().uuidString).gguf"
+        let aliasName = "ghostype-test-alias-\(UUID().uuidString).gguf"
         try "installed".write(to: tempDir.appendingPathComponent(aliasName), atomically: true, encoding: .utf8)
         let manager = makeManager()
         let model = DownloadableRuntimeModel(
-            filename: "cotabby-test-\(UUID().uuidString).gguf",
+            filename: "ghostype-test-\(UUID().uuidString).gguf",
             displayName: "Aliased",
             downloadURL: try XCTUnwrap(URL(string: "https://example.com/aliased.gguf")),
             approximateSizeInGigabytes: 1,

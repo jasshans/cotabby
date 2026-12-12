@@ -4,7 +4,7 @@ import XCTest
 /// Locks the resume-directory identity: a source-URL hash plus the leaf filename, so start, retry,
 /// and cancellation for one download share state while equal filenames from different repos never do.
 final class Aria2StagingDirectoryResolverTests: XCTestCase {
-    private let runtimeDirectory = URL(fileURLWithPath: "/tmp/CotabbyModels", isDirectory: true)
+    private let runtimeDirectory = URL(fileURLWithPath: "/tmp/GhostypeModels", isDirectory: true)
 
     private func directory(_ source: String, _ filename: String) -> URL {
         Aria2StagingDirectoryResolver.directory(

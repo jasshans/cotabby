@@ -20,14 +20,14 @@ final class SuggestionSettingsStoreTests: XCTestCase {
         let defaults = makeIsolatedDefaults()
         let store = SuggestionSettingsStore(userDefaults: defaults)
         XCTAssertTrue(store.load(configuration: .standard).predictAheadWhileTyping)
-        XCTAssertEqual(defaults.object(forKey: "cotabbyPredictAheadWhileTyping") as? Bool, true)
+        XCTAssertEqual(defaults.object(forKey: "ghostypePredictAheadWhileTyping") as? Bool, true)
 
         store.savePredictAheadWhileTyping(false)
         XCTAssertFalse(store.load(configuration: .standard).predictAheadWhileTyping)
-        XCTAssertEqual(defaults.object(forKey: "cotabbyPredictAheadWhileTyping") as? Bool, false)
+        XCTAssertEqual(defaults.object(forKey: "ghostypePredictAheadWhileTyping") as? Bool, false)
 
         XCTAssertTrue(store.resetToDefaults(configuration: .standard).predictAheadWhileTyping)
-        XCTAssertEqual(defaults.object(forKey: "cotabbyPredictAheadWhileTyping") as? Bool, true)
+        XCTAssertEqual(defaults.object(forKey: "ghostypePredictAheadWhileTyping") as? Bool, true)
     }
 
     // MARK: - Suggestion timing
@@ -37,14 +37,14 @@ final class SuggestionSettingsStoreTests: XCTestCase {
         let store = SuggestionSettingsStore(userDefaults: defaults)
 
         XCTAssertTrue(store.load(configuration: .standard).suggestWithinWords)
-        XCTAssertEqual(defaults.object(forKey: "cotabbySuggestWithinWords") as? Bool, true)
+        XCTAssertEqual(defaults.object(forKey: "ghostypeSuggestWithinWords") as? Bool, true)
 
         store.saveSuggestWithinWords(false)
         XCTAssertFalse(store.load(configuration: .standard).suggestWithinWords)
-        XCTAssertEqual(defaults.object(forKey: "cotabbySuggestWithinWords") as? Bool, false)
+        XCTAssertEqual(defaults.object(forKey: "ghostypeSuggestWithinWords") as? Bool, false)
 
         XCTAssertTrue(store.resetToDefaults(configuration: .standard).suggestWithinWords)
-        XCTAssertEqual(defaults.object(forKey: "cotabbySuggestWithinWords") as? Bool, true)
+        XCTAssertEqual(defaults.object(forKey: "ghostypeSuggestWithinWords") as? Bool, true)
     }
 
     func test_showFollowingWords_preservesDefaultUserChoiceAndReset() async {
@@ -52,21 +52,21 @@ final class SuggestionSettingsStoreTests: XCTestCase {
         let store = SuggestionSettingsStore(userDefaults: defaults)
 
         XCTAssertTrue(store.load(configuration: .standard).showFollowingWords)
-        XCTAssertEqual(defaults.object(forKey: "cotabbyShowFollowingWords") as? Bool, true)
+        XCTAssertEqual(defaults.object(forKey: "ghostypeShowFollowingWords") as? Bool, true)
 
         store.saveShowFollowingWords(false)
         XCTAssertFalse(store.load(configuration: .standard).showFollowingWords)
-        XCTAssertEqual(defaults.object(forKey: "cotabbyShowFollowingWords") as? Bool, false)
+        XCTAssertEqual(defaults.object(forKey: "ghostypeShowFollowingWords") as? Bool, false)
 
         XCTAssertTrue(store.resetToDefaults(configuration: .standard).showFollowingWords)
-        XCTAssertEqual(defaults.object(forKey: "cotabbyShowFollowingWords") as? Bool, true)
+        XCTAssertEqual(defaults.object(forKey: "ghostypeShowFollowingWords") as? Bool, true)
     }
 
     // MARK: - Word-count preset migration (#475)
 
     func test_load_migratesRetiredShortPresetToFourToSeven() async {
         let defaults = makeIsolatedDefaults()
-        defaults.set("3-7", forKey: "cotabbySelectedWordCountPreset")
+        defaults.set("3-7", forKey: "ghostypeSelectedWordCountPreset")
 
         let data = SuggestionSettingsStore(userDefaults: defaults).load(configuration: .standard)
 
@@ -79,8 +79,8 @@ final class SuggestionSettingsStoreTests: XCTestCase {
         let defaults = makeIsolatedDefaults()
         // Conflicting values: the newer mode key says hidden, the legacy bool says shown. The mode
         // key must win so users who toggled the indicator off in a newer build keep it off.
-        defaults.set(ActivationIndicatorMode.hidden.rawValue, forKey: "cotabbySelectedIndicatorMode")
-        defaults.set(true, forKey: "cotabbyShowCaretIndicator")
+        defaults.set(ActivationIndicatorMode.hidden.rawValue, forKey: "ghostypeSelectedIndicatorMode")
+        defaults.set(true, forKey: "ghostypeShowCaretIndicator")
 
         let data = SuggestionSettingsStore(userDefaults: defaults).load(configuration: .standard)
 
@@ -89,7 +89,7 @@ final class SuggestionSettingsStoreTests: XCTestCase {
 
     func test_load_fallsBackToLegacyBoolWhenModeAbsent() async {
         let defaults = makeIsolatedDefaults()
-        defaults.set(false, forKey: "cotabbyShowCaretIndicator")
+        defaults.set(false, forKey: "ghostypeShowCaretIndicator")
 
         let data = SuggestionSettingsStore(userDefaults: defaults).load(configuration: .standard)
 
@@ -103,15 +103,15 @@ final class SuggestionSettingsStoreTests: XCTestCase {
 
         // The write-back keeps the legacy bool in sync with the mode so an older build reading the
         // legacy key still sees the right value.
-        XCTAssertNotNil(defaults.string(forKey: "cotabbySelectedIndicatorMode"))
-        XCTAssertNotNil(defaults.object(forKey: "cotabbyShowCaretIndicator"))
+        XCTAssertNotNil(defaults.string(forKey: "ghostypeSelectedIndicatorMode"))
+        XCTAssertNotNil(defaults.object(forKey: "ghostypeShowCaretIndicator"))
     }
 
     // MARK: - Debounce / focus-poll capping
 
     func test_load_capsPersistedDebounceAtShippedDefault() async {
         let defaults = makeIsolatedDefaults()
-        defaults.set(999, forKey: "cotabbyDebounceMilliseconds")
+        defaults.set(999, forKey: "ghostypeDebounceMilliseconds")
 
         let data = SuggestionSettingsStore(userDefaults: defaults).load(configuration: .standard)
 
@@ -122,7 +122,7 @@ final class SuggestionSettingsStoreTests: XCTestCase {
 
     func test_load_capsPersistedFocusPollAtShippedDefault() async {
         let defaults = makeIsolatedDefaults()
-        defaults.set(999, forKey: "cotabbyFocusPollIntervalMilliseconds")
+        defaults.set(999, forKey: "ghostypeFocusPollIntervalMilliseconds")
 
         let data = SuggestionSettingsStore(userDefaults: defaults).load(configuration: .standard)
 
@@ -136,8 +136,8 @@ final class SuggestionSettingsStoreTests: XCTestCase {
     /// value cannot turn debounce or focus polling into a busy loop.
     func test_load_floorsPersistedDebounceAndFocusPollAtTenMilliseconds() async {
         let defaults = makeIsolatedDefaults()
-        defaults.set(1, forKey: "cotabbyDebounceMilliseconds")
-        defaults.set(-5, forKey: "cotabbyFocusPollIntervalMilliseconds")
+        defaults.set(1, forKey: "ghostypeDebounceMilliseconds")
+        defaults.set(-5, forKey: "ghostypeFocusPollIntervalMilliseconds")
 
         let data = SuggestionSettingsStore(userDefaults: defaults).load(configuration: .standard)
 
@@ -179,7 +179,7 @@ final class SuggestionSettingsStoreTests: XCTestCase {
 
     func test_load_customRulesPresentHonoredVerbatim() async {
         let defaults = makeIsolatedDefaults()
-        defaults.set(["Write in the user's voice"], forKey: "cotabbyCustomRules")
+        defaults.set(["Write in the user's voice"], forKey: "ghostypeCustomRules")
 
         let data = SuggestionSettingsStore(userDefaults: defaults).load(configuration: .standard)
 
@@ -190,11 +190,11 @@ final class SuggestionSettingsStoreTests: XCTestCase {
 
     func test_load_scrubsLegacyCustomIndicatorImageData() async {
         let defaults = makeIsolatedDefaults()
-        defaults.set(Data([0x1, 0x2, 0x3]), forKey: "cotabbyCustomIndicatorImageData")
+        defaults.set(Data([0x1, 0x2, 0x3]), forKey: "ghostypeCustomIndicatorImageData")
 
         _ = SuggestionSettingsStore(userDefaults: defaults).load(configuration: .standard)
 
-        XCTAssertNil(defaults.data(forKey: "cotabbyCustomIndicatorImageData"))
+        XCTAssertNil(defaults.data(forKey: "ghostypeCustomIndicatorImageData"))
     }
 
     // MARK: - Save / load round-trips
@@ -275,7 +275,7 @@ final class SuggestionSettingsStoreTests: XCTestCase {
         store.savePauseState(.until(Date().addingTimeInterval(-1)))
 
         XCTAssertNil(store.load(configuration: .standard).pauseState)
-        XCTAssertNil(defaults.object(forKey: "cotabbySuggestionPauseState"))
+        XCTAssertNil(defaults.object(forKey: "ghostypeSuggestionPauseState"))
     }
 
     func test_load_fadeInSuggestionsDefaultsOn() async {
@@ -312,31 +312,31 @@ final class SuggestionSettingsStoreTests: XCTestCase {
     func test_load_migratesShippedFastestDefaultWithoutReenablingFade() async {
         let defaults = makeIsolatedDefaults()
         // v0.6.1-beta wrote its 0.05s default during every load, even when the slider was untouched.
-        defaults.set(0.05, forKey: "cotabbyFadeInDurationSeconds")
-        defaults.set(false, forKey: "cotabbyFadeInSuggestions")
+        defaults.set(0.05, forKey: "ghostypeFadeInDurationSeconds")
+        defaults.set(false, forKey: "ghostypeFadeInSuggestions")
 
         let data = SuggestionSettingsStore(userDefaults: defaults).load(configuration: .standard)
 
         XCTAssertEqual(data.fadeInDurationSeconds, 0.10, accuracy: 0.0001)
         XCTAssertFalse(data.fadeInSuggestions, "speed migration must not re-enable a disabled fade")
-        XCTAssertEqual(defaults.integer(forKey: "cotabbyFadeInDurationDefaultRevision"), 1)
+        XCTAssertEqual(defaults.integer(forKey: "ghostypeFadeInDurationDefaultRevision"), 1)
     }
 
     func test_load_preservesCustomizedFadeInDurationDuringDefaultMigration() async {
         let defaults = makeIsolatedDefaults()
-        defaults.set(0.25, forKey: "cotabbyFadeInDurationSeconds")
+        defaults.set(0.25, forKey: "ghostypeFadeInDurationSeconds")
 
         let data = SuggestionSettingsStore(userDefaults: defaults).load(configuration: .standard)
 
         XCTAssertEqual(data.fadeInDurationSeconds, 0.25, accuracy: 0.0001)
-        XCTAssertEqual(defaults.integer(forKey: "cotabbyFadeInDurationDefaultRevision"), 1)
+        XCTAssertEqual(defaults.integer(forKey: "ghostypeFadeInDurationDefaultRevision"), 1)
     }
 
     func test_load_preservesFastestTickChosenAfterDefaultMigration() async {
         let defaults = makeIsolatedDefaults()
         let store = SuggestionSettingsStore(userDefaults: defaults)
         // First launch upgrades the shipped default and records the one-time revision.
-        defaults.set(0.05, forKey: "cotabbyFadeInDurationSeconds")
+        defaults.set(0.05, forKey: "ghostypeFadeInDurationSeconds")
         XCTAssertEqual(store.load(configuration: .standard).fadeInDurationSeconds, 0.10, accuracy: 0.0001)
 
         // The same numeric value now comes from an explicit slider selection and must remain fastest.
@@ -351,7 +351,7 @@ final class SuggestionSettingsStoreTests: XCTestCase {
         let defaults = makeIsolatedDefaults()
         // Above the ceiling: must clamp down so a hand-edited default can't strand the user on a fade
         // long enough to read as the suggestion lagging the caret.
-        defaults.set(5.0, forKey: "cotabbyFadeInDurationSeconds")
+        defaults.set(5.0, forKey: "ghostypeFadeInDurationSeconds")
 
         let data = SuggestionSettingsStore(userDefaults: defaults).load(configuration: .standard)
 
@@ -378,7 +378,7 @@ final class SuggestionSettingsStoreTests: XCTestCase {
     func test_load_clampsOutOfRangeGhostTextOpacity() async {
         let defaults = makeIsolatedDefaults()
         // Below the floor: must clamp up rather than render the suggestion invisible.
-        defaults.set(0.01, forKey: "cotabbyGhostTextOpacity")
+        defaults.set(0.01, forKey: "ghostypeGhostTextOpacity")
 
         let data = SuggestionSettingsStore(userDefaults: defaults).load(configuration: .standard)
 
@@ -402,7 +402,7 @@ final class SuggestionSettingsStoreTests: XCTestCase {
     func test_load_clampsOutOfRangeGhostTextSizeMultiplier() async {
         let defaults = makeIsolatedDefaults()
         // Above the ceiling: must clamp down so a hand-edited default can't render giant ghost text.
-        defaults.set(5.0, forKey: "cotabbyGhostTextSizeMultiplier")
+        defaults.set(5.0, forKey: "ghostypeGhostTextSizeMultiplier")
 
         let data = SuggestionSettingsStore(userDefaults: defaults).load(configuration: .standard)
 
@@ -428,20 +428,20 @@ final class SuggestionSettingsStoreTests: XCTestCase {
 
     func test_load_spellingDictionariesFiltersUnknownCodesAndStabilizesOrder() async {
         let defaults = makeIsolatedDefaults()
-        defaults.set([" ru ", "unknown", "de", "ru"], forKey: "cotabbyEnabledSpellingDictionaryCodes")
+        defaults.set([" ru ", "unknown", "de", "ru"], forKey: "ghostypeEnabledSpellingDictionaryCodes")
 
         let data = SuggestionSettingsStore(userDefaults: defaults).load(configuration: .standard)
 
         XCTAssertEqual(data.enabledSpellingDictionaryCodes, ["de", "ru"])
         XCTAssertEqual(
-            defaults.stringArray(forKey: "cotabbyEnabledSpellingDictionaryCodes"),
+            defaults.stringArray(forKey: "ghostypeEnabledSpellingDictionaryCodes"),
             ["de", "ru"]
         )
     }
 
     func test_load_spellingDictionariesPreservesExplicitEmptySelection() async {
         let defaults = makeIsolatedDefaults()
-        defaults.set([String](), forKey: "cotabbyEnabledSpellingDictionaryCodes")
+        defaults.set([String](), forKey: "ghostypeEnabledSpellingDictionaryCodes")
 
         let data = SuggestionSettingsStore(userDefaults: defaults).load(configuration: .standard)
 
@@ -506,8 +506,8 @@ final class SuggestionSettingsStoreTests: XCTestCase {
         let defaults = makeIsolatedDefaults()
         // A user upgrading from the model-only release has filenames but no engine keys. The model
         // selections must survive and the engine must resolve to Open Source so their setup is intact.
-        defaults.set("small-model.gguf", forKey: "cotabbyBatteryModelFilename")
-        defaults.set("big-model.gguf", forKey: "cotabbyPluggedInModelFilename")
+        defaults.set("small-model.gguf", forKey: "ghostypeBatteryModelFilename")
+        defaults.set("big-model.gguf", forKey: "ghostypePluggedInModelFilename")
 
         let data = SuggestionSettingsStore(userDefaults: defaults).load(configuration: .standard)
 
@@ -523,23 +523,23 @@ final class SuggestionSettingsStoreTests: XCTestCase {
         let defaults = makeIsolatedDefaults()
         // Hand-written value: leading #, lowercase, stray whitespace. The store must canonicalize it
         // so the overlay and the picker agree on one representation.
-        defaults.set("  #a1b2c3 ", forKey: "cotabbyCustomSuggestionTextColorHex")
+        defaults.set("  #a1b2c3 ", forKey: "ghostypeCustomSuggestionTextColorHex")
 
         let data = SuggestionSettingsStore(userDefaults: defaults).load(configuration: .standard)
 
         XCTAssertEqual(data.customSuggestionTextColorHex, "A1B2C3")
-        XCTAssertEqual(defaults.string(forKey: "cotabbyCustomSuggestionTextColorHex"), "A1B2C3")
+        XCTAssertEqual(defaults.string(forKey: "ghostypeCustomSuggestionTextColorHex"), "A1B2C3")
     }
 
     func test_load_discardsMalformedColorHex() async {
         let defaults = makeIsolatedDefaults()
-        defaults.set("ZZZZZZ", forKey: "cotabbyCustomSuggestionTextColorHex")
+        defaults.set("ZZZZZZ", forKey: "ghostypeCustomSuggestionTextColorHex")
 
         let data = SuggestionSettingsStore(userDefaults: defaults).load(configuration: .standard)
 
         XCTAssertNil(data.customSuggestionTextColorHex)
         // The write-back must scrub the unusable value rather than re-persisting it.
-        XCTAssertNil(defaults.string(forKey: "cotabbyCustomSuggestionTextColorHex"))
+        XCTAssertNil(defaults.string(forKey: "ghostypeCustomSuggestionTextColorHex"))
     }
 
     func test_saveCustomSuggestionTextColorHex_persistsValueAndNilRemoves() async {
@@ -547,10 +547,10 @@ final class SuggestionSettingsStoreTests: XCTestCase {
         let store = SuggestionSettingsStore(userDefaults: defaults)
 
         store.saveCustomSuggestionTextColorHex("AABBCC")
-        XCTAssertEqual(defaults.string(forKey: "cotabbyCustomSuggestionTextColorHex"), "AABBCC")
+        XCTAssertEqual(defaults.string(forKey: "ghostypeCustomSuggestionTextColorHex"), "AABBCC")
 
         store.saveCustomSuggestionTextColorHex(nil)
-        XCTAssertNil(defaults.object(forKey: "cotabbyCustomSuggestionTextColorHex"))
+        XCTAssertNil(defaults.object(forKey: "ghostypeCustomSuggestionTextColorHex"))
     }
 
     func test_normalizedHexString_acceptsOnlySixHexDigits() async {
@@ -606,8 +606,8 @@ final class SuggestionSettingsStoreTests: XCTestCase {
         ]
         for testCase in cases {
             let defaults = makeIsolatedDefaults()
-            if let floor = testCase.floor { defaults.set(floor, forKey: "cotabbyGhostFontSizeFloor") }
-            if let ceiling = testCase.ceiling { defaults.set(ceiling, forKey: "cotabbyGhostFontSizeCeiling") }
+            if let floor = testCase.floor { defaults.set(floor, forKey: "ghostypeGhostFontSizeFloor") }
+            if let ceiling = testCase.ceiling { defaults.set(ceiling, forKey: "ghostypeGhostFontSizeCeiling") }
 
             let data = SuggestionSettingsStore(userDefaults: defaults).load(configuration: .standard)
 
@@ -632,7 +632,7 @@ final class SuggestionSettingsStoreTests: XCTestCase {
     func test_load_capsPersistedExtendedContext() async {
         let defaults = makeIsolatedDefaults()
         let maximum = SuggestionSettingsStore.maximumExtendedContextCharacters
-        defaults.set(String(repeating: "x", count: maximum + 300), forKey: "cotabbyExtendedContext")
+        defaults.set(String(repeating: "x", count: maximum + 300), forKey: "ghostypeExtendedContext")
 
         let data = SuggestionSettingsStore(userDefaults: defaults).load(configuration: .standard)
 
@@ -660,7 +660,7 @@ final class SuggestionSettingsStoreTests: XCTestCase {
             DisabledApplicationRule(bundleIdentifier: "   ", displayName: "Ghost"),
             DisabledApplicationRule(bundleIdentifier: " com.example.keep ", displayName: "  ")
         ]
-        defaults.set(try JSONEncoder().encode(persisted), forKey: "cotabbyDisabledAppRules")
+        defaults.set(try JSONEncoder().encode(persisted), forKey: "ghostypeDisabledAppRules")
 
         let data = SuggestionSettingsStore(userDefaults: defaults).load(configuration: .standard)
 
@@ -692,10 +692,10 @@ final class SuggestionSettingsStoreTests: XCTestCase {
         // A hand-edited or corrupted plist can hold the wrong type under our keys. Load must treat
         // each one as "present but unusable" and degrade to a safe value instead of crashing.
         // Data is used for the user name because UserDefaults converts numbers to strings.
-        defaults.set(Data([0x01]), forKey: "cotabbyUserName")
-        defaults.set("not-an-array", forKey: "cotabbyCustomRules")
-        defaults.set("not-an-array", forKey: "cotabbyResponseLanguages")
-        defaults.set("not-an-array", forKey: "cotabbyEnabledSpellingDictionaryCodes")
+        defaults.set(Data([0x01]), forKey: "ghostypeUserName")
+        defaults.set("not-an-array", forKey: "ghostypeCustomRules")
+        defaults.set("not-an-array", forKey: "ghostypeResponseLanguages")
+        defaults.set("not-an-array", forKey: "ghostypeEnabledSpellingDictionaryCodes")
 
         let data = SuggestionSettingsStore(userDefaults: defaults).load(configuration: .standard)
 
@@ -774,7 +774,7 @@ final class SuggestionSettingsStoreTests: XCTestCase {
         store.savePluggedInEngine(.appleIntelligence)
         store.savePluggedInModelFilename("big.gguf")
         store.savePluggedInEndpointModelName("big-endpoint")
-        defaults.set("Spanish", forKey: "cotabbyResponseLanguage")
+        defaults.set("Spanish", forKey: "ghostypeResponseLanguage")
 
         // Sanity: the dirty values really landed, so the assertions below aren't vacuous.
         XCTAssertNotEqual(store.load(configuration: .standard), pristine)
@@ -783,7 +783,7 @@ final class SuggestionSettingsStoreTests: XCTestCase {
 
         XCTAssertEqual(afterReset, pristine)
         XCTAssertEqual(store.load(configuration: .standard), pristine, "reset must persist for the next launch")
-        XCTAssertNil(defaults.object(forKey: "cotabbyResponseLanguage"), "the legacy key must be scrubbed too")
+        XCTAssertNil(defaults.object(forKey: "ghostypeResponseLanguage"), "the legacy key must be scrubbed too")
     }
 
     // MARK: - helpers
@@ -792,7 +792,7 @@ final class SuggestionSettingsStoreTests: XCTestCase {
     /// `removePersistentDomain` resets the in-memory suite to a clean slate before use, and the
     /// teardown block removes whatever the test persisted so suites do not accumulate on disk.
     private func makeIsolatedDefaults() -> UserDefaults {
-        let suiteName = "cotabby.test.settingsStore.\(UUID().uuidString)"
+        let suiteName = "ghostype.test.settingsStore.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defaults.removePersistentDomain(forName: suiteName)
         addTeardownBlock {

@@ -86,7 +86,7 @@ final class FocusModelsTests: XCTestCase {
     }
 
     func test_focusedInputSnapshot_identityPairsElementWithFocusSequence() {
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(elementIdentifier: "field-a", focusChangeSequence: 4)
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(elementIdentifier: "field-a", focusChangeSequence: 4)
 
         XCTAssertEqual(snapshot.identity, FocusedInputIdentity(elementIdentifier: "field-a", focusChangeSequence: 4))
     }
@@ -96,18 +96,18 @@ final class FocusModelsTests: XCTestCase {
         let underWindow = String(repeating: "a", count: window - 1)
         let atWindow = String(repeating: "a", count: window)
 
-        XCTAssertFalse(CotabbyTestFixtures.focusedInputSnapshot(precedingText: underWindow).precedingTextMayBeTruncated)
-        XCTAssertTrue(CotabbyTestFixtures.focusedInputSnapshot(precedingText: atWindow).precedingTextMayBeTruncated)
+        XCTAssertFalse(GhostypeTestFixtures.focusedInputSnapshot(precedingText: underWindow).precedingTextMayBeTruncated)
+        XCTAssertTrue(GhostypeTestFixtures.focusedInputSnapshot(precedingText: atWindow).precedingTextMayBeTruncated)
         // The window is measured in UTF-16 units, so a surrogate-pair emoji counts twice.
         let emojiAtWindow = String(repeating: "\u{1F600}", count: window / 2)
-        XCTAssertTrue(CotabbyTestFixtures.focusedInputSnapshot(precedingText: emojiAtWindow).precedingTextMayBeTruncated)
+        XCTAssertTrue(GhostypeTestFixtures.focusedInputSnapshot(precedingText: emojiAtWindow).precedingTextMayBeTruncated)
 
-        XCTAssertFalse(CotabbyTestFixtures.focusedInputSnapshot(trailingText: underWindow).trailingTextMayBeTruncated)
-        XCTAssertTrue(CotabbyTestFixtures.focusedInputSnapshot(trailingText: atWindow).trailingTextMayBeTruncated)
-        XCTAssertFalse(CotabbyTestFixtures.focusedInputSnapshot(precedingText: atWindow).trailingTextMayBeTruncated)
+        XCTAssertFalse(GhostypeTestFixtures.focusedInputSnapshot(trailingText: underWindow).trailingTextMayBeTruncated)
+        XCTAssertTrue(GhostypeTestFixtures.focusedInputSnapshot(trailingText: atWindow).trailingTextMayBeTruncated)
+        XCTAssertFalse(GhostypeTestFixtures.focusedInputSnapshot(precedingText: atWindow).trailingTextMayBeTruncated)
         // An empty trailing text the host never delivered is unknown, not the end of the field.
-        XCTAssertTrue(CotabbyTestFixtures.focusedInputSnapshot(trailingTextUnavailable: true).trailingTextMayBeTruncated)
-        XCTAssertFalse(CotabbyTestFixtures.focusedInputSnapshot(trailingTextUnavailable: true).precedingTextMayBeTruncated)
+        XCTAssertTrue(GhostypeTestFixtures.focusedInputSnapshot(trailingTextUnavailable: true).trailingTextMayBeTruncated)
+        XCTAssertFalse(GhostypeTestFixtures.focusedInputSnapshot(trailingTextUnavailable: true).precedingTextMayBeTruncated)
     }
 
     func test_focusPollingEvent_changeSummaryLabelsReflectFocusChange() {

@@ -30,7 +30,7 @@ final class MirrorOverlayLayoutTests: XCTestCase {
     ) -> MirrorOverlayLayout {
         MirrorOverlayLayout.make(
             suggestion: suggestion,
-            geometry: CotabbyTestFixtures.overlayGeometry(
+            geometry: GhostypeTestFixtures.overlayGeometry(
                 caretRect: caret,
                 inputFrameRect: inputFrame,
                 isRightToLeft: isRightToLeft
@@ -225,7 +225,7 @@ final class MirrorOverlayLayoutTests: XCTestCase {
     /// `CGRect.isEmpty` calls empty. Measured 2026-09-11 in Gmail's compose body: every mid-line card
     /// was anchored under the whole body, 440pt below the caret. A caret with height is a line.
     func test_make_zeroWidthCaretStillAnchorsUnderItsLine() {
-        let geometry = CotabbyTestFixtures.overlayGeometry(
+        let geometry = GhostypeTestFixtures.overlayGeometry(
             caretRect: CGRect(x: 1117, y: 469, width: 0, height: 15),
             inputFrameRect: CGRect(x: 1000, y: 70, width: 500, height: 420)
         )

@@ -17,7 +17,7 @@ import Logging
 ///
 /// Unlike the sigil features it is driven by focus snapshots, not keystrokes: a selection is
 /// something the user does with the mouse or Shift-arrows, and the focus tracker is what notices it.
-/// Created once by `CotabbyAppEnvironment` and lives for the app's lifetime.
+/// Created once by `GhostypeAppEnvironment` and lives for the app's lifetime.
 @MainActor
 final class SynonymController {
     private let panel: any InlinePreviewPresenting
@@ -193,7 +193,7 @@ final class SynonymController {
             let snapshot = self.focusModel.snapshot
             guard SelectedWordSynonyms.selectedWord(in: snapshot) == expected.word,
                   snapshot.context?.focusChangeSequence == expected.focusChangeSequence else {
-                CotabbyLogger.suggestion.debug("synonym commit skipped: selection moved before the replace")
+                GhostypeLogger.suggestion.debug("synonym commit skipped: selection moved before the replace")
                 return
             }
             _ = self.inserter.replace(deletingCharacterCount: 0, with: synonym)

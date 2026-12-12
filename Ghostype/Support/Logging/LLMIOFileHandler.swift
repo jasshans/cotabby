@@ -4,7 +4,7 @@ import Logging
 /// File overview:
 /// Dedicated JSONL sink for full LLM prompts and completions.
 ///
-/// Kept separate from `cotabby.jsonl` so the main event stream stays readable: a single generation
+/// Kept separate from `ghostype.jsonl` so the main event stream stays readable: a single generation
 /// can carry several KB of prompt text, and inlining that into every other log line would drown
 /// the orchestration signal an AI debugger actually wants to follow.
 ///
@@ -134,7 +134,7 @@ nonisolated final class LLMIOFileWriter: @unchecked Sendable {
 
 /// swift-log handler that mirrors `FileLogHandler` but writes to the separate LLM I/O file. The
 /// caller is expected to pass the full prompt and completion text via `Logger.Metadata`; the
-/// handler does not inspect log levels because every event routed to `CotabbyLogger.llmIO` is
+/// handler does not inspect log levels because every event routed to `GhostypeLogger.llmIO` is
 /// intentional.
 struct LLMIOFileHandler: LogHandler {
     var metadata: Logging.Logger.Metadata = [:]

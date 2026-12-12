@@ -469,7 +469,7 @@ extension SuggestionCoordinator {
                 requestPrecedingText: result.spacingIsExact ? request.context.precedingText : nil
             )
             self.suggestionAnchorCache.record(identityKey: identityKey, precedingText: precedingText, fullText: text)
-            CotabbyLogger.suggestion.debug(
+            GhostypeLogger.suggestion.debug(
                 "Prefetched the continuation of the visible suggestion",
                 metadata: [
                     "stage": .string("continuation-prefetch"),
@@ -1204,7 +1204,7 @@ extension SuggestionCoordinator {
                     : "\\u{\(String(scalar.value, radix: 16))}"
             }.joined()
         }
-        CotabbyLogger.suggestion.debug(
+        GhostypeLogger.suggestion.debug(
             "Reconciliation invalidated the session",
             metadata: [
                 "stage": .string("reconcile-mismatch"),
@@ -1415,7 +1415,7 @@ extension SuggestionCoordinator {
             return
         }
 
-        CotabbyLogger.suggestion.debug("Predictions disabled: \(reason)")
+        GhostypeLogger.suggestion.debug("Predictions disabled: \(reason)")
         cancelPredictionWork()
         resetCachedGenerationContext()
         // Key, scheduling, and reconcile paths reach here for the same transient field states the

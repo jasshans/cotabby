@@ -132,6 +132,6 @@ final class AppUpdateManager {
     }
 
     private func log(_ message: String) {
-        CotabbyLogger.updates.info("\(message)")
+        GhostypeLogger.updates.info("\(message)")
     }
 }

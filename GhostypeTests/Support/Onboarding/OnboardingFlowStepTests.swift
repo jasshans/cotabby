@@ -7,7 +7,7 @@ import XCTest
 /// inserted, the coordinator's progress key must move to a fresh name at the same time.
 final class OnboardingFlowStepTests: XCTestCase {
     func test_rawValues_pinThePersistedNumberingScheme() {
-        // These exact indices are what `cotabbyOnboardingProgressStep2` stores on disk.
+        // These exact indices are what `ghostypeOnboardingProgressStep2` stores on disk.
         XCTAssertEqual(WelcomeStep.welcome.rawValue, 0)
         XCTAssertEqual(WelcomeStep.permissions.rawValue, 1)
         XCTAssertEqual(WelcomeStep.template.rawValue, 2)

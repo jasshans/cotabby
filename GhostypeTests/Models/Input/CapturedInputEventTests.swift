@@ -17,7 +17,7 @@ final class CapturedInputEventTests: XCTestCase {
         ]
 
         for expectation in expectations {
-            let event = CotabbyTestFixtures.inputEvent(kind: expectation.kind)
+            let event = GhostypeTestFixtures.inputEvent(kind: expectation.kind)
             XCTAssertEqual(event.shouldSchedulePrediction, expectation.schedules, "\(expectation.kind) scheduling")
             XCTAssertEqual(event.shouldClearSuggestion, expectation.clears, "\(expectation.kind) clearing")
         }

@@ -106,7 +106,7 @@ struct HomePaneView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 // The brand-blue glow the onboarding welcome hero casts, scaled to this logo size,
                 // so finishing onboarding and landing on Home reads as one continuous surface.
-                .shadow(color: CotabbyBrand.accent.opacity(0.4), radius: 16, y: 6)
+                .shadow(color: GhostypeBrand.accent.opacity(0.4), radius: 16, y: 6)
                 .scaleEffect(hasAppeared ? 1 : 0.9)
                 .opacity(hasAppeared ? 1 : 0)
 
@@ -139,7 +139,7 @@ struct HomePaneView: View {
     }
 
     private var appVersionText: String? {
-        Bundle.main.cotabbyDisplayVersion
+        Bundle.main.ghostypeDisplayVersion
     }
 
     // MARK: - Search

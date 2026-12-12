@@ -52,10 +52,9 @@ These rules explain most of the structure:
   reconciliation, layout, and low-level bridging helpers.
 - [GhostypeTests](GhostypeTests): unit tests and microbenchmarks, with emphasis on pure Support and
   Models behavior.
-- CotabbyInference: the llama.cpp Swift wrapper consumed from an external SwiftPM package; native
-  code is not vendored here. The mid-word anchoring needs a required-prefix constraint that is not in
-  `FuJacob/cotabbyinference` main yet, so the package resolves from the `feat/required-prefix` branch
-  of the `Mason363/cotabbyinference` fork that adds it; the pin returns to main once it lands there.
+- [GhostypeInference](GhostypeInference): the locally maintained SwiftPM package that wraps
+  llama.cpp. The native source ships in this repository, so builds do not depend on an external
+  source fork. Its adapted upstream code retains the original license notice.
 
 [SOURCE_LAYOUT.md](SOURCE_LAYOUT.md) expands this map into the canonical nested source and test
 layout. Child folders name stable responsibilities inside a subsystem; they do not create Swift
@@ -95,14 +94,14 @@ content signatures, settings continuity, and session state.
 
 Read these first:
 
-1. [CotabbyApp.swift](Ghostype/App/Core/CotabbyApp.swift)
+1. [GhostypeApp.swift](Ghostype/App/Core/GhostypeApp.swift)
 2. [AppDelegate.swift](Ghostype/App/Core/AppDelegate.swift)
-3. [CotabbyAppEnvironment.swift](Ghostype/App/Core/CotabbyAppEnvironment.swift)
+3. [GhostypeAppEnvironment.swift](Ghostype/App/Core/GhostypeAppEnvironment.swift)
 
 | Owner | Responsibility | Lifetime |
 | --- | --- | --- |
-| CotabbyApp | SwiftUI scenes, MenuBarExtra, AppDelegate bridge | Process |
-| CotabbyAppEnvironment | Construct the shared object graph and retain graph-internal subscriptions | Process |
+| GhostypeApp | SwiftUI scenes, MenuBarExtra, AppDelegate bridge | Process |
+| GhostypeAppEnvironment | Construct the shared object graph and retain graph-internal subscriptions | Process |
 | AppDelegate | Start/stop services and retain lifecycle-driven subscriptions | Process |
 | Coordinators | Orchestrate one product surface across services | App or window |
 | Services | Own one side effect, OS boundary, or mutable subsystem | Injected |
@@ -113,7 +112,7 @@ coordination, inline commands, and onboarding after launch. It stops new work be
 global taps, polling, and native resources at termination. Production service startup is skipped in
 the XCTest host.
 
-CotabbyAppEnvironment also owns important subscriptions: focus cadence, global-toggle tap binding,
+GhostypeAppEnvironment also owns important subscriptions: focus cadence, global-toggle tap binding,
 power-profile application, engine/model selection, and endpoint connection invalidation. AppDelegate
 owns permission reactions, engine runtime start/stop, overlays, model-directory refresh, and
 process-lifecycle behavior. Both retain subscriptions because both own different relationships.
@@ -250,7 +249,7 @@ text. Posting events is not treated as proof of success; the later AX snapshot i
   for Apple Intelligence. It uses the framework's instructions channel, streams cumulative partials,
   and keeps a one-use compatible prewarmed session. Unsupported language/locale can fall back to llama.
 - [LlamaSuggestionEngine.swift](Ghostype/Services/Runtime/Llama/LlamaSuggestionEngine.swift) for an in-process
-  GGUF base model through CotabbyInference. [LlamaRuntimeManager.swift](Ghostype/Services/Runtime/Llama/LlamaRuntimeManager.swift)
+  GGUF base model through GhostypeInference. [LlamaRuntimeManager.swift](Ghostype/Services/Runtime/Llama/LlamaRuntimeManager.swift)
   publishes state; [LlamaRuntimeCore.swift](Ghostype/Services/Runtime/Llama/LlamaRuntimeCore.swift) owns native
   pointers, tokenization, KV-cache reuse, prefill, sampling, abort, and shutdown.
 - [OpenAICompatibleSuggestionEngine.swift](Ghostype/Services/Runtime/OpenAICompatible/OpenAICompatibleSuggestionEngine.swift)
@@ -262,7 +261,7 @@ LlamaRuntimeCore is a nonisolated lock/condition-protected native boundary, not 
 autocomplete lock serializes cache/decode state, and its lifecycle condition prevents shutdown from
 racing active native work. Heavy work runs away from MainActor.
 
-The app and CotabbyInference intentionally expose one live autocomplete sequence. The package uses
+The app and GhostypeInference intentionally expose one live autocomplete sequence. The package uses
 one llama.cpp sequence slot and a changing external ID to reject stale work after a reset; the Swift
 generation loop remains the single owner of the output-token budget.
 
@@ -541,17 +540,18 @@ SuggestionCoordinator just because that is where its symptom becomes visible.
 Development schemes launch with -ghostype-debug. That enables local privacy-sensitive diagnostics in
 addition to unified logging:
 
-- ~/Library/Logs/Ghostype/cotabby.jsonl: structured event stream.
+- ~/Library/Logs/Ghostype/ghostype.jsonl: structured event stream.
 - ~/Library/Logs/Ghostype/llm-io.jsonl: full prompt/completion records.
-- ~/Desktop/cotabby-ax-dump.txt: most recent Chrome focus AX tree.
-- ~/Desktop/cotabby-debug-screenshots/: retained visual-context capture/OCR pairs.
+- ~/Desktop/ghostype-ax-dump.txt: most recent Chrome focus AX tree.
+- ~/Desktop/ghostype-debug-screenshots/: retained visual-context capture/OCR pairs.
 
 Every prediction carries a request_id through coordinator, router, engine, and LLM-I/O records. Start
 with category focus for field/geometry failures, suggestion for state/acceptance failures, runtime for
 model failures, and app for permissions/lifecycle.
 
-[project.yml](project.yml) is the Xcode project source of truth. XcodeGen produces the committed
-[Ghostype.xcodeproj](Ghostype.xcodeproj); CI regenerates it and fails when the checked-in project differs.
+[project.yml](project.yml) is the Xcode project source of truth. The generated
+[Ghostype.xcodeproj](Ghostype.xcodeproj) is checked in for direct opening in Xcode; CI regenerates it
+and fails when the checked-in project differs.
 Debug and Release build the same Ghostype app identity, preference domain, icon, and model storage.
 The Debug configuration exposes General > Development > Show Development Debug Overlays (off by
 default); AppDelegate forwards that live preference to the presentation controller and polling
@@ -576,14 +576,14 @@ policies, prompt utilities, normalization, and layout logic should receive focus
 
 | Symptom or change | Start here |
 | --- | --- |
-| App startup, duplicate service, shutdown | CotabbyAppEnvironment, AppDelegate |
+| App startup, duplicate service, shutdown | GhostypeAppEnvironment, AppDelegate |
 | Field not detected or wrong app policy | FocusTracker, FocusSnapshotResolver |
 | Ghost at wrong location | AXTextGeometryResolver, CompletionRenderModePolicy, OverlayController |
 | Suggestion never starts | SuggestionAvailabilityEvaluator, SuggestionCoordinator+Prediction |
 | Old suggestion appears | SuggestionWorkController, focus/content signatures |
 | Wrong prompt or leaked optional context | SuggestionRequestFactory, prompt renderer, sanitizer |
 | Backend selection or memory issue | SuggestionEngineRouter, AppDelegate, LlamaRuntimeManager |
-| Native decode/cache/shutdown issue | LlamaRuntimeCore, CotabbyInference boundary |
+| Native decode/cache/shutdown issue | LlamaRuntimeCore, GhostypeInference boundary |
 | Partial/final output mismatch | streaming policy, SuggestionTextNormalizer, seam guards |
 | Rapid Tab leaks to the host after exhausting a tail | PostExhaustionAcceptanceState, acceptance coordinator |
 | Acceptance key passes through or is stolen | InputMonitor, acceptance validation |

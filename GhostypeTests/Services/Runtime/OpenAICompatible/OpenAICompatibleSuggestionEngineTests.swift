@@ -32,7 +32,7 @@ final class OpenAICompatibleSuggestionEngineTests: XCTestCase {
         let engine = makeEngine(mode: .completions, apiKey: "key-123")
 
         let result = try await engine.generateSuggestion(
-            for: CotabbyTestFixtures.suggestionRequest(generation: 7)
+            for: GhostypeTestFixtures.suggestionRequest(generation: 7)
         )
 
         XCTAssertEqual(result.rawText, " world")
@@ -73,10 +73,10 @@ final class OpenAICompatibleSuggestionEngineTests: XCTestCase {
         }
 
         await makeEngine(baseURL: "https://models.example.com/v1")
-            .prewarm(for: CotabbyTestFixtures.suggestionRequest())
+            .prewarm(for: GhostypeTestFixtures.suggestionRequest())
         XCTAssertTrue(EngineStubURLProtocol.requestedURLs.isEmpty, "Generic endpoints must never receive /api/generate")
 
-        await makeEngine().prewarm(for: CotabbyTestFixtures.suggestionRequest())
+        await makeEngine().prewarm(for: GhostypeTestFixtures.suggestionRequest())
         XCTAssertEqual(EngineStubURLProtocol.requestedURLs, ["http://127.0.0.1:11434/api/generate"])
     }
 
@@ -123,7 +123,7 @@ final class OpenAICompatibleSuggestionEngineTests: XCTestCase {
         line: UInt = #line
     ) async {
         do {
-            _ = try await engine.generateSuggestion(for: CotabbyTestFixtures.suggestionRequest())
+            _ = try await engine.generateSuggestion(for: GhostypeTestFixtures.suggestionRequest())
             XCTFail("Expected \(expected)", file: file, line: line)
         } catch let error as SuggestionClientError {
             switch (error, expected) {

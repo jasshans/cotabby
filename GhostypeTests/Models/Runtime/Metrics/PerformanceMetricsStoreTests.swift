@@ -14,7 +14,7 @@ final class PerformanceMetricsStoreTests: XCTestCase {
 
     /// Persisted-blob key, mirrored from the production constant: it is a persistence contract,
     /// so a silent rename should fail a test.
-    private static let entriesKey = "cotabbyPerformanceMetricEntries"
+    private static let entriesKey = "ghostypePerformanceMetricEntries"
 
     private var userDefaultsSuites: [(suiteName: String, userDefaults: UserDefaults)] = []
 
@@ -27,7 +27,7 @@ final class PerformanceMetricsStoreTests: XCTestCase {
     }
 
     private func makeUserDefaults() -> UserDefaults {
-        let suiteName = "io.cotabby.tests.PerformanceMetricsStoreTests-\(UUID().uuidString)"
+        let suiteName = "io.ghostype.tests.PerformanceMetricsStoreTests-\(UUID().uuidString)"
         guard let userDefaults = UserDefaults(suiteName: suiteName) else {
             XCTFail("Expected an isolated UserDefaults suite")
             return .standard

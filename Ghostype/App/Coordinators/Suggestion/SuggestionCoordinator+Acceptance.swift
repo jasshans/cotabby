@@ -705,7 +705,7 @@ extension SuggestionCoordinator {
         reason: String,
         clearDiagnostics: Bool = true
     ) {
-        CotabbyLogger.suggestion.debug("Invalidating active suggestion: \(reason)")
+        GhostypeLogger.suggestion.debug("Invalidating active suggestion: \(reason)")
         // The dying session is exactly what a backspace-rollback wants restored a moment later;
         // remember it (string-only) before the state is torn down.
         if let session = interactionState.activeSession, !session.kind.isCorrection {
@@ -922,7 +922,7 @@ extension SuggestionCoordinator {
     /// controller publishes state synchronously, before any optional opacity animation completes;
     /// this is submission latency, not a compositor timestamp or a judgment of useful text.
     private func recordSuggestionPresentation(context: FocusedInputContext, isCorrection: Bool = false) {
-        if CotabbyDebugOptions.isEnabled, overlayState.isVisible,
+        if GhostypeDebugOptions.isEnabled, overlayState.isVisible,
            let measurement = suggestionPresentationTiming.presented(
                identity: FocusedInputIdentity(
                    elementIdentifier: context.elementIdentifier,
@@ -930,7 +930,7 @@ extension SuggestionCoordinator {
                ),
                at: ProcessInfo.processInfo.systemUptime
            ) {
-            CotabbyLogger.suggestion.debug("First suggestion presentation submitted after input", metadata: [
+            GhostypeLogger.suggestion.debug("First suggestion presentation submitted after input", metadata: [
                 "stage": "first-presentation",
                 "request_id": .string(latestRequestID ?? "req_none"),
                 "input_kind": .string(measurement.inputKind),
@@ -1174,7 +1174,7 @@ extension SuggestionCoordinator {
             if let skipReason = anchor.skipReason {
                 metadata["repair_outcome"] = .string("skipped")
                 metadata["skip_reason"] = .string(skipReason.rawValue)
-                CotabbyLogger.suggestion.debug(
+                GhostypeLogger.suggestion.debug(
                     "Kept the AX caret; its geometry source outranks the layout estimate.",
                     metadata: metadata
                 )
@@ -1193,7 +1193,7 @@ extension SuggestionCoordinator {
             metadata["used_observed_line_height"] = .stringConvertible(estimate.usedObservedLineHeight)
             metadata["used_observed_content_edges"] = .stringConvertible(estimate.usedObservedContentEdges)
             metadata["layout_font_point_size"] = .stringConvertible(Double(estimate.layoutFontPointSize))
-            CotabbyLogger.suggestion.debug(
+            GhostypeLogger.suggestion.debug(
                 substituted
                     ? "Replaced the AX caret with a text-layout estimate."
                     : "Kept the AX caret over the text-layout estimate.",
@@ -1202,7 +1202,7 @@ extension SuggestionCoordinator {
         case .rejected(let reason):
             metadata["repair_outcome"] = .string("rejected")
             metadata["reject_reason"] = .string(reason.rawValue)
-            CotabbyLogger.suggestion.debug(
+            GhostypeLogger.suggestion.debug(
                 "Kept the AX caret; the text-layout estimate was rejected.",
                 metadata: metadata
             )
@@ -1238,7 +1238,7 @@ extension SuggestionCoordinator {
         // carry a placeholder so the field shape is stable for `jq`.
         // Level-gate before building the metadata dictionary: stages fire per keystroke, and at
         // the default `.info` floor the line is dropped anyway, so the allocations would be waste.
-        guard CotabbyLogger.suggestion.logLevel <= .debug else {
+        guard GhostypeLogger.suggestion.logLevel <= .debug else {
             return
         }
 
@@ -1250,6 +1250,6 @@ extension SuggestionCoordinator {
         if let generation {
             metadata["generation"] = .stringConvertible(generation)
         }
-        CotabbyLogger.suggestion.debug(.init(stringLiteral: message), metadata: metadata)
+        GhostypeLogger.suggestion.debug(.init(stringLiteral: message), metadata: metadata)
     }
 }

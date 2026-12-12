@@ -29,9 +29,8 @@ Ghostype is currently in beta.
 Yes. Ghostype is completely free and open source, released under the GNU Affero
 General Public License v3.0 (AGPL-3.0). There is no subscription, no account, and
 no paid tier. You are free to read, modify, and redistribute the source under the
-terms of that license. The code lives at
-[github.com/jasshans/cotabby](https://github.com/jasshans/cotabby), a fork of
-[FuJacob/cotabby](https://github.com/FuJacob/cotabby).
+terms of that license. The source code lives at
+[github.com/jasshans/ghostype](https://github.com/jasshans/ghostype).
 
 The downloadable AI models are free too, and Apple Intelligence is built into
 macOS. If you configure a third-party OpenAI-compatible endpoint, that provider may charge for use.
@@ -73,11 +72,11 @@ those stay on your Mac and are never transmitted.
 There are two ways:
 
 - **Direct download:** get `Ghostype.zip` from the
-  [stable release](https://github.com/jasshans/cotabby/releases/tag/stable)
+  [stable release](https://github.com/jasshans/ghostype/releases/tag/stable)
   and drag Ghostype into your Applications folder.
 - **Build from source:** clone
-  [github.com/jasshans/cotabby](https://github.com/jasshans/cotabby) and open the
-  prepared workspace in Xcode (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+  [github.com/jasshans/ghostype](https://github.com/jasshans/ghostype) and open the
+  generated `Ghostype.xcodeproj` in Xcode (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 After launching, Ghostype lives in your menu bar and walks you through a short
 setup. It checks for and installs updates automatically when new versions ship.

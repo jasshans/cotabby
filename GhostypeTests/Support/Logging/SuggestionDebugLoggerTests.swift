@@ -7,7 +7,7 @@ final class SuggestionDebugLoggerTests: XCTestCase {
     // MARK: - Instance logging paths
 
     /// The block formatter is a console-only sink (its output goes through
-    /// `CotabbyDebugOptions.log`), so these lock the routing decisions: which stage/payload
+    /// `GhostypeDebugOptions.log`), so these lock the routing decisions: which stage/payload
     /// combinations emit which block kinds, and that the duplicate-line guard tolerates repeats.
     func test_logStage_routesEveryPayloadShapeWithoutCrashing() {
         let logger = SuggestionDebugLogger(colorizedOutput: true)

@@ -234,7 +234,7 @@ enum SuggestionTextNormalizer {
     /// Flattening a leading line break must not glue two words together ("Hello" + "\nworld" →
     /// "Helloworld"). Decided at the surviving seam, after echo cleanup, so punctuation, existing
     /// whitespace and spaceless scripts (Japanese, Chinese, Thai) never get an invented space.
-    /// Ported from upstream Cotabby #879.
+    /// Ported from upstream Ghostype #879.
     private static func needsSeparatorForRemovedNewline(_ text: String, precedingText: String) -> Bool {
         guard let first = text.first, let last = precedingText.last,
               first.isLetter || first.isNumber,

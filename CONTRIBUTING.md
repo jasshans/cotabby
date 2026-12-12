@@ -45,11 +45,11 @@ Clone the repo and open the project. If your Apple ID is not on Ghostype's devel
 one-time signing setup first:
 
 ```sh
-git clone https://github.com/FuJacob/Ghostype.git
+git clone https://github.com/jasshans/ghostype.git
 cd Ghostype
 scripts/dev-setup.sh
-scripts/prepare_cotabby_workspace.sh
-open build/cotabby-dependencies/Ghostype.xcworkspace
+xcodegen generate
+open Ghostype.xcodeproj
 ```
 
 The committed `Config/Signing.xcconfig` defaults to Ghostype's development team, which lets team
@@ -120,7 +120,7 @@ For a local compile check:
 
 ```sh
 xcodebuild \
-  -workspace build/cotabby-dependencies/Ghostype.xcworkspace \
+  -project Ghostype.xcodeproj \
   -scheme Ghostype \
   -configuration Debug \
   -destination 'platform=macOS' \
@@ -170,7 +170,7 @@ Run the unit test suite:
 
 ```sh
 xcodebuild test \
-  -workspace build/cotabby-dependencies/Ghostype.xcworkspace \
+  -project Ghostype.xcodeproj \
   -scheme Ghostype \
   -destination 'platform=macOS' \
   -derivedDataPath build/DerivedData \
@@ -216,7 +216,7 @@ First compile the opt-in suites:
 
 ```sh
 xcodebuild build-for-testing \
-  -workspace build/cotabby-dependencies/Ghostype.xcworkspace \
+  -project Ghostype.xcodeproj \
   -scheme Ghostype \
   -configuration Release \
   -destination 'platform=macOS' \
@@ -228,7 +228,7 @@ xcodebuild build-for-testing \
 
 By default the suites use the model available in Ghostype's normal runtime directory. To evaluate
 a repo-local or other explicitly chosen model without changing app settings, set
-`COTABBY_EVAL_MODEL_PATH` in the generated **test process environment**. Exporting a shell variable
+`GHOSTYPE_EVAL_MODEL_PATH` in the generated **test process environment**. Exporting a shell variable
 before `xcodebuild` does not forward it into the app-hosted test runner. Find the generated run
 file, then substitute its exact path and your model path below:
 
@@ -239,7 +239,7 @@ rg --files build/DerivedData/Build/Products | rg '\.xctestrun$'
 eval_run_path='build/DerivedData/Build/Products/Ghostype_macosx27.0-arm64.xctestrun'
 eval_model_path='/absolute/path/to/model.gguf'
 /usr/libexec/PlistBuddy \
-  -c "Add :GhostypeTests:EnvironmentVariables:COTABBY_EVAL_MODEL_PATH string $eval_model_path" \
+  -c "Add :GhostypeTests:EnvironmentVariables:GHOSTYPE_EVAL_MODEL_PATH string $eval_model_path" \
   "$eval_run_path"
 
 xcodebuild test-without-building \
@@ -263,21 +263,12 @@ instrumentation stores no prompts or typed text. Eval reports contain their synt
 generated suggestions; the existing `-ghostype-debug` LLM I/O log still records prompts/completions
 as documented in [AGENTS.md](AGENTS.md). No new background writing-history collection is enabled.
 
-### Paired CotabbyInference Changes
+### Native inference changes
 
-Ghostype currently uses the pinned CotabbyInference source plus
-`patches/cotabbyinference-upstream-pending.patch`. The plain remote package does not yet expose all the
-APIs used by the app. Prepare the matching dependency and workspace before building:
-
-```sh
-scripts/prepare_cotabby_workspace.sh
-```
-
-The build commands above use this workspace to resolve the patched package.
-`scripts/build_and_run.sh` does this preparation automatically. The helper verifies the existing checkout and
-fails on drift instead of overwriting edits. For intentional native development, use
-`python3 scripts/create-inference-workspace.py /absolute/path/to/CotabbyInference` to create a
-separate local workspace. Keep generated workspaces and machine-specific paths out of commits.
+`GhostypeInference/` is the local Swift package that bridges the app to llama.cpp. Keep native
+changes in that package, run its contract tests when they are affected, and preserve the original
+MIT attribution in `Ghostype/Resources/ThirdPartyLicenses/`. XcodeGen includes the package when it
+generates the project.
 
 After validation, remove `build/DerivedData` when its build artifacts are no longer needed. Keep
 any evaluation reports or model downloads you still need separately under `build/`.

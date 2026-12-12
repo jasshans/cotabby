@@ -4,7 +4,7 @@ Ghostype is licensed under the GNU Affero General Public License v3.0 (see
 [`LICENSE`](LICENSE)). It bundles third-party software and data that keep their own
 licenses; the notices that ask to be reproduced are included below.
 
-The Swift package dependencies Ghostype links against (llama.cpp, CotabbyInference,
+The Swift package dependencies Ghostype links against (llama.cpp, GhostypeInference,
 Sparkle, swift-log, LaunchAtLogin) are credited in the in-app Acknowledgements
 (Settings → About → Acknowledgements) and in the README, each linking to its
 upstream license text. Full license texts for these packages and gemoji are also bundled in

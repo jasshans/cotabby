@@ -54,12 +54,6 @@ jobs:
       - name: Regenerate Xcode project
         run: xcodegen generate
 
-      # Must run after `xcodegen generate`: create-inference-workspace.py
-      # requires Ghostype.xcodeproj to exist (it references it in the
-      # generated workspace), and the .xcodeproj is not committed.
-      - name: Prepare matching inference dependency
-        run: scripts/prepare_cotabby_workspace.sh
-
       - name: Toolchain info
         run: |
           xcodebuild -version
@@ -78,7 +72,7 @@ jobs:
         # RUN_FM_EVAL too, but skipping it explicitly keeps the CI intent visible.
         run: |
           xcodebuild test \
-            -workspace build/cotabby-dependencies/Ghostype.xcworkspace \
+            -project Ghostype.xcodeproj \
             -scheme Ghostype \
             -destination 'platform=macOS' \
             -default-test-execution-time-allowance 120 \

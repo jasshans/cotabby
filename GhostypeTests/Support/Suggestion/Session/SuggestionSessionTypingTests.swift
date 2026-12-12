@@ -5,7 +5,7 @@ import XCTest
 /// before AX publishes it, while divergent, control, or correction input never does.
 final class SuggestionSessionTypingTests: XCTestCase {
     func test_advanceIfTypedCharactersMatch_advancesMatchingDirectText() {
-        let session = CotabbyTestFixtures.activeSession(fullText: " world again")
+        let session = GhostypeTestFixtures.activeSession(fullText: " world again")
 
         let advanced = SuggestionSessionReconciler.advanceIfTypedCharactersMatch(
             " world",
@@ -17,7 +17,7 @@ final class SuggestionSessionTypingTests: XCTestCase {
     }
 
     func test_advanceIfTypedCharactersMatch_returnsNilForDivergentText() {
-        let session = CotabbyTestFixtures.activeSession(fullText: " world again")
+        let session = GhostypeTestFixtures.activeSession(fullText: " world again")
 
         let advanced = SuggestionSessionReconciler.advanceIfTypedCharactersMatch(
             " there",
@@ -28,7 +28,7 @@ final class SuggestionSessionTypingTests: XCTestCase {
     }
 
     func test_advanceIfTypedCharactersMatch_returnsNilForControlCharacters() {
-        let session = CotabbyTestFixtures.activeSession(fullText: " world again")
+        let session = GhostypeTestFixtures.activeSession(fullText: " world again")
 
         let advanced = SuggestionSessionReconciler.advanceIfTypedCharactersMatch(
             "\n",
@@ -41,12 +41,12 @@ final class SuggestionSessionTypingTests: XCTestCase {
     func test_advanceIfTypedCharactersMatch_rejectsControlCharactersEvenWhenTheyMatchTheTail() {
         // Tab and Return have editor-specific meanings (focus change, submit), so a matching control
         // key still has to go through regeneration rather than optimistic advancement.
-        let session = CotabbyTestFixtures.activeSession(fullText: "\tindented")
+        let session = GhostypeTestFixtures.activeSession(fullText: "\tindented")
         XCTAssertNil(SuggestionSessionReconciler.advanceIfTypedCharactersMatch("\t", session: session))
     }
 
     func test_advanceIfTypedCharactersMatch_advancesByUserCharactersAndCanExhaust() throws {
-        let session = CotabbyTestFixtures.activeSession(fullText: " 🐈 cat")
+        let session = GhostypeTestFixtures.activeSession(fullText: " 🐈 cat")
 
         let afterEmoji = try XCTUnwrap(SuggestionSessionReconciler.advanceIfTypedCharactersMatch(" 🐈", session: session))
         XCTAssertEqual(afterEmoji.consumedCharacterCount, 2)
@@ -65,14 +65,14 @@ final class SuggestionSessionTypingTests: XCTestCase {
     func test_advanceIfTypedCharactersMatch_returnsNilForEmptyInput() {
         // An empty capture is not a text mutation; advancing by zero would silently re-validate a
         // session that no key event actually confirmed.
-        let session = CotabbyTestFixtures.activeSession(fullText: " world again")
+        let session = GhostypeTestFixtures.activeSession(fullText: " world again")
 
         XCTAssertNil(SuggestionSessionReconciler.advanceIfTypedCharactersMatch("", session: session))
     }
 
     func test_advanceIfTypedCharactersMatch_neverConsumesACorrection() {
         let session = ActiveSuggestionSession(
-            baseContext: CotabbyTestFixtures.focusedInputContext(precedingText: "Please recieve "),
+            baseContext: GhostypeTestFixtures.focusedInputContext(precedingText: "Please recieve "),
             fullText: "receive",
             latency: 0,
             kind: .correction(typoWord: "recieve")
@@ -84,7 +84,7 @@ final class SuggestionSessionTypingTests: XCTestCase {
 
     func test_typedTextCanCrossTheInitialVisibleBoundaryWithoutDiscardingFollowingWords() throws {
         let session = ActiveSuggestionSession(
-            baseContext: CotabbyTestFixtures.focusedInputContext(precedingText: "Make a flux"),
+            baseContext: GhostypeTestFixtures.focusedInputContext(precedingText: "Make a flux"),
             fullText: "beam for the device",
             initialVisibleCharacterCount: 4,
             latency: 0
@@ -101,7 +101,7 @@ final class SuggestionSessionTypingTests: XCTestCase {
 
     func test_typingThroughOneWordRevealsOnlyTheNextWordInOneWordMode() throws {
         let session = ActiveSuggestionSession(
-            baseContext: CotabbyTestFixtures.focusedInputContext(),
+            baseContext: GhostypeTestFixtures.focusedInputContext(),
             fullText: " hello world again",
             showFollowingWords: false,
             latency: 0
@@ -117,7 +117,7 @@ final class SuggestionSessionTypingTests: XCTestCase {
 
     func testMailTrailingSpaceRewriteKeepsTypedSuggestionTailAlive() throws {
         let session = ActiveSuggestionSession(
-            baseContext: CotabbyTestFixtures.focusedInputContext(precedingText: "Hello"),
+            baseContext: GhostypeTestFixtures.focusedInputContext(precedingText: "Hello"),
             fullText: " world again", latency: 0
         )
         let advanced = try XCTUnwrap(SuggestionSessionReconciler.advanceIfTypedCharactersMatch(
@@ -130,7 +130,7 @@ final class SuggestionSessionTypingTests: XCTestCase {
                 beforeCaret: hostPrefix, selected: "", afterCaret: "",
                 normalizeNonBreakingSpaces: true
             )
-            let live = CotabbyTestFixtures.focusedInputContext(precedingText: capture.text)
+            let live = GhostypeTestFixtures.focusedInputContext(precedingText: capture.text)
             let result = SuggestionSessionReconciler.reconcile(
                 session: advanced, with: live, pendingInsertionConsumedCount: nil
             )

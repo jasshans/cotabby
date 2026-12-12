@@ -12,7 +12,7 @@ import XCTest
 final class SuggestionCoordinatorAcceptanceTests: SuggestionCoordinatorRigTestCase {
     /// A field whose single-word suggestion is exhausted by one Tab.
     private var finalChunkSnapshot: FocusedInputSnapshot {
-        CotabbyTestFixtures.focusedInputSnapshot(precedingText: "what's on your mind")
+        GhostypeTestFixtures.focusedInputSnapshot(precedingText: "what's on your mind")
     }
 
     // MARK: - Gating
@@ -34,7 +34,7 @@ final class SuggestionCoordinatorAcceptanceTests: SuggestionCoordinatorRigTestCa
 
     func test_acceptCurrentSuggestionPassesThroughWhileTemporarilyPaused() {
         let rig = retained(makeCoordinatorRig(
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(isTemporarilyPaused: true)
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(isTemporarilyPaused: true)
         ))
         startVisibleSession(in: rig)
 
@@ -63,7 +63,7 @@ final class SuggestionCoordinatorAcceptanceTests: SuggestionCoordinatorRigTestCa
 
     func test_acceptCurrentSuggestionCleansVisibleOverlayWhenSessionDisappears() {
         let rig = retained(makeCoordinatorRig(
-            overlayState: .visible(text: " stale", geometry: CotabbyTestFixtures.overlayGeometry(), mode: .inline)
+            overlayState: .visible(text: " stale", geometry: GhostypeTestFixtures.overlayGeometry(), mode: .inline)
         ))
         rig.coordinator.state = .debouncing
 
@@ -98,7 +98,7 @@ final class SuggestionCoordinatorAcceptanceTests: SuggestionCoordinatorRigTestCa
         // plus the suggestion's own following space (so the toggle fires per word, not only when the
         // suggestion is exhausted), while the tail keeps the rest.
         let rig = retained(makeCoordinatorRig(
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(debounceMilliseconds: 1, addSpaceAfterAccept: true)
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(debounceMilliseconds: 1, addSpaceAfterAccept: true)
         ))
         startVisibleSession(in: rig, fullText: " world how")
 
@@ -114,7 +114,7 @@ final class SuggestionCoordinatorAcceptanceTests: SuggestionCoordinatorRigTestCa
 
     func test_acceptCurrentSuggestion_withoutAddSpaceAfterAccept_insertsWordWithoutTrailingSpace() {
         let rig = retained(makeCoordinatorRig(
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(debounceMilliseconds: 1, addSpaceAfterAccept: false)
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(debounceMilliseconds: 1, addSpaceAfterAccept: false)
         ))
         startVisibleSession(in: rig, fullText: " world how")
 
@@ -132,8 +132,8 @@ final class SuggestionCoordinatorAcceptanceTests: SuggestionCoordinatorRigTestCa
         rig.overlayController.showSuggestion(
             " world again",
             geometry: SuggestionOverlayGeometry(
-                caretRect: CotabbyTestFixtures.overlayGeometry().caretRect,
-                inputFrameRect: CotabbyTestFixtures.overlayGeometry().inputFrameRect,
+                caretRect: GhostypeTestFixtures.overlayGeometry().caretRect,
+                inputFrameRect: GhostypeTestFixtures.overlayGeometry().inputFrameRect,
                 caretQuality: .exact,
                 observedCharWidth: nil,
                 isRightToLeft: false,
@@ -204,7 +204,7 @@ final class SuggestionCoordinatorAcceptanceTests: SuggestionCoordinatorRigTestCa
         startVisibleSession(in: rig, fullText: " hello world")
         rig.overlayController.showSuggestion(
             " something else",
-            geometry: CotabbyTestFixtures.overlayGeometry()
+            geometry: GhostypeTestFixtures.overlayGeometry()
         )
 
         XCTAssertFalse(rig.coordinator.acceptCurrentSuggestion())
@@ -238,12 +238,12 @@ final class SuggestionCoordinatorAcceptanceTests: SuggestionCoordinatorRigTestCa
 
     func test_correctionPassesThroughWhenTheLiveWordNoLongerMatchesTheOffer() {
         let rig = retained(makeCoordinatorRig(
-            snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Please recieve ")
+            snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Please recieve ")
         ))
         startCorrectionSession(in: rig)
         // A keystroke slipped in between the offer and this Tab. Deleting the offered word's length
         // now would eat the wrong characters, so the key must pass through untouched.
-        setFocusedInput(CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Please recieve i"), in: rig)
+        setFocusedInput(GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Please recieve i"), in: rig)
 
         XCTAssertFalse(rig.coordinator.acceptCurrentSuggestion())
 
@@ -257,7 +257,7 @@ final class SuggestionCoordinatorAcceptanceTests: SuggestionCoordinatorRigTestCa
 
     func test_failedCorrectionReplacementReturnsTheKeyAndClearsTheOffer() {
         let rig = retained(makeCoordinatorRig(
-            snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Please recieve ")
+            snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Please recieve ")
         ))
         startCorrectionSession(in: rig)
         rig.inserter.shouldInsert = false
@@ -432,7 +432,7 @@ final class SuggestionCoordinatorAcceptanceTests: SuggestionCoordinatorRigTestCa
         startVisibleSession(in: rig, fullText: " world again")
 
         XCTAssertTrue(rig.coordinator.acceptCurrentSuggestion())
-        setFocusedInput(CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello world"), in: rig)
+        setFocusedInput(GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello world"), in: rig)
         XCTAssertTrue(rig.coordinator.acceptCurrentSuggestion())
         XCTAssertEqual(rig.inserter.insertedChunks, [" world", " again"])
 
@@ -448,7 +448,7 @@ final class SuggestionCoordinatorAcceptanceTests: SuggestionCoordinatorRigTestCa
 
     /// A cached suggestion consistent with the live text must re-show without any engine call.
     func test_anchorCacheRestoresSuggestionWithoutGenerating() async {
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello wo")
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello wo")
         let rig = retained(makeCoordinatorRig(snapshot: snapshot))
         // The suggestion was generated when the field held "Hello"; the user has since typed " wo",
         // which is exactly the suggestion's first three characters.
@@ -462,7 +462,7 @@ final class SuggestionCoordinatorAcceptanceTests: SuggestionCoordinatorRigTestCa
     }
 
     func test_anchorReuseKillSwitchForcesAFreshGeneration() async {
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello wo")
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello wo")
         let rig = retained(makeCoordinatorRig(snapshot: snapshot))
         rig.coordinator.userDefaults.set(true, forKey: SuggestionCoordinator.anchorReuseDisabledDefaultsKey)
         recordCachedSuggestion(" world again", after: "Hello", for: snapshot, in: rig)
@@ -478,7 +478,7 @@ final class SuggestionCoordinatorAcceptanceTests: SuggestionCoordinatorRigTestCa
     /// construction; it must still apply when the live content matches the signature it was
     /// built against, and must consume the exemption.
     func test_applyAcceptsSpeculativeResultWhenContentSignatureMatches() async {
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello world ")
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello world ")
         let rig = retained(makeCoordinatorRig(snapshot: snapshot))
         rig.coordinator.pendingSpeculativeContext = FocusedInputContext(snapshot: snapshot, generation: 1)
 
@@ -491,7 +491,7 @@ final class SuggestionCoordinatorAcceptanceTests: SuggestionCoordinatorRigTestCa
     /// Without the signature exemption, a stale-generation result must keep being dropped.
     func test_applyStillDropsStaleResultsWithoutSpeculativeSignature() async {
         let rig = retained(makeCoordinatorRig(
-            snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello world ")
+            snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello world ")
         ))
 
         await rig.coordinator.apply(result: speculativeResult, workID: rig.coordinator.currentWorkID)
@@ -512,7 +512,7 @@ final class SuggestionCoordinatorAcceptanceTests: SuggestionCoordinatorRigTestCa
         _ = rig.interactionState.startSession(
             fullText: "receive", liveContext: context, latency: 0, kind: .correction(typoWord: "recieve")
         )
-        rig.overlayController.showSuggestion("receive", geometry: CotabbyTestFixtures.overlayGeometry())
+        rig.overlayController.showSuggestion("receive", geometry: GhostypeTestFixtures.overlayGeometry())
     }
 
     private func recordCachedSuggestion(

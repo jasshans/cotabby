@@ -175,12 +175,53 @@ enum RuntimeModelCatalog {
 }
 
 /// Startup configuration that controls which GGUF model to load and how large the runtime should be.
+enum LlamaModelLoadingMode: String, CaseIterable, Identifiable, Sendable {
+    /// Keep weights file-backed and let macOS decide when clean model pages can be evicted.
+    case mmapOnly
+    /// Keep the existing behavior: file-backed weights plus a best-effort request to pin them in RAM.
+    case mmapAndMlock
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .mmapOnly: "mmap only"
+        case .mmapAndMlock: "mmap + mlock"
+        }
+    }
+
+    static func preferred(from defaults: UserDefaults) -> Self {
+        guard let rawValue = defaults.string(forKey: SpeedSettings.modelLoadingModeKey),
+              let mode = Self(rawValue: rawValue) else {
+            return .mmapAndMlock
+        }
+        return mode
+    }
+}
+
 struct LlamaRuntimeConfiguration: Equatable, Sendable {
     let runtimeDirectoryPath: String?
     let preferredModelNames: [String]
     let contextWindowTokens: Int32
     let batchSize: Int32
     let gpuLayerCount: Int32
+    var modelLoadingMode: LlamaModelLoadingMode
+
+    init(
+        runtimeDirectoryPath: String?,
+        preferredModelNames: [String],
+        contextWindowTokens: Int32,
+        batchSize: Int32,
+        gpuLayerCount: Int32,
+        modelLoadingMode: LlamaModelLoadingMode = .mmapAndMlock
+    ) {
+        self.runtimeDirectoryPath = runtimeDirectoryPath
+        self.preferredModelNames = preferredModelNames
+        self.contextWindowTokens = contextWindowTokens
+        self.batchSize = batchSize
+        self.gpuLayerCount = gpuLayerCount
+        self.modelLoadingMode = modelLoadingMode
+    }
 
     /// Order matters here: the locator picks the first GGUF that exists.
     /// This list defines priority for known models; user-added GGUF files are still discoverable.

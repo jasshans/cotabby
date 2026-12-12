@@ -148,14 +148,14 @@ final class ApplicationBundleMetadataTests: XCTestCase {
 
     func test_initAppURL_returnsNilWhenURLDoesNotExist() {
         let missing = FileManager.default.temporaryDirectory
-            .appendingPathComponent("cotabby-missing-\(UUID().uuidString).app", isDirectory: true)
+            .appendingPathComponent("ghostype-missing-\(UUID().uuidString).app", isDirectory: true)
 
         XCTAssertNil(ApplicationBundleMetadata(appURL: missing))
     }
 
     private func makeAppBundle(named name: String, info: [String: Any]) throws -> URL {
         let root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("cotabby-bundle-test-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("ghostype-bundle-test-\(UUID().uuidString)", isDirectory: true)
         temporaryDirectories.append(root)
         let appURL = root.appendingPathComponent(name, isDirectory: true)
         let contentsURL = appURL.appendingPathComponent("Contents", isDirectory: true)

@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 @testable import Ghostype
 
-/// Locks `Bundle.cotabbyDisplayVersion`, the short "vX.Y" label shared by the sidebar header and
+/// Locks `Bundle.ghostypeDisplayVersion`, the short "vX.Y" label shared by the sidebar header and
 /// the Home hero. Each case builds a throwaway `.app` bundle with a hand-written Info.plist so the
 /// result does not depend on the host app's real version.
 ///
@@ -12,7 +12,7 @@ import XCTest
 final class BundleVersionTests: XCTestCase {
     func test_displayVersion_prefixesTheShortMarketingVersion() throws {
         try withBundle(info: ["CFBundleShortVersionString": "1.4.2", "CFBundleVersion": "812"]) { bundle in
-            XCTAssertEqual(bundle.cotabbyDisplayVersion, "v1.4.2")
+            XCTAssertEqual(bundle.ghostypeDisplayVersion, "v1.4.2")
         }
     }
 
@@ -25,7 +25,7 @@ final class BundleVersionTests: XCTestCase {
         ]
         for testCase in cases {
             try withBundle(info: testCase.info) { bundle in
-                XCTAssertNil(bundle.cotabbyDisplayVersion, testCase.name)
+                XCTAssertNil(bundle.ghostypeDisplayVersion, testCase.name)
             }
         }
     }

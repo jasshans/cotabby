@@ -21,7 +21,7 @@ import SwiftUI
 enum ContextLivePreview {
     /// AX identifier on the preview field. `FocusTracker` keys on this exact value to allow
     /// self-capture for this element and nothing else in Ghostype's own windows. Wired into the focus
-    /// pipeline in `CotabbyAppEnvironment`.
+    /// pipeline in `GhostypeAppEnvironment`.
     static let accessibilityIdentifier = "com.jasshans.ghostype.settings.context.live-preview"
 }
 

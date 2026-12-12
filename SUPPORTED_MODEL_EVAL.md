@@ -1,11 +1,9 @@
 # Installed Ghostype model evaluation
 
-Investigation and retained evidence: [2026-09-25 usability report](benchmarks/model-usability/2026-09-25/README.md).
-
 Run the shipping catalog against the real autocomplete pipeline, without downloading models:
 
 ```sh
-scripts/prepare_cotabby_workspace.sh
+xcodegen generate
 python3 scripts/supported_model_eval.py --output build/eval/supported-screen --plan
 python3 scripts/supported_model_eval.py --output build/eval/supported-screen
 ```

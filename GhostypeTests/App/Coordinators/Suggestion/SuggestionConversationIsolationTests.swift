@@ -14,7 +14,7 @@ final class SuggestionConversationIsolationTests: XCTestCase {
         await waitUntil { rig.coordinator.overlayState.isVisible }
         let oldContext = rig.interactionState.currentContext!
 
-        publish(CotabbyTestFixtures.focusedInputSnapshot(focusChangeSequence: 2), in: rig)
+        publish(GhostypeTestFixtures.focusedInputSnapshot(focusChangeSequence: 2), in: rig)
         XCTAssertNil(rig.interactionState.activeSession)
         XCTAssertFalse(rig.coordinator.overlayState.isVisible)
         XCTAssertFalse(rig.coordinator.acceptCurrentSuggestion())
@@ -29,7 +29,7 @@ final class SuggestionConversationIsolationTests: XCTestCase {
         defer { rig.coordinator.stop() }
         let source = rig.interactionState.materializeContext(from: rig.focusProvider.snapshot.context!)
         // Deliberately skip the publisher: apply must defend itself on its fresh snapshot alone.
-        setSnapshot(CotabbyTestFixtures.focusedInputSnapshot(focusChangeSequence: 2), in: rig)
+        setSnapshot(GhostypeTestFixtures.focusedInputSnapshot(focusChangeSequence: 2), in: rig)
         await rig.coordinator.apply(result: SuggestionResult(
             generation: source.generation, rawText: " old chat", text: " old chat", latency: 0.01
         ), workID: rig.coordinator.currentWorkID)
@@ -42,7 +42,7 @@ final class SuggestionConversationIsolationTests: XCTestCase {
         defer { rig.coordinator.stop() }
         let source = rig.interactionState.materializeContext(from: rig.focusProvider.snapshot.context!)
         rig.coordinator.pendingSpeculativeContext = source
-        setSnapshot(CotabbyTestFixtures.focusedInputSnapshot(windowTitle: "Different conversation"), in: rig)
+        setSnapshot(GhostypeTestFixtures.focusedInputSnapshot(windowTitle: "Different conversation"), in: rig)
         await rig.coordinator.apply(result: SuggestionResult(
             generation: source.generation, rawText: " old chat", text: " old chat", latency: 0.01
         ), workID: rig.coordinator.currentWorkID)
@@ -54,7 +54,7 @@ final class SuggestionConversationIsolationTests: XCTestCase {
         let rig = makeCoordinatorRig()
         defer { rig.coordinator.stop() }
         let source = rig.interactionState.materializeContext(from: rig.focusProvider.snapshot.context!)
-        setSnapshot(CotabbyTestFixtures.focusedInputSnapshot(focusChangeSequence: 2), in: rig)
+        setSnapshot(GhostypeTestFixtures.focusedInputSnapshot(focusChangeSequence: 2), in: rig)
         rig.coordinator.queueStreamedPartial(SuggestionResult(
             generation: source.generation, rawText: " world", text: " world", latency: 0.01
         ), workID: rig.coordinator.currentWorkID)
@@ -72,7 +72,7 @@ final class SuggestionConversationIsolationTests: XCTestCase {
         rig.coordinator.suggestionAnchorCache.record(
             identityKey: source.suggestionSessionIdentityKey, precedingText: source.precedingText, fullText: " old chat"
         )
-        setSnapshot(CotabbyTestFixtures.focusedInputSnapshot(focusChangeSequence: 2), in: rig)
+        setSnapshot(GhostypeTestFixtures.focusedInputSnapshot(focusChangeSequence: 2), in: rig)
         rig.coordinator.schedulePrediction()
         await waitUntil { rig.coordinator.overlayState.isVisible }
         XCTAssertEqual(rig.engine.requests.count, 1)

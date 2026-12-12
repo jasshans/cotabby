@@ -121,17 +121,17 @@ final class PermissionManager: ObservableObject {
         // `@Published` notifies on assignment, even when the value is unchanged. Compare first so
         // the 2-second poll does not redraw SwiftUI surfaces that already have the right state.
         if accessibilityGranted != state.accessibility {
-            CotabbyLogger.app.info("Accessibility permission changed: \(state.accessibility)")
+            GhostypeLogger.app.info("Accessibility permission changed: \(state.accessibility)")
             accessibilityGranted = state.accessibility
         }
 
         if inputMonitoringGranted != state.inputMonitoring {
-            CotabbyLogger.app.info("Input Monitoring permission changed: \(state.inputMonitoring)")
+            GhostypeLogger.app.info("Input Monitoring permission changed: \(state.inputMonitoring)")
             inputMonitoringGranted = state.inputMonitoring
         }
 
         if screenRecordingGranted != state.screenRecording {
-            CotabbyLogger.app.info("Screen Recording permission changed: \(state.screenRecording)")
+            GhostypeLogger.app.info("Screen Recording permission changed: \(state.screenRecording)")
             screenRecordingGranted = state.screenRecording
         }
 
@@ -175,7 +175,7 @@ final class PermissionManager: ObservableObject {
     /// makes macOS resolve that identity itself instead of relying only on a file dragged into the
     /// Settings table.
     @discardableResult
-    func requestSystemAccess(for permission: CotabbyPermissionKind) -> Bool {
+    func requestSystemAccess(for permission: GhostypePermissionKind) -> Bool {
         let granted: Bool
 
         switch permission {
@@ -216,9 +216,9 @@ final class PermissionManager: ObservableObject {
 
     /// Returns the latest cached grant state for a specific permission kind.
     ///
-    /// Keeping this switch here means higher-level UI can reason in terms of `CotabbyPermissionKind`
+    /// Keeping this switch here means higher-level UI can reason in terms of `GhostypePermissionKind`
     /// instead of hard-coding three separate boolean properties everywhere.
-    func isGranted(_ permission: CotabbyPermissionKind) -> Bool {
+    func isGranted(_ permission: GhostypePermissionKind) -> Bool {
         switch permission {
         case .accessibility:
             accessibilityGranted
@@ -231,9 +231,9 @@ final class PermissionManager: ObservableObject {
 
     /// Core autocomplete depends on Accessibility and Input Monitoring. Screen Recording is
     /// optional (without it the app runs the text-only Fast Mode path), so it is intentionally
-    /// excluded here via `CotabbyPermissionKind.isRequiredForAutocomplete`.
+    /// excluded here via `GhostypePermissionKind.isRequiredForAutocomplete`.
     var requiredPermissionsGranted: Bool {
-        CotabbyPermissionKind.allCases
+        GhostypePermissionKind.allCases
             .filter(\.isRequiredForAutocomplete)
             .allSatisfy(isGranted(_:))
     }
@@ -244,11 +244,11 @@ final class PermissionManager: ObservableObject {
     /// soon as the required ones are satisfied. Does not gate autocomplete; that stays on
     /// `requiredPermissionsGranted`.
     var allPermissionsGranted: Bool {
-        CotabbyPermissionKind.allCases.allSatisfy(isGranted(_:))
+        GhostypePermissionKind.allCases.allSatisfy(isGranted(_:))
     }
 
     /// Shared opener used by onboarding and the menu-bar shortcuts.
-    func openSettings(for permission: CotabbyPermissionKind) {
+    func openSettings(for permission: GhostypePermissionKind) {
         NSWorkspace.shared.open(permission.settingsURL)
     }
 

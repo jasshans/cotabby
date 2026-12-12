@@ -31,7 +31,7 @@ final class CaretAdvanceSampleStore {
     /// for how a host orders its updates: whether the caret box moves before or after the
     /// keystroke's text is published decides how a width sample pairs characters with advances.
     private func trace(_ observation: CaretAdvanceSampler.Observation, sample: CaretAdvanceSampler.Sample?) {
-        guard CotabbyLogger.focus.logLevel <= .debug else { return }
+        guard GhostypeLogger.focus.logLevel <= .debug else { return }
         if let lastTraced, lastTraced.documentCaret == observation.documentCaret,
            abs(lastTraced.caretX - observation.caretX) < 0.01, lastTraced.precedingText == observation.precedingText {
             return
@@ -57,7 +57,7 @@ final class CaretAdvanceSampleStore {
             "sample_w": .stringConvertible(sampleWidth),
             "sample_n": .stringConvertible(sampleCount)
         ]
-        CotabbyLogger.focus.debug("Caret advance observed", metadata: metadata)
+        GhostypeLogger.focus.debug("Caret advance observed", metadata: metadata)
     }
 
     // Value-typed storage only; see `FieldStyleCache` for why the deinit is nonisolated.

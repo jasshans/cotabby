@@ -37,7 +37,7 @@ final class AXHelperTests: XCTestCase {
             textView.string = "The quick brown fox jumps over the lazy dog"
             textView.font = NSFont(name: "Helvetica", size: 13) ?? NSFont.systemFont(ofSize: 13)
             textView.textColor = .black
-            textView.setAccessibilityIdentifier("cotabby-axhelper-test-field")
+            textView.setAccessibilityIdentifier("ghostype-axhelper-test-field")
             window.contentView?.addSubview(textView)
             window.orderFrontRegardless()
             window.makeFirstResponder(textView)
@@ -62,7 +62,7 @@ final class AXHelperTests: XCTestCase {
     private static func findTextArea(under element: AXUIElement, depth: Int) -> AXUIElement? {
         guard depth <= 8 else { return nil }
         if AXHelper.stringValue(for: kAXRoleAttribute as CFString, on: element) == (kAXTextAreaRole as String),
-           AXHelper.accessibilityIdentifier(of: element) == "cotabby-axhelper-test-field" {
+           AXHelper.accessibilityIdentifier(of: element) == "ghostype-axhelper-test-field" {
             return element
         }
         for child in AXHelper.childElements(of: element) {

@@ -119,7 +119,7 @@ final class OpenAICompatibleEndpointConfigurationTests: XCTestCase {
     func test_apiMode_routesAreRelativeToTheBaseURL() {
         XCTAssertEqual(OpenAICompatibleAPIMode.completions.route, "completions")
         XCTAssertEqual(OpenAICompatibleAPIMode.chatCompletions.route, "chat/completions")
-        // Raw values are persisted under `cotabbyOpenAICompatibleAPIMode`.
+        // Raw values are persisted under `ghostypeOpenAICompatibleAPIMode`.
         XCTAssertEqual(OpenAICompatibleAPIMode.allCases.map(\.rawValue), ["completions", "chatCompletions"])
     }
 

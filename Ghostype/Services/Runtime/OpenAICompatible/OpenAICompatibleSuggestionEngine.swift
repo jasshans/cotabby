@@ -54,7 +54,7 @@ final class OpenAICompatibleSuggestionEngine: SuggestionGenerating {
                 partialHandler = nil
             }
 
-            CotabbyLogger.suggestion.debug(
+            GhostypeLogger.suggestion.debug(
                 "OpenAI-compatible endpoint generating",
                 metadata: metadata.merging([
                     "model": .string(configuration.modelName),
@@ -81,7 +81,7 @@ final class OpenAICompatibleSuggestionEngine: SuggestionGenerating {
             let latency = Date().timeIntervalSince(startTime)
             let latencyMs = Int((latency * 1_000).rounded())
             let suppression = normalization.suppression?.rawValue ?? "none"
-            CotabbyLogger.suggestion.debug(
+            GhostypeLogger.suggestion.debug(
                 "OpenAI-compatible endpoint generated",
                 metadata: metadata.merging([
                     "model": .string(configuration.modelName),
@@ -91,7 +91,7 @@ final class OpenAICompatibleSuggestionEngine: SuggestionGenerating {
                     "latency_ms": .stringConvertible(latencyMs)
                 ]) { _, new in new }
             )
-            CotabbyLogger.llmIO.debug(
+            GhostypeLogger.llmIO.debug(
                 "OpenAI-compatible endpoint generation",
                 metadata: metadata.merging([
                     "model": .string(configuration.modelName),
@@ -110,15 +110,15 @@ final class OpenAICompatibleSuggestionEngine: SuggestionGenerating {
                 suppressionReason: normalization.suppression?.rawValue
             )
         } catch is CancellationError {
-            CotabbyLogger.suggestion.debug("Endpoint generation cancelled", metadata: metadata)
+            GhostypeLogger.suggestion.debug("Endpoint generation cancelled", metadata: metadata)
             throw SuggestionClientError.cancelled
         } catch let error as URLError where error.code == .cancelled {
-            CotabbyLogger.suggestion.debug("Endpoint request cancelled", metadata: metadata)
+            GhostypeLogger.suggestion.debug("Endpoint request cancelled", metadata: metadata)
             throw SuggestionClientError.cancelled
         } catch let error as OpenAICompatibleEndpointError {
             throw SuggestionClientError.unavailable(error.localizedDescription)
         } catch {
-            CotabbyLogger.suggestion.error(
+            GhostypeLogger.suggestion.error(
                 "OpenAI-compatible endpoint failed: \(error.localizedDescription)",
                 metadata: metadata
             )
@@ -142,20 +142,20 @@ final class OpenAICompatibleSuggestionEngine: SuggestionGenerating {
                         configuration: configuration,
                         apiKey: apiKey
                     )
-                    CotabbyLogger.runtime.info(
+                    GhostypeLogger.runtime.info(
                         "Preloaded default Ollama model",
                         metadata: ["model": .string(configuration.modelName)]
                     )
                 } catch is CancellationError {
                     // App shutdown may cancel opportunistic work; warmup never becomes user-facing.
                 } catch {
-                    CotabbyLogger.runtime.warning(
+                    GhostypeLogger.runtime.warning(
                         "Default Ollama model preload failed: \(error.localizedDescription)"
                     )
                 }
             }
         } catch {
-            CotabbyLogger.runtime.warning(
+            GhostypeLogger.runtime.warning(
                 "Default Ollama preload configuration failed: \(error.localizedDescription)"
             )
         }

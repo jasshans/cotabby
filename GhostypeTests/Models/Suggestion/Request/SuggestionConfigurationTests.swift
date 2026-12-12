@@ -8,7 +8,7 @@ final class SuggestionConfigurationTests: XCTestCase {
     // MARK: - SuggestionWordCountPreset
 
     func test_wordCountPresets_rawValuesArePersistedIdentifiersInMenuOrder() {
-        // Raw values are stored under `cotabbySelectedWordCountPreset`; renaming one would silently
+        // Raw values are stored under `ghostypeSelectedWordCountPreset`; renaming one would silently
         // reset every user who picked it back to the default preset.
         XCTAssertEqual(SuggestionWordCountPreset.allCases.map(\.rawValue), ["word", "2-4", "4-7", "7-12", "12-20"])
         XCTAssertEqual(SuggestionWordCountPreset.twelveToTwenty.displayLabel, "12-20 words")

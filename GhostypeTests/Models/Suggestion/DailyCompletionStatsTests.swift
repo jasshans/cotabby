@@ -6,11 +6,11 @@ import XCTest
 @MainActor
 final class DailyCompletionStatsTests: XCTestCase {
     /// Persisted-blob key, mirrored from the production constant so a silent rename fails here.
-    private static let dailyKey = "cotabbyDailyAcceptedWordCounts"
-    private static let legacyTotalKey = "cotabbyTotalAcceptedWordCount"
+    private static let dailyKey = "ghostypeDailyAcceptedWordCounts"
+    private static let legacyTotalKey = "ghostypeTotalAcceptedWordCount"
 
     private func freshDefaults() -> UserDefaults {
-        let suiteName = "CotabbyTests.dailyStats.\(UUID().uuidString)"
+        let suiteName = "GhostypeTests.dailyStats.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defaults.removePersistentDomain(forName: suiteName)
         addTeardownBlock { defaults.removePersistentDomain(forName: suiteName) }

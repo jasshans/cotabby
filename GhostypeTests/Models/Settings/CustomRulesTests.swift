@@ -54,7 +54,7 @@ final class CustomRulesTests: XCTestCase {
     // MARK: - foundation model rendering
 
     func test_foundationModelInstructions_includeRules() {
-        let request = CotabbyTestFixtures.suggestionRequest(customRules: ["Keep a casual tone"])
+        let request = GhostypeTestFixtures.suggestionRequest(customRules: ["Keep a casual tone"])
         let instructions = FoundationModelPromptRenderer.sessionInstructions(for: request)
 
         XCTAssertTrue(instructions.contains("Your style preferences:"))
@@ -64,7 +64,7 @@ final class CustomRulesTests: XCTestCase {
 
     func test_foundationModelPrompt_doesNotIncludeRules() {
         // Rules belong in the high-priority instructions channel, not the per-request prompt.
-        let request = CotabbyTestFixtures.suggestionRequest(customRules: ["Keep a casual tone"])
+        let request = GhostypeTestFixtures.suggestionRequest(customRules: ["Keep a casual tone"])
         let prompt = FoundationModelPromptRenderer.prompt(for: request)
 
         XCTAssertFalse(prompt.contains("Keep a casual tone"))

@@ -21,7 +21,7 @@ final class SuggestionEngineModelsTests: XCTestCase {
     }
 
     func test_suggestionEngineKind_rawValuesArePersistedIdentifiers() {
-        // Stored under `cotabbySelectedEngine` and the battery/plugged-in engine keys; a rename
+        // Stored under `ghostypeSelectedEngine` and the battery/plugged-in engine keys; a rename
         // would silently reset every saved engine choice.
         XCTAssertEqual(
             SuggestionEngineKind.allCases.map(\.rawValue),
@@ -47,7 +47,7 @@ final class SuggestionEngineModelsTests: XCTestCase {
     }
 
     func test_disabledApplicationRule_decodesThePersistedKeyShapeAndUsesBundleAsIdentity() throws {
-        // `cotabbyDisabledAppRules` stores a JSON array of these rows. Decoding a literal pins the
+        // `ghostypeDisabledAppRules` stores a JSON array of these rows. Decoding a literal pins the
         // key names, so renaming a property cannot silently drop every user's blocklist.
         let json = Data(#"[{"bundleIdentifier":"com.example.app","displayName":"Example"}]"#.utf8)
 
@@ -62,14 +62,14 @@ final class SuggestionEngineModelsTests: XCTestCase {
     func test_effectiveWordRange_usesPresetUnlessCustomRangeIsActive() {
         let custom = SuggestionWordRange(lowWords: 3, highWords: 9)
 
-        let presetSnapshot = CotabbyTestFixtures.settingsSnapshot(
+        let presetSnapshot = GhostypeTestFixtures.settingsSnapshot(
             selectedWordCountPreset: .fourToSeven,
             isUsingCustomWordCountRange: false,
             customWordCountRange: custom
         )
         XCTAssertEqual(presetSnapshot.effectiveWordRange, SuggestionWordCountPreset.fourToSeven.range)
 
-        let customSnapshot = CotabbyTestFixtures.settingsSnapshot(
+        let customSnapshot = GhostypeTestFixtures.settingsSnapshot(
             selectedWordCountPreset: .fourToSeven,
             isUsingCustomWordCountRange: true,
             customWordCountRange: custom

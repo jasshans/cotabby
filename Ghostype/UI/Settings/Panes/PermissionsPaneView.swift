@@ -112,7 +112,7 @@ struct PermissionsPaneView: View {
 /// `PermissionGuidanceController` can anchor its drag-helper overlay near the Enable button
 /// (mirroring the onboarding flow) instead of dumping the user into System Settings cold.
 private struct SettingsPermissionRow: View {
-    let permission: CotabbyPermissionKind
+    let permission: GhostypePermissionKind
     let description: String
     let granted: Bool
     let permissionGuidanceController: PermissionGuidanceController

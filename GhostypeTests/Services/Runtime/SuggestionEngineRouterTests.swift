@@ -61,7 +61,7 @@ final class SuggestionEngineRouterRoutingTests: XCTestCase {
     }
 
     private func makeDefaults() -> UserDefaults {
-        let suiteName = "cotabby.test.router.\(UUID().uuidString)"
+        let suiteName = "ghostype.test.router.\(UUID().uuidString)"
         suiteNames.append(suiteName)
         return UserDefaults(suiteName: suiteName)!
     }
@@ -105,7 +105,7 @@ final class SuggestionEngineRouterRoutingTests: XCTestCase {
     func test_appleIntelligenceSelection_routesToFoundationEngineAndRecordsMetric() async throws {
         let rig = makeRig(engine: .appleIntelligence)
 
-        let result = try await rig.router.generateSuggestion(for: CotabbyTestFixtures.suggestionRequest())
+        let result = try await rig.router.generateSuggestion(for: GhostypeTestFixtures.suggestionRequest())
 
         XCTAssertEqual(result.text, " ok")
         XCTAssertEqual(rig.foundation.requests.count, 1)
@@ -118,7 +118,7 @@ final class SuggestionEngineRouterRoutingTests: XCTestCase {
         let rig = makeRig(engine: .openAICompatible)
 
         let result = try await rig.router.generateSuggestion(
-            for: CotabbyTestFixtures.suggestionRequest(historyExamples: ["My earlier sentence."])
+            for: GhostypeTestFixtures.suggestionRequest(historyExamples: ["My earlier sentence."])
         )
 
         XCTAssertTrue(rig.endpoint.requests.isEmpty)
@@ -129,7 +129,7 @@ final class SuggestionEngineRouterRoutingTests: XCTestCase {
     func test_llamaSelection_routesToLlamaEngineAndRecordsTheModelName() async throws {
         let rig = makeRig(engine: .llamaOpenSource)
 
-        _ = try await rig.router.generateSuggestion(for: CotabbyTestFixtures.suggestionRequest())
+        _ = try await rig.router.generateSuggestion(for: GhostypeTestFixtures.suggestionRequest())
 
         XCTAssertEqual(rig.llama.requests.count, 1)
         XCTAssertTrue(rig.foundation.requests.isEmpty)
@@ -139,7 +139,7 @@ final class SuggestionEngineRouterRoutingTests: XCTestCase {
     func test_llamaSelection_missingModelNameFallsBackToGenericLabel() async throws {
         let rig = makeRig(engine: .llamaOpenSource, llamaModelName: nil)
 
-        _ = try await rig.router.generateSuggestion(for: CotabbyTestFixtures.suggestionRequest())
+        _ = try await rig.router.generateSuggestion(for: GhostypeTestFixtures.suggestionRequest())
 
         XCTAssertEqual(rig.metrics.entries.first?.modelName, "Llama")
     }
@@ -147,7 +147,7 @@ final class SuggestionEngineRouterRoutingTests: XCTestCase {
     func test_endpointSelection_routesToEndpointAndRecordsModelName() async throws {
         let rig = makeRig(engine: .openAICompatible)
 
-        _ = try await rig.router.generateSuggestion(for: CotabbyTestFixtures.suggestionRequest())
+        _ = try await rig.router.generateSuggestion(for: GhostypeTestFixtures.suggestionRequest())
 
         XCTAssertEqual(rig.endpoint.requests.count, 1)
         XCTAssertTrue(rig.foundation.requests.isEmpty)
@@ -158,7 +158,7 @@ final class SuggestionEngineRouterRoutingTests: XCTestCase {
     func test_performanceTrackingOff_recordsNothing() async throws {
         let rig = makeRig(engine: .llamaOpenSource, performanceTracking: false)
 
-        _ = try await rig.router.generateSuggestion(for: CotabbyTestFixtures.suggestionRequest())
+        _ = try await rig.router.generateSuggestion(for: GhostypeTestFixtures.suggestionRequest())
 
         XCTAssertTrue(rig.metrics.entries.isEmpty, "The default user must never pay the metrics write cost")
     }
@@ -169,7 +169,7 @@ final class SuggestionEngineRouterRoutingTests: XCTestCase {
             throw SuggestionClientError.unsupportedLanguageOrLocale("Locale not supported.")
         }
 
-        let result = try await rig.router.generateSuggestion(for: CotabbyTestFixtures.suggestionRequest())
+        let result = try await rig.router.generateSuggestion(for: GhostypeTestFixtures.suggestionRequest())
 
         XCTAssertEqual(result.text, " ok")
         XCTAssertEqual(rig.llama.requests.count, 1, "The locale failure must reach the local model")
@@ -183,7 +183,7 @@ final class SuggestionEngineRouterRoutingTests: XCTestCase {
             throw SuggestionClientError.unsupportedLanguageOrLocale("Locale not supported.")
         }
 
-        let result = try await rig.router.generateSuggestion(for: CotabbyTestFixtures.suggestionRequest())
+        let result = try await rig.router.generateSuggestion(for: GhostypeTestFixtures.suggestionRequest())
 
         XCTAssertEqual(result.text, "")
         XCTAssertEqual(result.suppressionReason, "appleLanguageUnsupported")
@@ -219,7 +219,7 @@ final class SuggestionEngineRouterRoutingTests: XCTestCase {
         rig.llama.script = { _ in throw SuggestionClientError.unavailable("No model installed.") }
 
         do {
-            _ = try await rig.router.generateSuggestion(for: CotabbyTestFixtures.suggestionRequest())
+            _ = try await rig.router.generateSuggestion(for: GhostypeTestFixtures.suggestionRequest())
             XCTFail("Expected the composed unavailable error")
         } catch let SuggestionClientError.unavailable(message) {
             XCTAssertEqual(message, "Locale not supported. Open Source fallback also failed: No model installed.")
@@ -242,7 +242,7 @@ final class SuggestionEngineRouterRoutingTests: XCTestCase {
         for failure in failures {
             rig.foundation.script = { _ in throw failure }
             do {
-                _ = try await rig.router.generateSuggestion(for: CotabbyTestFixtures.suggestionRequest())
+                _ = try await rig.router.generateSuggestion(for: GhostypeTestFixtures.suggestionRequest())
                 XCTFail("Expected \(failure) to propagate")
             } catch let error as SuggestionClientError {
                 XCTAssertEqual(error.localizedDescription, failure.localizedDescription)
@@ -267,11 +267,11 @@ final class SuggestionEngineRouterRoutingTests: XCTestCase {
             )
         }
 
-        _ = try await rig.router.generateSuggestion(for: CotabbyTestFixtures.suggestionRequest())
+        _ = try await rig.router.generateSuggestion(for: GhostypeTestFixtures.suggestionRequest())
         rig.llama.script = { request in
             SuggestionResult(generation: request.generation, rawText: " ok", text: " ok", latency: 0.01)
         }
-        _ = try await rig.router.generateSuggestion(for: CotabbyTestFixtures.suggestionRequest())
+        _ = try await rig.router.generateSuggestion(for: GhostypeTestFixtures.suggestionRequest())
 
         XCTAssertEqual(rig.quality.counters.generated, 2)
         XCTAssertEqual(rig.quality.counters.suppressedByReason, ["echo": 1])
@@ -293,7 +293,7 @@ final class SuggestionEngineRouterRoutingTests: XCTestCase {
         Self.retained.append(contentsOf: [bareRouter, metrics] as [AnyObject])
 
         do {
-            _ = try await bareRouter.generateSuggestion(for: CotabbyTestFixtures.suggestionRequest())
+            _ = try await bareRouter.generateSuggestion(for: GhostypeTestFixtures.suggestionRequest())
             XCTFail("Expected the placeholder endpoint engine to be unavailable")
         } catch let SuggestionClientError.unavailable(message) {
             XCTAssertEqual(message, "Configure a local OpenAI-compatible endpoint in Settings.")
@@ -311,7 +311,7 @@ final class SuggestionEngineRouterRoutingTests: XCTestCase {
             openAICompatibleEngine: rig.endpoint
         )
         Self.retained.append(labelRouter)
-        _ = try await labelRouter.generateSuggestion(for: CotabbyTestFixtures.suggestionRequest())
+        _ = try await labelRouter.generateSuggestion(for: GhostypeTestFixtures.suggestionRequest())
         XCTAssertEqual(metrics.entries.first?.modelName, "Local Endpoint")
     }
 
@@ -323,7 +323,7 @@ final class SuggestionEngineRouterRoutingTests: XCTestCase {
         rig.llama.script = { _ in throw SuggestionClientError.cancelled }
 
         do {
-            _ = try await rig.router.generateSuggestion(for: CotabbyTestFixtures.suggestionRequest())
+            _ = try await rig.router.generateSuggestion(for: GhostypeTestFixtures.suggestionRequest())
             XCTFail("Expected cancellation to propagate")
         } catch SuggestionClientError.cancelled {
             // Cancellation must never be rewrapped as unavailability: the coordinator treats it
@@ -335,17 +335,17 @@ final class SuggestionEngineRouterRoutingTests: XCTestCase {
 
     func test_prewarm_reachesOnlyTheSelectedEngine() async {
         let appleRig = makeRig(engine: .appleIntelligence)
-        await appleRig.router.prewarm(for: CotabbyTestFixtures.suggestionRequest())
+        await appleRig.router.prewarm(for: GhostypeTestFixtures.suggestionRequest())
         XCTAssertEqual(appleRig.foundation.prewarmCount, 1)
         XCTAssertEqual(appleRig.llama.prewarmCount, 0)
 
         let llamaRig = makeRig(engine: .llamaOpenSource)
-        await llamaRig.router.prewarm(for: CotabbyTestFixtures.suggestionRequest())
+        await llamaRig.router.prewarm(for: GhostypeTestFixtures.suggestionRequest())
         XCTAssertEqual(llamaRig.foundation.prewarmCount, 0)
         XCTAssertEqual(llamaRig.llama.prewarmCount, 1)
 
         let endpointRig = makeRig(engine: .openAICompatible)
-        await endpointRig.router.prewarm(for: CotabbyTestFixtures.suggestionRequest())
+        await endpointRig.router.prewarm(for: GhostypeTestFixtures.suggestionRequest())
         XCTAssertEqual(endpointRig.endpoint.prewarmCount, 1)
     }
 

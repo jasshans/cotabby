@@ -14,8 +14,8 @@ final class ContextBufferNavigationTests: XCTestCase {
 
     func test_identicalDraftInAnotherSessionAdvancesGenerationAndPredictionCacheKey() {
         let buffer = makeBuffer()
-        let first = buffer.materialize(from: CotabbyTestFixtures.focusedInputSnapshot())
-        let navigated = buffer.materialize(from: CotabbyTestFixtures.focusedInputSnapshot(focusChangeSequence: 2))
+        let first = buffer.materialize(from: GhostypeTestFixtures.focusedInputSnapshot())
+        let navigated = buffer.materialize(from: GhostypeTestFixtures.focusedInputSnapshot(focusChangeSequence: 2))
         XCTAssertGreaterThan(navigated.generation, first.generation)
         XCTAssertNotEqual(first.suggestionSessionIdentityKey, navigated.suggestionSessionIdentityKey)
         XCTAssertNotEqual(first.focusedInputIdentityKey, navigated.focusedInputIdentityKey, "A new field session must remeasure fonts")
@@ -23,15 +23,15 @@ final class ContextBufferNavigationTests: XCTestCase {
 
     func test_surfaceChangeRejectsStaleGenerationEvenBeforeSequenceChanges() {
         let buffer = makeBuffer()
-        let first = buffer.materialize(from: CotabbyTestFixtures.focusedInputSnapshot())
-        let navigated = buffer.materialize(from: CotabbyTestFixtures.focusedInputSnapshot(windowTitle: "Other chat"))
+        let first = buffer.materialize(from: GhostypeTestFixtures.focusedInputSnapshot())
+        let navigated = buffer.materialize(from: GhostypeTestFixtures.focusedInputSnapshot(windowTitle: "Other chat"))
         XCTAssertGreaterThan(navigated.generation, first.generation)
     }
 
     func test_wrapperChurnAloneKeepsGeneration() {
         let buffer = makeBuffer()
-        let first = buffer.materialize(from: CotabbyTestFixtures.focusedInputSnapshot())
-        let refreshed = buffer.materialize(from: CotabbyTestFixtures.focusedInputSnapshot(elementIdentifier: "new-wrapper"))
+        let first = buffer.materialize(from: GhostypeTestFixtures.focusedInputSnapshot())
+        let refreshed = buffer.materialize(from: GhostypeTestFixtures.focusedInputSnapshot(elementIdentifier: "new-wrapper"))
         XCTAssertEqual(first.generation, refreshed.generation)
     }
 }

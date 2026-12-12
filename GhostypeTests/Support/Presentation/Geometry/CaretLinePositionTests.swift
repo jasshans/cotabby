@@ -46,10 +46,10 @@ final class CaretLinePositionTests: XCTestCase {
     }
 
     func test_focusedInputContextExposesSignal() {
-        let midLine = CotabbyTestFixtures.suggestionRequest(trailingText: " rest of line")
+        let midLine = GhostypeTestFixtures.suggestionRequest(trailingText: " rest of line")
         XCTAssertFalse(midLine.context.isCaretAtEndOfLine)
 
-        let endOfLine = CotabbyTestFixtures.suggestionRequest(trailingText: "\nnext paragraph")
+        let endOfLine = GhostypeTestFixtures.suggestionRequest(trailingText: "\nnext paragraph")
         XCTAssertTrue(endOfLine.context.isCaretAtEndOfLine)
     }
 }

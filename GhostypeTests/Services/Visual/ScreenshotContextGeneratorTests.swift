@@ -371,7 +371,7 @@ final class ScreenshotContextGeneratorTests: XCTestCase {
     }
 
     private func makeSnapshot(precedingText: String = "Screen Recording") -> FocusedInputSnapshot {
-        CotabbyTestFixtures.focusedInputSnapshot(
+        GhostypeTestFixtures.focusedInputSnapshot(
             applicationName: "Xcode",
             bundleIdentifier: "com.apple.dt.Xcode",
             elementIdentifier: "test-field",

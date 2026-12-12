@@ -15,7 +15,7 @@ import Foundation
 /// Data flow: `SuggestionCoordinator.recordAcceptedWords(from:)` →
 /// `dailyCompletionStats.recordAcceptedWords(_:)` → `@Published countsByDay` →
 /// `MenuBarStatusLabelView` (today's count) and the Appearance settings pane (today, total,
-/// per-day history). Owned by `CotabbyAppEnvironment`, injected into the coordinator like
+/// per-day history). Owned by `GhostypeAppEnvironment`, injected into the coordinator like
 /// `SuggestionQualityMetricsStore`.
 ///
 /// Privacy: only counts are stored — never the accepted text itself. A day key plus an integer
@@ -49,10 +49,10 @@ final class DailyCompletionStats: ObservableObject {
     private let legacyTotalSeed: Int
     private var cancellables = Set<AnyCancellable>()
 
-    private static let defaultsKey = "cotabbyDailyAcceptedWordCounts"
+    private static let defaultsKey = "ghostypeDailyAcceptedWordCounts"
     /// Must stay identical to the coordinator's `totalTabAcceptedWordCountDefaultsKey`;
     /// duplicated here because Models must not depend on the App layer that owns the coordinator.
-    private static let legacyTotalDefaultsKey = "cotabbyTotalAcceptedWordCount"
+    private static let legacyTotalDefaultsKey = "ghostypeTotalAcceptedWordCount"
     /// Bound the persisted history so the blob cannot grow without limit.
     private static let maxStoredDays = 365
 

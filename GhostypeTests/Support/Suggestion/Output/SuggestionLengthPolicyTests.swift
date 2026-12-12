@@ -50,7 +50,7 @@ final class SuggestionLengthPolicyTests: XCTestCase {
     }
 
     func testNormalizerAppliesCurrentWordOnly() {
-        let request = CotabbyTestFixtures.suggestionRequest(
+        let request = GhostypeTestFixtures.suggestionRequest(
             prefixText: "We are meet",
             wordRange: SuggestionWordCountPreset.currentWord.range
         )

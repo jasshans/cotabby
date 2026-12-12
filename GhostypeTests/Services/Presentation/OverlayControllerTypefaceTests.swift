@@ -198,7 +198,7 @@ final class OverlayControllerTypefaceTests: XCTestCase {
     }
 
     func testMissingRealFieldBoundsNeverAuthorizeScreenWideInlineText() {
-        XCTAssertNil(OverlayController.visibleWritingBounds(for: CotabbyTestFixtures.overlayGeometry()))
+        XCTAssertNil(OverlayController.visibleWritingBounds(for: GhostypeTestFixtures.overlayGeometry()))
     }
 
     func testWritingBoundsAreTheRealElementNotTheWidenedPopupFrame() {

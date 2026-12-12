@@ -117,7 +117,7 @@ final class FocusTracker {
             return
         }
 
-        CotabbyLogger.focus.info("Focus polling started at \(Int(self.pollInterval * 1000))ms interval")
+        GhostypeLogger.focus.info("Focus polling started at \(Int(self.pollInterval * 1000))ms interval")
         // Capture once immediately (this also resets idle backoff), then arm the timer at the
         // resulting effective interval.
         refreshNow()
@@ -126,7 +126,7 @@ final class FocusTracker {
 
     /// Stops polling while leaving the most recent snapshot available to callers.
     func stop() {
-        CotabbyLogger.focus.info("Focus polling stopped")
+        GhostypeLogger.focus.info("Focus polling stopped")
         timer?.invalidate()
         timer = nil
         scheduledInterval = nil
@@ -185,7 +185,7 @@ final class FocusTracker {
             return
         }
 
-        CotabbyLogger.focus.info("Focus poll interval changed to \(Int(interval * 1000))ms")
+        GhostypeLogger.focus.info("Focus poll interval changed to \(Int(interval * 1000))ms")
         pollInterval = interval
 
         // Only restart if a timer is already running.
@@ -300,7 +300,7 @@ final class FocusTracker {
     ) {
         guard let previous else { return }
         let facts = next.changedFacts(since: previous)
-        CotabbyLogger.focus.debug(
+        GhostypeLogger.focus.debug(
             "New focus session: app=\(application.localizedName ?? "?") changed=\(facts.joined(separator: ","))"
         )
     }
@@ -549,11 +549,11 @@ final class FocusTracker {
     /// Emits one `[Focus] CHROME-FOCUS-PROBE` line per focus-resolution change (deduplicated by
     /// app + source) so the diagnostic shows which query resolved focus without spamming the log.
     private func logChromeFocusProbe(source: String, application: NSRunningApplication) {
-        guard CotabbyDebugOptions.isEnabled else { return }
+        guard GhostypeDebugOptions.isEnabled else { return }
         let signature = "\(application.processIdentifier):\(source)"
         guard signature != lastChromeProbeSignature else { return }
         lastChromeProbeSignature = signature
-        CotabbyLogger.focus.debug(
+        GhostypeLogger.focus.debug(
             "CHROME-FOCUS-PROBE resolved via \(source) for \(application.localizedName ?? "?")")
     }
 
@@ -566,7 +566,7 @@ final class FocusTracker {
         application: NSRunningApplication,
         snapshot: FocusSnapshot
     ) {
-        guard CotabbyDebugOptions.isEnabled else {
+        guard GhostypeDebugOptions.isEnabled else {
             return
         }
         let millis = Double((ContinuousClock.now - start).components.attoseconds) / 1e15
@@ -574,7 +574,7 @@ final class FocusTracker {
         let stats = "no-cache"
         let line = "Resolve timing: app=\(application.localizedName ?? "?") "
             + "resolveMs=\(String(format: "%.1f", millis)) caret=\(source) cache=[\(stats)]"
-        CotabbyLogger.focus.debug("\(line)")
+        GhostypeLogger.focus.debug("\(line)")
     }
 
     /// Emits one log line per suppression transition. The gate is consulted on every poll tick, so
@@ -588,7 +588,7 @@ final class FocusTracker {
         lastSuppressedBundleIdentifier = bundleIdentifier
         let name = application.localizedName ?? "?"
         let id = bundleIdentifier ?? "no bundle id"
-        CotabbyLogger.focus.info("Focus capture suppressed for \(name) (\(id))")
+        GhostypeLogger.focus.info("Focus capture suppressed for \(name) (\(id))")
     }
 
     private func noteCaptureResumedIfNeeded() {
@@ -596,7 +596,7 @@ final class FocusTracker {
             return
         }
         lastSuppressedBundleIdentifier = nil
-        CotabbyLogger.focus.info("Focus capture resumed")
+        GhostypeLogger.focus.info("Focus capture resumed")
     }
 
     private func inactiveCapture(

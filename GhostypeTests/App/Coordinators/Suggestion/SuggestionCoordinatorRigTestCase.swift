@@ -54,7 +54,7 @@ class SuggestionCoordinatorRigTestCase: XCTestCase {
         let session = rig.interactionState.startSession(fullText: fullText, liveContext: context, latency: 0.05)
         rig.overlayController.showSuggestion(
             session.remainingText,
-            geometry: CotabbyTestFixtures.overlayGeometry(caretQuality: caretQuality)
+            geometry: GhostypeTestFixtures.overlayGeometry(caretQuality: caretQuality)
         )
         return session
     }

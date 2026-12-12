@@ -297,8 +297,8 @@ final class SuggestionCoordinatorTypingPredictionTests: XCTestCase {
 
     func testSwitchingFieldsDuringGenerationDoesNotPredictInTheNewField() async {
         let engine = ControlledTypingEngine()
-        let rig = makeCoordinatorRig(snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "I'll send "),
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(selectedEngine: .appleIntelligence,
+        let rig = makeCoordinatorRig(snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "I'll send "),
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(selectedEngine: .appleIntelligence,
                 debounceMilliseconds: 1),
             generationEngine: engine)
         rig.coordinator.symSpellCorrector.loadForTesting(contents: "receive 100\n")
@@ -309,7 +309,7 @@ final class SuggestionCoordinatorTypingPredictionTests: XCTestCase {
 
         // Clicking into another field mid-generation is passive focus: its old typo was never
         // typed in this session and must not be replaced, or even trigger a new request.
-        publish(CotabbyTestFixtures.focusedInputSnapshot(elementIdentifier: "other-field",
+        publish(GhostypeTestFixtures.focusedInputSnapshot(elementIdentifier: "other-field",
             precedingText: "Please recieve ", focusChangeSequence: 2), in: rig)
         try? await Task.sleep(nanoseconds: 150_000_000)
         XCTAssertTrue(rig.inserter.replacements.isEmpty)
@@ -323,7 +323,7 @@ final class SuggestionCoordinatorTypingPredictionTests: XCTestCase {
         rig.coordinator.schedulePrediction()
         await waitUntil { engine.requests.count == 1 }
         // A title update (an unread badge, say) changes the session identity, not the writing.
-        publish(CotabbyTestFixtures.focusedInputSnapshot(precedingText: "I'll send ", focusChangeSequence: 2,
+        publish(GhostypeTestFixtures.focusedInputSnapshot(precedingText: "I'll send ", focusChangeSequence: 2,
                                                          windowTitle: "Inbox (3)"), in: rig)
         await waitUntil { engine.requests.count == 2 }
         XCTAssertEqual(engine.requests.map(\.prefixText), ["I'll send ", "I'll send "])
@@ -337,7 +337,7 @@ final class SuggestionCoordinatorTypingPredictionTests: XCTestCase {
             rig.coordinator.schedulePrediction()
             await waitUntil { engine.requests.count == 1 }
             if emojiCapture { rig.coordinator.emojiInputObserver = { _ in true } }
-            _ = rig.coordinator.handleInputEvent(CotabbyTestFixtures.inputEvent(
+            _ = rig.coordinator.handleInputEvent(GhostypeTestFixtures.inputEvent(
                 kind: emojiCapture ? .textMutation : .dismissal, characters: emojiCapture ? ":" : ""))
             XCTAssertNil(rig.coordinator.typingPrediction)
             engine.finish("you the report")
@@ -389,7 +389,7 @@ final class SuggestionCoordinatorTypingPredictionTests: XCTestCase {
         engine.emit("you the old report")
         XCTAssertNotNil(rig.coordinator.typingPrediction)
 
-        rig.coordinator.handleSuggestionSettingsChange(CotabbyTestFixtures.settingsSnapshot(
+        rig.coordinator.handleSuggestionSettingsChange(GhostypeTestFixtures.settingsSnapshot(
             selectedEngine: .appleIntelligence, debounceMilliseconds: 1, predictAheadWhileTyping: false))
         XCTAssertNil(rig.coordinator.typingPrediction)
         await waitUntil { engine.requests.count == 2 }
@@ -404,9 +404,9 @@ final class SuggestionCoordinatorTypingPredictionTests: XCTestCase {
     private func makeRig(_ engine: ControlledTypingEngine, streaming: Bool = false, predictAhead: Bool = true,
                          engineKind: SuggestionEngineKind = .appleIntelligence, trailingText: String = "",
                          suggestWithinWords: Bool = true) -> CoordinatorRig {
-        makeCoordinatorRig(snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "I'll send ",
+        makeCoordinatorRig(snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "I'll send ",
                                                                             trailingText: trailingText),
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(selectedEngine: engineKind,
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(selectedEngine: engineKind,
                 debounceMilliseconds: 1, suggestWithinWords: suggestWithinWords,
                 streamSuggestionsWhileGenerating: streaming, predictAheadWhileTyping: predictAhead),
             generationEngine: engine)
@@ -420,11 +420,11 @@ final class SuggestionCoordinatorTypingPredictionTests: XCTestCase {
     }
 
     private func type(_ text: String, in rig: CoordinatorRig) {
-        _ = rig.coordinator.handleInputEvent(CotabbyTestFixtures.inputEvent(kind: .textMutation, characters: text))
+        _ = rig.coordinator.handleInputEvent(GhostypeTestFixtures.inputEvent(kind: .textMutation, characters: text))
     }
 
     private func publish(_ text: String, trailingText: String = "", sequence: UInt64 = 1, in rig: CoordinatorRig) {
-        publish(CotabbyTestFixtures.focusedInputSnapshot(precedingText: text, trailingText: trailingText,
+        publish(GhostypeTestFixtures.focusedInputSnapshot(precedingText: text, trailingText: trailingText,
                                                          focusChangeSequence: sequence), in: rig)
     }
 }

@@ -19,10 +19,32 @@ struct SpeedPaneView: View {
     @AppStorage(SpeedSettings.screenCharactersKey) private var screenCharacters = SpeedSettings.defaultScreenCharacters
     @AppStorage(SuggestionSpeedStats.lastLatencyKey) private var lastLatencyMs = 0
     @AppStorage(SpeedSettings.promptTokensKey) private var promptTokens = SpeedSettings.promptTokensRange.upperBound
+    @AppStorage(SpeedSettings.modelLoadingModeKey) private var modelLoadingMode = LlamaModelLoadingMode.mmapAndMlock.rawValue
 
     var body: some View {
         SettingsPaneScaffold {
             Section("Speed") {
+                HStack(alignment: .firstTextBaseline) {
+                    SettingsRowLabel(
+                        title: "Model memory",
+                        description: "mmap + mlock asks macOS to keep model weights in RAM, which can avoid " +
+                            "reload delays but uses more memory. mmap only lets macOS evict those pages under " +
+                            "memory pressure; a later suggestion may take longer.",
+                        systemImage: "memorychip"
+                    )
+                    Spacer()
+                    Picker("Model memory", selection: $modelLoadingMode) {
+                        ForEach(LlamaModelLoadingMode.allCases) { mode in
+                            Text(mode.title).tag(mode.rawValue)
+                        }
+                    }
+                    .labelsHidden()
+                    .frame(width: 150)
+                }
+                Text("Restart Ghostype to apply this setting.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
                 Toggle(isOn: $stablePrefixWindow) {
                     SettingsRowLabel(
                         title: "Reuse context between keystrokes",

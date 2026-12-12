@@ -9,8 +9,8 @@ final class SuggestionCoordinatorWordCompletionTests: XCTestCase {
     func testMissingSpacePredictionAppearsAndAcceptsWithoutAnotherGeneration() async {
         for streaming in [false, true] {
             let rig = makeCoordinatorRig(
-                snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "predictions come up"),
-                settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(
+                snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "predictions come up"),
+                settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(
                     debounceMilliseconds: 1, streamSuggestionsWhileGenerating: streaming))
             defer { rig.coordinator.stop() }
             rig.engine.partialTexts = streaming ? ["and it takes time "] : []
@@ -34,8 +34,8 @@ final class SuggestionCoordinatorWordCompletionTests: XCTestCase {
             for count in 1..<word.count {
                 let prefix = String(word.prefix(count))
                 let rig = makeCoordinatorRig(
-                    snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Please " + prefix),
-                    settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(debounceMilliseconds: 1, offerTypoCorrections: true))
+                    snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Please " + prefix),
+                    settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(debounceMilliseconds: 1, offerTypoCorrections: true))
                 let suffix = String(word.dropFirst(count))
                 rig.engine.resultProvider = { request in
                     let text = request.prefixText.hasSuffix(" ") ? "" : suffix
@@ -54,8 +54,8 @@ final class SuggestionCoordinatorWordCompletionTests: XCTestCase {
     }
 
     func testMalformedStreamNeverAppearsAndLocalFallbackAcceptsOnlyMissingLetters() async {
-        let rig = makeCoordinatorRig(snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Please schedu"),
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(debounceMilliseconds: 1, streamSuggestionsWhileGenerating: true))
+        let rig = makeCoordinatorRig(snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Please schedu"),
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(debounceMilliseconds: 1, streamSuggestionsWhileGenerating: true))
         defer { rig.coordinator.stop() }
         rig.coordinator.symSpellCorrector.loadForTesting(contents: "schedule 100\nscheduled 5\n")
         rig.engine.partialTexts = [" schedule", " schedule a meeting"]
@@ -76,7 +76,7 @@ final class SuggestionCoordinatorWordCompletionTests: XCTestCase {
         defer { rig.coordinator.stop() }
         rig.coordinator.schedulePrediction()
         await waitUntil { rig.interactionState.activeSession != nil }
-        _ = rig.coordinator.handleInputEvent(CotabbyTestFixtures.inputEvent(kind: .dismissal))
+        _ = rig.coordinator.handleInputEvent(GhostypeTestFixtures.inputEvent(kind: .dismissal))
         XCTAssertNil(rig.interactionState.activeSession)
         rig.coordinator.schedulePrediction()
         await waitUntil { rig.engine.requests.count == 2 && rig.coordinator.state == .idle }
@@ -84,7 +84,7 @@ final class SuggestionCoordinatorWordCompletionTests: XCTestCase {
     }
 
     func testShortPrefixKeepsFollowingWordsAfterAcceptingWordEnding() async {
-        let rig = makeCoordinatorRig(snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "I want to b"))
+        let rig = makeCoordinatorRig(snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "I want to b"))
         defer { rig.coordinator.stop() }
         rig.engine.resultProvider = { request in
             .init(generation: request.generation, rawText: "uild a spaceship", text: "uild a spaceship", latency: 0.01)
@@ -99,8 +99,8 @@ final class SuggestionCoordinatorWordCompletionTests: XCTestCase {
     }
 
     func testBoundaryPreferenceWaitsThenGeneratesAfterSpace() async {
-        let rig = makeCoordinatorRig(snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello"),
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(debounceMilliseconds: 1, suggestWithinWords: false))
+        let rig = makeCoordinatorRig(snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello"),
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(debounceMilliseconds: 1, suggestWithinWords: false))
         defer { rig.coordinator.stop() }
         rig.coordinator.schedulePrediction()
         await waitUntil { rig.coordinator.state == .idle }
@@ -114,14 +114,14 @@ final class SuggestionCoordinatorWordCompletionTests: XCTestCase {
     }
 
     func testBoundaryPreferencePreservesVisibleTailThroughTypingAndRefresh() async {
-        let rig = makeCoordinatorRig(snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello "),
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(debounceMilliseconds: 1, suggestWithinWords: false))
+        let rig = makeCoordinatorRig(snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello "),
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(debounceMilliseconds: 1, suggestWithinWords: false))
         defer { rig.coordinator.stop() }
         let context = rig.interactionState.materializeContext(from: rig.focusProvider.snapshot.context!)
         _ = rig.interactionState.startSession(fullText: "world again", liveContext: context, latency: 0.01)
-        rig.overlayController.showSuggestion("world again", geometry: CotabbyTestFixtures.overlayGeometry())
+        rig.overlayController.showSuggestion("world again", geometry: GhostypeTestFixtures.overlayGeometry())
 
-        _ = rig.coordinator.handleInputEvent(CotabbyTestFixtures.inputEvent(kind: .textMutation, characters: "w"))
+        _ = rig.coordinator.handleInputEvent(GhostypeTestFixtures.inputEvent(kind: .textMutation, characters: "w"))
         publishText("Hello w", in: rig)
         rig.coordinator.schedulePrediction()
         await waitUntil { rig.coordinator.state == .ready(text: "orld again", latency: 0.01) }
@@ -130,14 +130,14 @@ final class SuggestionCoordinatorWordCompletionTests: XCTestCase {
     }
 
     func testAcceptedCorrectionWaitsForPublishedTextAndQueuesNextTab() async {
-        let rig = makeCoordinatorRig(snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Please recieve "),
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(debounceMilliseconds: 1,
+        let rig = makeCoordinatorRig(snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Please recieve "),
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(debounceMilliseconds: 1,
                 suggestWithinWords: false, offerTypoCorrections: true))
         defer { rig.coordinator.stop() }
         let context = rig.interactionState.materializeContext(from: rig.focusProvider.snapshot.context!)
         _ = rig.interactionState.startSession(fullText: "receive", liveContext: context, latency: 0,
             kind: .correction(typoWord: "recieve"))
-        rig.overlayController.showSuggestion("receive", geometry: CotabbyTestFixtures.overlayGeometry())
+        rig.overlayController.showSuggestion("receive", geometry: GhostypeTestFixtures.overlayGeometry())
         rig.engine.resultProvider = { request in
             .init(generation: request.generation, rawText: "the package", text: "the package", latency: 0.01)
         }
@@ -158,13 +158,13 @@ final class SuggestionCoordinatorWordCompletionTests: XCTestCase {
     }
 
     func testTypingAfterAHeldTabKeepsItFromAcceptingTheNextSuggestion() async {
-        let rig = makeCoordinatorRig(snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Please recieve "),
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(debounceMilliseconds: 1, offerTypoCorrections: true))
+        let rig = makeCoordinatorRig(snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Please recieve "),
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(debounceMilliseconds: 1, offerTypoCorrections: true))
         defer { rig.coordinator.stop() }
         let context = rig.interactionState.materializeContext(from: rig.focusProvider.snapshot.context!)
         _ = rig.interactionState.startSession(fullText: "receive", liveContext: context, latency: 0,
             kind: .correction(typoWord: "recieve"))
-        rig.overlayController.showSuggestion("receive", geometry: CotabbyTestFixtures.overlayGeometry())
+        rig.overlayController.showSuggestion("receive", geometry: GhostypeTestFixtures.overlayGeometry())
         rig.engine.resultProvider = { request in
             let text = request.prefixText.hasSuffix("I") ? " love the package" : "the package"
             return .init(generation: request.generation, rawText: text, text: text, latency: 0.01)
@@ -176,7 +176,7 @@ final class SuggestionCoordinatorWordCompletionTests: XCTestCase {
 
         // The user starts the next word before anything new appears. The held Tab answered the
         // earlier text, so the suggestion for this new text must wait for its own acceptance.
-        _ = rig.coordinator.handleInputEvent(CotabbyTestFixtures.inputEvent(kind: .textMutation, characters: "I"))
+        _ = rig.coordinator.handleInputEvent(GhostypeTestFixtures.inputEvent(kind: .textMutation, characters: "I"))
         XCTAssertFalse(rig.coordinator.postExhaustionAcceptanceState.isArmed)
         publishText("Please receive I", in: rig)
         await waitUntil { rig.interactionState.activeSession != nil }
@@ -185,27 +185,27 @@ final class SuggestionCoordinatorWordCompletionTests: XCTestCase {
     }
 
     func testFinalAcceptPredictsFromActualInsertedTrailingSpace() async {
-        let rig = makeCoordinatorRig(settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(
+        let rig = makeCoordinatorRig(settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(
             suggestWithinWords: false, addSpaceAfterAccept: true))
         defer { rig.coordinator.stop() }
         let context = rig.interactionState.materializeContext(from: rig.focusProvider.snapshot.context!)
         _ = rig.interactionState.startSession(fullText: " world", liveContext: context, latency: 0.01)
-        rig.overlayController.showSuggestion(" world", geometry: CotabbyTestFixtures.overlayGeometry())
+        rig.overlayController.showSuggestion(" world", geometry: GhostypeTestFixtures.overlayGeometry())
 
         XCTAssertTrue(rig.coordinator.acceptCurrentSuggestion())
         XCTAssertEqual(rig.inserter.insertedChunks, [" world "])
-        let expected = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello world ")
+        let expected = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello world ")
         XCTAssertEqual(rig.coordinator.pendingSpeculativeContext?.contentSignature, expected.contentSignature)
         await waitUntil { !rig.engine.requests.isEmpty }
         XCTAssertEqual(rig.engine.requests.first?.prefixText, "Hello world ")
     }
 
     func testBoundaryPreferenceDoesNotCaptureNextTabWhenFinalAcceptAddsNoSpace() {
-        let rig = makeCoordinatorRig(settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(suggestWithinWords: false))
+        let rig = makeCoordinatorRig(settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(suggestWithinWords: false))
         defer { rig.coordinator.stop() }
         let context = rig.interactionState.materializeContext(from: rig.focusProvider.snapshot.context!)
         _ = rig.interactionState.startSession(fullText: " world", liveContext: context, latency: 0.01)
-        rig.overlayController.showSuggestion(" world", geometry: CotabbyTestFixtures.overlayGeometry())
+        rig.overlayController.showSuggestion(" world", geometry: GhostypeTestFixtures.overlayGeometry())
         XCTAssertTrue(rig.coordinator.acceptCurrentSuggestion())
         XCTAssertEqual(rig.inserter.insertedChunks, [" world"])
         XCTAssertNil(rig.coordinator.pendingSpeculativeContext)
@@ -216,8 +216,8 @@ final class SuggestionCoordinatorWordCompletionTests: XCTestCase {
     func testCorrectionTimeoutNeverReoffersOrRepeatsAnUnpublishedReplacement() async {
         // The stored automatic-fix setting is ignored: both runs offer the correction behind Tab.
         for automatic in [false, true] {
-            let rig = makeCoordinatorRig(snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Please recieve "),
-                settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(debounceMilliseconds: 1, offerTypoCorrections: true))
+            let rig = makeCoordinatorRig(snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Please recieve "),
+                settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(debounceMilliseconds: 1, offerTypoCorrections: true))
             rig.coordinator.schedulePrediction()
             await waitUntil { rig.interactionState.activeSession?.kind.isCorrection == true }
             XCTAssertTrue(rig.inserter.replacements.isEmpty, "nothing changes before the accept key")
@@ -235,7 +235,7 @@ final class SuggestionCoordinatorWordCompletionTests: XCTestCase {
     }
 
     func testCancellationDuringTypingPausePreventsLatePresentation() async {
-        let rig = makeCoordinatorRig(snapshot: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Please schedu"))
+        let rig = makeCoordinatorRig(snapshot: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Please schedu"))
         defer { rig.coordinator.stop() }
         let context = rig.interactionState.materializeContext(from: rig.focusProvider.snapshot.context!)
         rig.coordinator.typingCadence.record(identityKey: context.focusedInputIdentityKey, characters: "u",
@@ -251,7 +251,7 @@ final class SuggestionCoordinatorWordCompletionTests: XCTestCase {
     }
 
     private func publishText(_ text: String, in rig: CoordinatorRig) {
-        let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: text)
+        let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: text)
         rig.focusProvider.snapshot = FocusSnapshot(applicationName: snapshot.applicationName,
             bundleIdentifier: snapshot.bundleIdentifier, capability: .supported, context: snapshot)
     }

@@ -64,7 +64,7 @@ final class PhrasePredictionScreenContextTests: XCTestCase {
         let checkpoint = PhrasePredictionScorer.Checkpoint(wordIndex: 1, typedCharacters: 0,
             prefix: "Please confirm ", typedWordPrefix: "", expectedWord: "Tuesday")
         let scenario = scene("Morgan: Tuesday is the only free inspection slot.")
-        let settings = CotabbyTestFixtures.settingsSnapshot(userName: "Alex", responseLanguages: ["English"])
+        let settings = GhostypeTestFixtures.settingsSnapshot(userName: "Alex", responseLanguages: ["English"])
         let current = PhrasePredictionScreenContext.request(checkpoint: checkpoint, scenario: scenario,
             condition: .screen, settings: settings, configuration: .standard)
         let compact = PhrasePredictionScreenContext.request(checkpoint: checkpoint, scenario: scenario,
@@ -87,7 +87,7 @@ final class PhrasePredictionScreenContextTests: XCTestCase {
                          _ condition: PhrasePredictionScorer.ContextCondition) -> SuggestionRequest {
         PhrasePredictionScreenContext.request(
             checkpoint: checkpoint, scenario: scene, condition: condition,
-            settings: CotabbyTestFixtures.settingsSnapshot(isClipboardContextEnabled: false, isSurfaceContextEnabled: true),
+            settings: GhostypeTestFixtures.settingsSnapshot(isClipboardContextEnabled: false, isSurfaceContextEnabled: true),
             configuration: .standard
         )
     }

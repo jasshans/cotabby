@@ -42,7 +42,7 @@ final class SelectedWordSynonymsTests: XCTestCase {
     // MARK: - Request
 
     func test_requestCarriesOnlyTheFewShotPromptNotTheFieldText() {
-        let field = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "secret draft ", trailingText: " more")
+        let field = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "secret draft ", trailingText: " more")
         let request = SelectedWordSynonyms.request(for: "Brave", in: field)
 
         XCTAssertTrue(request.prompt.hasSuffix("Synonyms for brave:"))
@@ -120,7 +120,7 @@ final class SelectedWordSynonymsTests: XCTestCase {
         isSecure: Bool = false
     ) -> FocusSnapshot {
         let preceding = "I am "
-        let base = CotabbyTestFixtures.focusedInputSnapshot(precedingText: preceding, isSecure: isSecure)
+        let base = GhostypeTestFixtures.focusedInputSnapshot(precedingText: preceding, isSecure: isSecure)
         let context = FocusedInputSnapshot(
             applicationName: base.applicationName,
             bundleIdentifier: base.bundleIdentifier,

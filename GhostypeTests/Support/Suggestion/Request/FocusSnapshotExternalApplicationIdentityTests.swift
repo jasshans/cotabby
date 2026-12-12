@@ -7,7 +7,7 @@ import XCTest
 /// not pixels; it is the invariant that Ghostype's own transient focus does not become the app rule
 /// target after the user opens the menu bar.
 final class FocusSnapshotExternalApplicationIdentityTests: XCTestCase {
-    func test_externalApplicationIdentity_returnsNonCotabbyApplication() {
+    func test_externalApplicationIdentity_returnsNonGhostypeApplication() {
         let snapshot = FocusSnapshot(
             applicationName: "Google Chrome",
             bundleIdentifier: "com.google.Chrome",
@@ -24,7 +24,7 @@ final class FocusSnapshotExternalApplicationIdentityTests: XCTestCase {
         )
     }
 
-    func test_externalApplicationIdentity_ignoresCotabbyApplication() {
+    func test_externalApplicationIdentity_ignoresGhostypeApplication() {
         let snapshot = FocusSnapshot(
             applicationName: "Ghostype",
             bundleIdentifier: "com.jasshans.ghostype",

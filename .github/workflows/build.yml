@@ -51,12 +51,6 @@ jobs:
       - name: Regenerate Xcode project
         run: xcodegen generate
 
-      # Must run after `xcodegen generate`: create-inference-workspace.py
-      # requires Ghostype.xcodeproj to exist (it references it in the
-      # generated workspace), and the .xcodeproj is not committed.
-      - name: Prepare matching inference dependency
-        run: scripts/prepare_cotabby_workspace.sh
-
       - name: Toolchain info
         run: |
           xcodebuild -version
@@ -67,7 +61,7 @@ jobs:
       - name: Resolve Swift package dependencies
         run: |
           xcodebuild \
-            -workspace build/cotabby-dependencies/Ghostype.xcworkspace \
+            -project Ghostype.xcodeproj \
             -scheme Ghostype \
             -derivedDataPath build/DerivedData \
             -resolvePackageDependencies
@@ -90,7 +84,7 @@ jobs:
           pbxproj_version="$(echo "${sparkle_block}" | grep -A1 'kind = exactVersion' | grep 'version' | sed 's/.*= //;s/;.*//' | tr -d '[:space:]')"
           resolved_version="$(python3 -c "
           import json, sys
-          resolved = json.load(open('build/cotabby-dependencies/Ghostype.xcworkspace/xcshareddata/swiftpm/Package.resolved'))
+          resolved = json.load(open('Ghostype.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved'))
           pins = {p['identity']: p for p in resolved['pins']}
           if 'sparkle' not in pins:
               print('sparkle not found in Package.resolved. Available: ' + ', '.join(sorted(pins.keys())), file=sys.stderr)
@@ -117,7 +111,7 @@ jobs:
       - name: Build
         run: |
           xcodebuild \
-            -workspace build/cotabby-dependencies/Ghostype.xcworkspace \
+            -project Ghostype.xcodeproj \
             -scheme Ghostype \
             -configuration Release \
             -destination 'generic/platform=macOS' \

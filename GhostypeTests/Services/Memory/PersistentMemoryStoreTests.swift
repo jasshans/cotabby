@@ -34,8 +34,8 @@ final class PersistentMemoryStoreTests: XCTestCase {
     override func setUp() {
         super.setUp()
         tempFile = FileManager.default.temporaryDirectory
-            .appendingPathComponent("cotabby-memory-test-\(UUID().uuidString).sqlite")
-        suiteName = "cotabby.test.suggestionMemory.\(UUID().uuidString)"
+            .appendingPathComponent("ghostype-memory-test-\(UUID().uuidString).sqlite")
+        suiteName = "ghostype.test.suggestionMemory.\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suiteName)!
         store = PersistentMemoryStore(
             fileURL: tempFile,

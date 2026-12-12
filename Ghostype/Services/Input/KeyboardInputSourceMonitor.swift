@@ -56,7 +56,7 @@ final class KeyboardInputSourceMonitor {
         let wasComposing = isComposingIMEActive
         refresh()
         if wasComposing != isComposingIMEActive {
-            CotabbyLogger.app.info("Composing IME active changed to \(self.isComposingIMEActive)")
+            GhostypeLogger.app.info("Composing IME active changed to \(self.isComposingIMEActive)")
         }
     }
 

@@ -21,7 +21,7 @@ final class SuggestionOverlayAcceptanceTests: XCTestCase {
                 of: " world",
                 overlayState: .visible(
                     text: " world",
-                    geometry: CotabbyTestFixtures.overlayGeometry(caretRect: caretRect),
+                    geometry: GhostypeTestFixtures.overlayGeometry(caretRect: caretRect),
                     mode: .inline
                 )
             )
@@ -31,7 +31,7 @@ final class SuggestionOverlayAcceptanceTests: XCTestCase {
                 of: " world",
                 overlayState: .visible(
                     text: " there",
-                    geometry: CotabbyTestFixtures.overlayGeometry(caretRect: caretRect),
+                    geometry: GhostypeTestFixtures.overlayGeometry(caretRect: caretRect),
                     mode: .inline
                 )
             )
@@ -43,7 +43,7 @@ final class SuggestionOverlayAcceptanceTests: XCTestCase {
         // tail from before the last accept.
         let previousTail = OverlayState.visible(
             text: " hello world",
-            geometry: CotabbyTestFixtures.overlayGeometry(),
+            geometry: GhostypeTestFixtures.overlayGeometry(),
             mode: .inline
         )
 
@@ -68,19 +68,19 @@ final class SuggestionOverlayAcceptanceTests: XCTestCase {
     func test_overlayHideReason_mapsSemanticInputEventsToUserVisibleReasons() {
         XCTAssertEqual(
             SuggestionSessionReconciler.overlayHideReason(
-                for: CotabbyTestFixtures.inputEvent(kind: .textMutation)
+                for: GhostypeTestFixtures.inputEvent(kind: .textMutation)
             ),
             "Overlay hidden because typing invalidated the current suggestion."
         )
         XCTAssertEqual(
             SuggestionSessionReconciler.overlayHideReason(
-                for: CotabbyTestFixtures.inputEvent(kind: .navigation)
+                for: GhostypeTestFixtures.inputEvent(kind: .navigation)
             ),
             "Overlay hidden because caret navigation invalidated the current suggestion."
         )
         XCTAssertEqual(
             SuggestionSessionReconciler.overlayHideReason(
-                for: CotabbyTestFixtures.inputEvent(kind: .dismissal)
+                for: GhostypeTestFixtures.inputEvent(kind: .dismissal)
             ),
             "Overlay hidden because a dismissal key was pressed."
         )
@@ -92,14 +92,14 @@ final class SuggestionOverlayAcceptanceTests: XCTestCase {
         for kind in [CapturedInputEvent.Kind.acceptance, .fullAcceptance, .other] {
             XCTAssertEqual(
                 SuggestionSessionReconciler.overlayHideReason(
-                    for: CotabbyTestFixtures.inputEvent(kind: kind)
+                    for: GhostypeTestFixtures.inputEvent(kind: kind)
                 ),
                 "Overlay hidden."
             )
         }
         XCTAssertEqual(
             SuggestionSessionReconciler.overlayHideReason(
-                for: CotabbyTestFixtures.inputEvent(kind: .shortcutMutation)
+                for: GhostypeTestFixtures.inputEvent(kind: .shortcutMutation)
             ),
             "Overlay hidden because typing invalidated the current suggestion."
         )

@@ -30,12 +30,12 @@ final class DebugForcedSuggestionEngine: SuggestionGenerating {
 
     /// Whether the decorator should be installed at all: debug launch plus a configured string.
     static func isConfigured(userDefaults: UserDefaults = .standard) -> Bool {
-        guard CotabbyDebugOptions.isEnabled else { return false }
+        guard GhostypeDebugOptions.isEnabled else { return false }
         return !(userDefaults.string(forKey: defaultsKey) ?? "").isEmpty
     }
 
     private var forcedText: String? {
-        guard CotabbyDebugOptions.isEnabled, let text = userDefaults.string(forKey: Self.defaultsKey), !text.isEmpty else {
+        guard GhostypeDebugOptions.isEnabled, let text = userDefaults.string(forKey: Self.defaultsKey), !text.isEmpty else {
             return nil
         }
         return text
@@ -53,7 +53,7 @@ final class DebugForcedSuggestionEngine: SuggestionGenerating {
             return try await wrapped.generateSuggestion(for: request, onPartial: onPartial)
         }
         let normalization = SuggestionTextNormalizer.normalizeDetailed(forcedText, for: request)
-        CotabbyLogger.suggestion.debug(
+        GhostypeLogger.suggestion.debug(
             "Forced debug suggestion",
             metadata: ["request_id": .string(request.requestID), "engine": .string("debug_forced")]
         )

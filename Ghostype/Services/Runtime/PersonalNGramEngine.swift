@@ -23,7 +23,7 @@ import Foundation
 ///
 /// Threading: build on a background thread via `rebuild(from:)`. `predict` is lock-free
 /// read-only and safe to call from any thread. `nonisolated` opts out of the target's default
-/// MainActor isolation: the app builds this off the main actor (`CotabbyAppEnvironment`), and an
+/// MainActor isolation: the app builds this off the main actor (`GhostypeAppEnvironment`), and an
 /// implicitly main-actor class torn down from those contexts crashed the test host on CI.
 nonisolated final class PersonalNGramEngine: Sendable {
     /// (w1 + "\u{1F}" + w2) -> [(w3, count)], sorted by count descending.

@@ -38,7 +38,7 @@ final class TypingHistoryPhraseEngineTests: XCTestCase {
     func test_confidentPhraseAnswersWithoutCallingTheModel() async throws {
         let (engine, base, _) = makeEngine(phrase: " Senad")
 
-        let result = try await engine.generateSuggestion(for: CotabbyTestFixtures.suggestionRequest())
+        let result = try await engine.generateSuggestion(for: GhostypeTestFixtures.suggestionRequest())
 
         XCTAssertEqual(result.text, " Senad")
         XCTAssertTrue(result.spacingIsExact)
@@ -48,7 +48,7 @@ final class TypingHistoryPhraseEngineTests: XCTestCase {
     func test_noPhraseFallsThroughToTheModel() async throws {
         let (engine, base, _) = makeEngine(phrase: nil)
 
-        let result = try await engine.generateSuggestion(for: CotabbyTestFixtures.suggestionRequest())
+        let result = try await engine.generateSuggestion(for: GhostypeTestFixtures.suggestionRequest())
 
         XCTAssertEqual(result.text, " model")
         XCTAssertEqual(base.calls, 1)
@@ -57,7 +57,7 @@ final class TypingHistoryPhraseEngineTests: XCTestCase {
     func test_liveEngineKindIsPassedToHistory() async throws {
         let (engine, _, history) = makeEngine(phrase: nil, engine: .openAICompatible)
 
-        _ = try await engine.generateSuggestion(for: CotabbyTestFixtures.suggestionRequest())
+        _ = try await engine.generateSuggestion(for: GhostypeTestFixtures.suggestionRequest())
 
         XCTAssertEqual(history.engines, [.openAICompatible])
     }
@@ -72,7 +72,7 @@ final class TypingHistoryPhraseEngineTests: XCTestCase {
         ])
 
         let result = try await engine.generateSuggestion(
-            for: CotabbyTestFixtures.suggestionRequest(precedingText: "looking forward to "))
+            for: GhostypeTestFixtures.suggestionRequest(precedingText: "looking forward to "))
 
         XCTAssertEqual(result.text, " hearing from you")
         XCTAssertEqual(result.alternatives, [" seeing you"])
@@ -86,7 +86,7 @@ final class TypingHistoryPhraseEngineTests: XCTestCase {
         ])
 
         let result = try await engine.generateSuggestion(
-            for: CotabbyTestFixtures.suggestionRequest(precedingText: "say hello "))
+            for: GhostypeTestFixtures.suggestionRequest(precedingText: "say hello "))
 
         XCTAssertEqual(result.text, " world")
         XCTAssertTrue(result.alternatives.isEmpty)
@@ -129,7 +129,7 @@ final class TypingHistoryPromptTests: XCTestCase {
     }
 
     func test_foundationPromptCarriesExamples() {
-        let request = CotabbyTestFixtures.suggestionRequest(historyExamples: ["The Imperum POC starts Monday."])
+        let request = GhostypeTestFixtures.suggestionRequest(historyExamples: ["The Imperum POC starts Monday."])
 
         let prompt = FoundationModelPromptRenderer.prompt(for: request)
 
@@ -139,15 +139,15 @@ final class TypingHistoryPromptTests: XCTestCase {
     }
 
     func test_factoryDropsExamplesForTheEndpointEngine() {
-        let context = CotabbyTestFixtures.focusedInputContext(precedingText: "The POC is")
+        let context = GhostypeTestFixtures.focusedInputContext(precedingText: "The POC is")
         let examples = ["The Imperum POC starts Monday."]
 
         let endpoint = SuggestionRequestFactory.buildRequest(
-            context: context, settings: CotabbyTestFixtures.settingsSnapshot(selectedEngine: .openAICompatible),
+            context: context, settings: GhostypeTestFixtures.settingsSnapshot(selectedEngine: .openAICompatible),
             configuration: .standard, historyExamples: examples
         ).request
         let local = SuggestionRequestFactory.buildRequest(
-            context: context, settings: CotabbyTestFixtures.settingsSnapshot(selectedEngine: .llamaOpenSource),
+            context: context, settings: GhostypeTestFixtures.settingsSnapshot(selectedEngine: .llamaOpenSource),
             configuration: .standard, historyExamples: examples
         ).request
 

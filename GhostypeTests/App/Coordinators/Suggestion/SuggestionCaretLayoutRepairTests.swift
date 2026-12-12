@@ -19,7 +19,7 @@ final class SuggestionCaretLayoutRepairTests: XCTestCase {
 
     func test_layoutRepair_substitutesEstimateAndUpgradesQualityForEstimatedContext() {
         let frame = CGRect(x: 0, y: 0, width: 240, height: 32)
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             inputFrameRect: frame,
             caretQuality: .estimated,
             precedingText: "Hello"
@@ -51,7 +51,7 @@ final class SuggestionCaretLayoutRepairTests: XCTestCase {
             leftX: 612, topY: 715, linePitch: 24, lineBoxHeight: 20,
             wrappedRun: WrappedRunAnchor(frame: union, paragraphTextBeforeCaret: paragraph)
         )
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             caretRect: CGRect(x: 700, y: 599, width: 2, height: 116),
             inputFrameRect: CGRect(x: 344, y: 63, width: 1168, height: 652),
             caretQuality: .estimated,
@@ -85,7 +85,7 @@ final class SuggestionCaretLayoutRepairTests: XCTestCase {
             wrappedRun: WrappedRunAnchor(frame: run, paragraphTextBeforeCaret: "A short second paragraph", spansOneLine: true)
         )
         let caret = CGRect(x: 960, y: 503, width: 2, height: 20)
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             caretRect: caret,
             inputFrameRect: CGRect(x: 344, y: 63, width: 1168, height: 652),
             caretQuality: .derived,
@@ -106,7 +106,7 @@ final class SuggestionCaretLayoutRepairTests: XCTestCase {
     func test_layoutRepair_leavesTrustedQualityUntouched() {
         // Exact and derived geometry must never be second-guessed by the repair; it exists solely
         // to rescue the AXFrame fallback.
-        let context = CotabbyTestFixtures.focusedInputContext(caretQuality: .exact)
+        let context = GhostypeTestFixtures.focusedInputContext(caretQuality: .exact)
 
         let anchor = SuggestionCoordinator.layoutRepairedAnchor(
             for: context,
@@ -123,7 +123,7 @@ final class SuggestionCaretLayoutRepairTests: XCTestCase {
     func test_layoutRepair_keepsEstimatedQualityWhenEstimatorRejects() {
         // Tabs poison the layout (host tab stops are unobservable), so the repair must decline
         // and preserve the existing popup-card path.
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             caretQuality: .estimated,
             precedingText: "column\tvalue"
         )
@@ -147,7 +147,7 @@ final class SuggestionCaretLayoutRepairTests: XCTestCase {
             repeating: "a",
             count: FocusSnapshotResolver.focusedTextContextWindowUTF16
         )
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             inputFrameRect: CGRect(x: 0, y: 0, width: 600, height: 400),
             caretQuality: .estimated,
             precedingText: cappedPrefix
@@ -171,7 +171,7 @@ final class SuggestionCaretLayoutRepairTests: XCTestCase {
         // host's real glyph positions. Well-behaved derived hosts must never regress.
         let frame = CGRect(x: 0, y: 0, width: 300, height: 32)
         let axRect = CGRect(x: 50, y: 8, width: 2, height: 16)
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             caretRect: axRect,
             inputFrameRect: frame,
             caretQuality: .derived,
@@ -199,7 +199,7 @@ final class SuggestionCaretLayoutRepairTests: XCTestCase {
         // bridge, not its layout, is the suspect there.
         let frame = CGRect(x: 0, y: 0, width: 300, height: 120)
         let axRect = CGRect(x: 50, y: 52, width: 2, height: 16)
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             caretRect: axRect,
             inputFrameRect: frame,
             caretQuality: .derived,
@@ -234,7 +234,7 @@ final class SuggestionCaretLayoutRepairTests: XCTestCase {
         // layout inside the accept keystroke's handling window to compute nothing actionable.
         let frame = CGRect(x: 0, y: 0, width: 300, height: 120)
         let axRect = CGRect(x: 50, y: 52, width: 2, height: 16)
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             caretRect: axRect,
             inputFrameRect: frame,
             caretQuality: .derived,
@@ -260,7 +260,7 @@ final class SuggestionCaretLayoutRepairTests: XCTestCase {
         // there is no native measurement for the trust policy to protect: the layout estimate
         // applies regardless of provenance.
         let frame = CGRect(x: 0, y: 0, width: 240, height: 32)
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             inputFrameRect: frame,
             caretQuality: .estimated,
             precedingText: "Hello",
@@ -287,7 +287,7 @@ final class SuggestionCaretLayoutRepairTests: XCTestCase {
         // layout work on a large flat prefix is pure risk during a rapid Tab burst.
         let frame = CGRect(x: 0, y: 0, width: 300, height: 120)
         let axRect = CGRect(x: 50, y: 52, width: 2, height: 16)
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             caretRect: axRect,
             inputFrameRect: frame,
             caretQuality: .derived,
@@ -316,7 +316,7 @@ final class SuggestionCaretLayoutRepairTests: XCTestCase {
         // that skipped it would stay wrong. Only run-measured provenance earns the exemption above.
         let frame = CGRect(x: 0, y: 0, width: 300, height: 120)
         let axRect = CGRect(x: 50, y: 52, width: 2, height: 16)
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             caretRect: axRect,
             inputFrameRect: frame,
             caretQuality: .derived,
@@ -346,7 +346,7 @@ final class SuggestionCaretLayoutRepairTests: XCTestCase {
         // Line 2 of a 16pt line stack under the estimator's 4pt default top inset: its box spans
         // y 68...84 in Cocoa coordinates, with the field's top at y 120.
         let axRect = CGRect(x: 40, y: 68, width: 2, height: 16)
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             caretRect: axRect,
             inputFrameRect: frame,
             caretQuality: .derived,
@@ -369,7 +369,7 @@ final class SuggestionCaretLayoutRepairTests: XCTestCase {
 
     func test_layoutRepair_derivedKeepsAXRectWhenEstimatorRejects() {
         let axRect = CGRect(x: 50, y: 8, width: 2, height: 16)
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             caretRect: axRect,
             caretQuality: .derived,
             precedingText: "column\tvalue",
@@ -392,7 +392,7 @@ final class SuggestionCaretLayoutRepairTests: XCTestCase {
         // The word-accept path passes the not-yet-published insertion so the caret lands after
         // the inserted chunk, not before it.
         let frame = CGRect(x: 0, y: 0, width: 400, height: 24)
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             inputFrameRect: frame,
             caretQuality: .estimated,
             precedingText: "Hello"

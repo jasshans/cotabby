@@ -127,7 +127,7 @@ final class PerAppShortcutOverrideStoreTests: XCTestCase {
         ]
         defaults.set(
             try JSONEncoder().encode(staleRows),
-            forKey: "cotabbyPerAppShortcutOverrides"
+            forKey: "ghostypePerAppShortcutOverrides"
         )
 
         let model = makeModel(defaults)
@@ -161,7 +161,7 @@ final class PerAppShortcutOverrideStoreTests: XCTestCase {
     }
 
     private func makeIsolatedDefaults() -> UserDefaults {
-        let suiteName = "cotabby.test.perAppOverride.\(UUID().uuidString)"
+        let suiteName = "ghostype.test.perAppOverride.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defaults.removePersistentDomain(forName: suiteName)
         addTeardownBlock {

@@ -5,11 +5,10 @@
 # The app's SUFeedURL points at that release, so "Check for Updates" (menu bar
 # and Settings > About) picks up each new build automatically.
 #
-# Versioning: each release build bumps the patch version in the VERSION file
-# (0.1.0 -> 0.1.1 -> ...), committed back with [skip ci], so the marketing
-# version visibly changes with every shipped update. CURRENT_PROJECT_VERSION
-# is the GitHub run number, which always increases. Sparkle treats a higher
-# build number as an update even when the marketing version is unchanged.
+# Versioning: VERSION is the marketing version packaged in the app. A successful
+# release also creates a four-part GitHub release label (for example 2026.2.0.0),
+# while Apple's bundle version and Sparkle display use the valid three-part value
+# (2026.2.0). After publish, VERSION advances to the next patch for future work.
 #
 # Signing: ad-hoc by default (CODE_SIGN_IDENTITY="-"). No Apple Developer identity
 # is needed. The update's integrity comes from the Sparkle EdDSA signature,
@@ -28,10 +27,8 @@
 #   Without the secret this workflow fails fast before the expensive build.
 #
 # Two deliberate deviations from a naive xcodebuild invocation:
-#   - We build `-workspace build/cotabby-dependencies/Ghostype.xcworkspace`,
-#     not `-project`, because the workspace pins the patched local
-#     CotabbyInference checkout. A bare -project build would resolve
-#     CotabbyInference from `branch: main` (unpinned, unpatched) and fail.
+#   - We build the generated `Ghostype.xcodeproj`, which references the
+#     vendored, locally versioned `GhostypeInference` Swift package.
 #   - We build the `Ghostype` (prod) scheme, not `Ghostype Dev`: the Dev
 #     scheme sets GHOSTYPE_DEV, which compiles Sparkle out entirely, so the
 #     shipped app would have a dead "Check for Updates" button.
@@ -58,8 +55,7 @@ jobs:
       contents: write # create/update the floating `stable` release
     env:
       BUILD_NUMBER: ${{ github.run_number }}
-      MARKETING_VERSION: "0.1.0"
-      WORKSPACE: build/cotabby-dependencies/Ghostype.xcworkspace
+      PROJECT: Ghostype.xcodeproj
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -107,11 +103,16 @@ jobs:
       - name: Regenerate Xcode project
         run: xcodegen generate
 
-      # Must run after `xcodegen generate`: create-inference-workspace.py
-      # requires Ghostype.xcodeproj to exist (it references it in the
-      # generated workspace), and the .xcodeproj is not committed.
-      - name: Prepare matching inference dependency
-        run: scripts/prepare_cotabby_workspace.sh
+      - name: Read and validate release version
+        run: |
+          set -euo pipefail
+          version="$(tr -d '[:space:]' < VERSION)"
+          if [[ ! "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::VERSION must contain exactly three numeric parts; found '${version}'." >&2
+            exit 1
+          fi
+          echo "MARKETING_VERSION=${version}" >> "${GITHUB_ENV}"
+          echo "Publishing Ghostype ${version} (GitHub label ${version}.0)"
 
       # A signed update must never publish before its native regression suite passes.
       - name: Verify release regression checks
@@ -124,7 +125,7 @@ jobs:
           python3 -m unittest discover -s scripts/tests
           # First-run Vision OCR can exceed XCTest's default 30s allowance on a busy runner.
           xcodebuild test \
-            -workspace "${WORKSPACE}" \
+            -project "${PROJECT}" \
             -scheme Ghostype \
             -destination 'platform=macOS' \
             -default-test-execution-time-allowance 120 \
@@ -133,24 +134,6 @@ jobs:
             -skip-testing:GhostypeTests/FoundationModelDriftEvalTests \
             CODE_SIGNING_ALLOWED=NO
           rm -rf build/TestDerivedData
-
-      # Every release build bumps the patch version (0.1.0 -> 0.1.1 -> ...), so
-      # the menu-bar version label and "Check for Updates" visibly change with
-      # each shipped update. The bump is committed back with [skip ci] so the
-      # VERSION file stays the single source of truth without retriggering CI.
-      - name: Bump patch version
-        run: |
-          set -euo pipefail
-          current="$(cat VERSION)"
-          bumped="$(awk -F. -v OFS=. '{$NF += 1; print}' VERSION)"
-          echo "Bumping marketing version: ${current} -> ${bumped}"
-          echo "${bumped}" > VERSION
-          echo "MARKETING_VERSION=${bumped}" >> "${GITHUB_ENV}"
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add VERSION
-          git commit -m "Bump version to ${bumped} [skip ci]"
-          git push origin HEAD:main
 
       # Optional stable signing identity: if the CODESIGN_P12_BASE64 secret is set (see
       # scripts/setup-codesign.sh), import it into a throwaway keychain and sign this
@@ -195,7 +178,7 @@ jobs:
           SIGN_IDENTITY="${GHOSTYPE_SIGN_IDENTITY:--}"
           echo "Signing with identity: ${SIGN_IDENTITY}"
           xcodebuild \
-            -workspace "${WORKSPACE}" \
+            -project "${PROJECT}" \
             -scheme Ghostype \
             -configuration Release \
             -destination 'platform=macOS' \
@@ -213,10 +196,12 @@ jobs:
         run: |
           set -euo pipefail
           APP="build/DerivedData/Build/Products/Release/Ghostype.app"
-          lipo "$APP/Contents/MacOS/Ghostype" -verify_arch arm64 x86_64
+          lipo "$APP/Contents/MacOS/Ghostype" -verify_arch arm64
+          lipo "$APP/Contents/MacOS/Ghostype" -verify_arch x86_64
           find "$APP/Contents/Frameworks" -type f | while IFS= read -r binary; do
             if file "$binary" | grep -q 'Mach-O'; then
-              lipo "$binary" -verify_arch arm64 x86_64
+              lipo "$binary" -verify_arch arm64
+              lipo "$binary" -verify_arch x86_64
             fi
           done
 
@@ -269,6 +254,8 @@ jobs:
       - name: Generate appcast.xml
         run: |
           set -euo pipefail
+          github_owner="${GITHUB_REPOSITORY%/*}"
+          github_repository="${GITHUB_REPOSITORY#*/}"
           python3 scripts/build_release_notes.py \
             --version "${MARKETING_VERSION}" \
             --build "${BUILD_NUMBER}" \
@@ -281,9 +268,9 @@ jobs:
             --output "build/appcast.xml" \
             --release-tag "stable" \
             --app-name "Ghostype" \
-            --github-owner "jasshans" \
-            --github-repository "cotabby" \
-            --release-notes-base-url "https://github.com/jasshans/cotabby/releases" \
+            --github-owner "${github_owner}" \
+            --github-repository "${github_repository}" \
+            --release-notes-base-url "https://github.com/${GITHUB_REPOSITORY}/releases" \
             --release-notes-file "build/release-notes.html" \
             --sign-update-tool "${{ steps.sparkle-tools.outputs.sign-update }}" \
             --ed-key-file "build/sparkle/ed25519.key"
@@ -303,6 +290,39 @@ jobs:
           fi
           echo "Published:"
           gh release view stable --json assets --jq '.assets[].name'
+
+      - name: Publish versioned release label
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          release_tag="v${MARKETING_VERSION}.0"
+          title="Ghostype ${MARKETING_VERSION}.0"
+          if gh release view "${release_tag}" >/dev/null 2>&1; then
+            gh release upload "${release_tag}" build/Ghostype.zip --clobber
+          else
+            gh release create "${release_tag}" build/Ghostype.zip \
+              --title "${title}" \
+              --notes "This release ships Ghostype ${MARKETING_VERSION}. The app displays version ${MARKETING_VERSION}; the final .0 in this release label is for release tracking." \
+              --latest=false
+          fi
+          echo "Published ${release_tag}"
+
+      # Prepare the next marketing version only after this version is available.
+      - name: Bump next patch version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          current="$(tr -d '[:space:]' < VERSION)"
+          bumped="$(awk -F. -v OFS=. '{$NF += 1; print}' VERSION)"
+          echo "Preparing next marketing version: ${current} -> ${bumped}"
+          echo "${bumped}" > VERSION
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add VERSION
+          git commit -m "Bump version to ${bumped} [skip ci]"
+          git push origin HEAD:main
 
       - name: Clean up key material and build cache
         if: always()

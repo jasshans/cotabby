@@ -51,8 +51,8 @@ final class MemoryRecorder: ObservableObject, SuggestionMemoryRecording {
     private var persistTask: Task<Void, Never>?
 
     private enum DefaultsKey {
-        static let isEnabled = "cotabbySuggestionMemoryEnabled"
-        static let strength = "cotabbySuggestionMemoryStrength"
+        static let isEnabled = "ghostypeSuggestionMemoryEnabled"
+        static let strength = "ghostypeSuggestionMemoryStrength"
     }
 
     init(
@@ -256,7 +256,7 @@ final class MemoryRecorder: ObservableObject, SuggestionMemoryRecording {
             clearError = nil
         } catch {
             clearError = "Suggestion memory couldn't be deleted: \(error.localizedDescription)"
-            CotabbyLogger.app.error("Suggestion memory could not be deleted: \(error)")
+            GhostypeLogger.app.error("Suggestion memory could not be deleted: \(error)")
             return
         }
         eventCount = 0

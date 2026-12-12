@@ -26,8 +26,8 @@ final class FileLogHandlerTests: XCTestCase {
 
     // MARK: - Helpers
 
-    private var logURL: URL { directory.appendingPathComponent("cotabby.jsonl") }
-    private var rotatedURL: URL { directory.appendingPathComponent("cotabby.jsonl.1") }
+    private var logURL: URL { directory.appendingPathComponent("ghostype.jsonl") }
+    private var rotatedURL: URL { directory.appendingPathComponent("ghostype.jsonl.1") }
 
     private func makeWriter(cap: UInt64? = nil) -> FileLogWriter {
         FileLogWriter(sizeCapBytes: cap, fileURL: logURL)
@@ -43,7 +43,7 @@ final class FileLogHandlerTests: XCTestCase {
             level: level,
             message: message,
             metadata: metadata,
-            source: "CotabbyTests",
+            source: "GhostypeTests",
             file: #filePath,
             function: #function,
             line: #line
@@ -154,7 +154,7 @@ final class FileLogHandlerTests: XCTestCase {
 
         XCTAssertEqual(
             FileLogHandler(label: "com.jasshans.ghostype", writer: writer).logLevel,
-            CotabbyDebugOptions.minimumLogLevel
+            GhostypeDebugOptions.minimumLogLevel
         )
         XCTAssertEqual(
             FileLogHandler(label: "com.jasshans.ghostype", writer: writer, logLevel: .error).logLevel,
@@ -235,7 +235,7 @@ final class FileLogHandlerTests: XCTestCase {
         let nestedURL = directory
             .appendingPathComponent("missing", isDirectory: true)
             .appendingPathComponent("deeper", isDirectory: true)
-            .appendingPathComponent("cotabby.jsonl")
+            .appendingPathComponent("ghostype.jsonl")
 
         FileLogWriter(sizeCapBytes: nil, fileURL: nestedURL).write("hello\n")
 

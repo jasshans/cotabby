@@ -38,7 +38,7 @@ final class FoundationModelPromptRendererTests: XCTestCase {
     /// supplied but must not appear: the length cue is per-request prompt policy, and a stated name
     /// is the biggest trigger for the chat-tuned model breaking character ("Jacob, how are you").
     func test_sessionInstructions_defaultRequestRendersFixedBlockWithoutNameOrLengthCue() {
-        let request = CotabbyTestFixtures.suggestionRequest(
+        let request = GhostypeTestFixtures.suggestionRequest(
             completionLengthInstruction: "UNIQUE_LENGTH_POLICY",
             userName: "UNIQUE_PROFILE_NAME"
         )
@@ -51,7 +51,7 @@ final class FoundationModelPromptRendererTests: XCTestCase {
 
     /// Empty optional strings behave exactly like nil: no dangling headers or subordination lines.
     func test_sessionInstructions_emptyOptionalInputsAddNothing() {
-        let request = CotabbyTestFixtures.suggestionRequest(
+        let request = GhostypeTestFixtures.suggestionRequest(
             customRules: ["", "  \n "],
             extendedContext: "",
             languageInstruction: ""
@@ -68,7 +68,7 @@ final class FoundationModelPromptRendererTests: XCTestCase {
     /// subordination line so they cannot override the output contract. Rules are trimmed and blank
     /// rules dropped.
     func test_sessionInstructions_orderLanguageThenExamplesThenRulesThenNotes() {
-        let request = CotabbyTestFixtures.suggestionRequest(
+        let request = GhostypeTestFixtures.suggestionRequest(
             customRules: ["  Keep it casual  ", "", "Use British spelling"],
             extendedContext: "Glossary: meow = cat sound",
             languageInstruction: "Write in French."
@@ -280,7 +280,7 @@ final class FoundationModelPromptRendererTests: XCTestCase {
         surfaceContext: SurfaceContext? = nil
     ) -> SuggestionRequest {
         SuggestionRequest(
-            context: CotabbyTestFixtures.focusedInputContext(
+            context: GhostypeTestFixtures.focusedInputContext(
                 applicationName: applicationName,
                 bundleIdentifier: bundleIdentifier,
                 precedingText: prefixText,

@@ -1,7 +1,7 @@
 import XCTest
 @testable import Ghostype
 
-/// Pins the persisted JSON shape of per-app shortcut overrides (`cotabbyPerAppShortcutOverrides`).
+/// Pins the persisted JSON shape of per-app shortcut overrides (`ghostypePerAppShortcutOverrides`).
 /// The store's round-trip tests prove save and load agree with each other; decoding a literal here
 /// additionally proves an existing user's stored rows keep decoding after a property rename.
 final class PerAppShortcutOverrideTests: XCTestCase {

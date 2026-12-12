@@ -11,9 +11,8 @@ packages:
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
     exactVersion: 2.9.1
-  CotabbyInference:
-    url: https://github.com/FuJacob/cotabbyinference.git
-    branch: main
+  GhostypeInference:
+    path: GhostypeInference
   swift-log:
     url: https://github.com/apple/swift-log.git
     from: 1.12.1
@@ -111,8 +110,8 @@ targetTemplates:
     dependencies:
       - package: Sparkle
         product: Sparkle
-      - package: CotabbyInference
-        product: CotabbyInference
+      - package: GhostypeInference
+        product: GhostypeInference
       - package: swift-log
         product: InMemoryLogging
       - package: swift-log
@@ -138,7 +137,7 @@ targetTemplates:
         LD_RUNPATH_SEARCH_PATHS:
           - $(inherited)
           - "@executable_path/../Frameworks"
-        MARKETING_VERSION: "0.1.0"
+        MARKETING_VERSION: "2026.2.0"
         # PRODUCT_NAME follows the target name, so the prod target ships "Ghostype.app" while the dev
         # target ships "Ghostype Dev.app" — two products that can coexist in /Applications, each with
         # its own row in System Settings > Privacy. The per-target bundle identifier is set below.

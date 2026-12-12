@@ -36,10 +36,10 @@ final class WelcomeCoordinator: NSObject, NSWindowDelegate {
     /// yes/no flag. An absent key reads as `0`, so both brand-new users and users who finished an
     /// older onboarding fall below `currentOnboardingVersion` and get the current flow exactly once.
     ///
-    /// Replaces the legacy boolean `cotabbyOnboardingCompleted` key. That key is intentionally not
+    /// Replaces the legacy boolean `ghostypeOnboardingCompleted` key. That key is intentionally not
     /// migrated: reading it as "version 1 completed" would let upgrading users skip the revamped
     /// flow, which is the opposite of what a version bump is for.
-    private static let onboardingCompletedVersionKey = "cotabbyOnboardingCompletedVersion"
+    private static let onboardingCompletedVersionKey = "ghostypeOnboardingCompletedVersion"
 
     /// Furthest onboarding step the user has reached, stored as the step's raw index. Lets the wizard
     /// *resume* instead of restarting when the user is pulled out mid-flow: granting Accessibility or
@@ -53,7 +53,7 @@ final class WelcomeCoordinator: NSObject, NSWindowDelegate {
     /// mid-flow user onto the wrong step, so the old key is abandoned rather than reinterpreted;
     /// anyone caught mid-flow across the update restarts at the welcome step, which is the safe
     /// outcome. Any future change to `WelcomeStep`'s numbering must bump this suffix again.
-    private static let onboardingProgressStepKey = "cotabbyOnboardingProgressStep2"
+    private static let onboardingProgressStepKey = "ghostypeOnboardingProgressStep2"
 
     init(
         permissionManager: PermissionManager,

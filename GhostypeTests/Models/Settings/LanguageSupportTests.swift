@@ -111,7 +111,7 @@ final class LanguageSupportTests: XCTestCase {
     // MARK: - rendering
 
     func test_foundationModelInstructions_includeLanguageHint() {
-        let request = CotabbyTestFixtures.suggestionRequest(
+        let request = GhostypeTestFixtures.suggestionRequest(
             languageInstruction: LanguageCatalog.promptInstruction(for: ["Japanese"])
         )
         let instructions = FoundationModelPromptRenderer.sessionInstructions(for: request)
@@ -133,18 +133,18 @@ final class LanguageMigrationTests: XCTestCase {
     // startup, which can crash the native runtime. Yielding cooperatively avoids that.
     func test_init_migratesLegacySingleLanguageIntoArray() async {
         let defaults = makeUserDefaults()
-        defaults.set("de", forKey: "cotabbyResponseLanguage")
+        defaults.set("de", forKey: "ghostypeResponseLanguage")
 
         let settings = SuggestionSettingsModel(configuration: .standard, userDefaults: defaults)
 
         XCTAssertEqual(settings.responseLanguages, ["German"])
         // Persisted under the new key so the migration only runs once.
-        XCTAssertEqual(defaults.stringArray(forKey: "cotabbyResponseLanguages"), ["German"])
+        XCTAssertEqual(defaults.stringArray(forKey: "ghostypeResponseLanguages"), ["German"])
     }
 
     func test_init_migratesLegacyEnglishToNoDeclaredLanguages() async {
         let defaults = makeUserDefaults()
-        defaults.set("en", forKey: "cotabbyResponseLanguage")
+        defaults.set("en", forKey: "ghostypeResponseLanguage")
 
         let settings = SuggestionSettingsModel(configuration: .standard, userDefaults: defaults)
 
@@ -154,8 +154,8 @@ final class LanguageMigrationTests: XCTestCase {
 
     func test_init_prefersNewMultiLanguageValueOverLegacy() async {
         let defaults = makeUserDefaults()
-        defaults.set("de", forKey: "cotabbyResponseLanguage")
-        defaults.set(["French", "Italian"], forKey: "cotabbyResponseLanguages")
+        defaults.set("de", forKey: "ghostypeResponseLanguage")
+        defaults.set(["French", "Italian"], forKey: "ghostypeResponseLanguages")
 
         let settings = SuggestionSettingsModel(configuration: .standard, userDefaults: defaults)
 

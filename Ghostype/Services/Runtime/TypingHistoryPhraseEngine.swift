@@ -9,7 +9,7 @@ import Logging
 /// Sitting in front of `SuggestionEngineRouter` also means one check covers every engine, and the
 /// live engine kind is read at request time so the endpoint never gets history-derived text.
 ///
-/// Lifetime: built once in `CotabbyAppEnvironment` around the router and owned by the coordinator
+/// Lifetime: built once in `GhostypeAppEnvironment` around the router and owned by the coordinator
 /// as its `suggestionEngine`.
 @MainActor
 final class TypingHistoryPhraseEngine: SuggestionGenerating {
@@ -46,7 +46,7 @@ final class TypingHistoryPhraseEngine: SuggestionGenerating {
         if let ngram = ngramEngine {
             let chains = ngram.predictChains(for: request.context.precedingText).compactMap { Self.bounded($0, for: request) }
             if let prediction = chains.first {
-                CotabbyLogger.suggestion.debug(
+                GhostypeLogger.suggestion.debug(
                     "Answered from n-gram",
                     metadata: ["request_id": .string(request.requestID), "engine": .string("ngram")]
                 )
@@ -61,7 +61,7 @@ final class TypingHistoryPhraseEngine: SuggestionGenerating {
             }
         }
         if let phrase = history.phraseContinuation(for: request, engine: engineKind()).flatMap({ Self.bounded($0, for: request) }) {
-            CotabbyLogger.suggestion.debug(
+            GhostypeLogger.suggestion.debug(
                 "Answered from typing history",
                 metadata: ["request_id": .string(request.requestID), "engine": .string("history")]
             )

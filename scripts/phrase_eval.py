@@ -32,11 +32,11 @@ BASELINES = ROOT / "benchmarks/phrase-prediction"
 CATEGORIES = ("conversation", "science", "entertainment", "work", "technology", "everyday", "travel")
 WORD = re.compile(r"[^\W_]+(?:['’\-][^\W_]+)*", re.UNICODE)
 SAMPLING_FIELDS = {
-    "temperature": ("temperature", "COTABBY_PHRASE_TEMPERATURE"),
-    "repetition_penalty": ("repetitionPenalty", "COTABBY_PHRASE_REPETITION_PENALTY"),
-    "top_k": ("topK", "COTABBY_PHRASE_TOP_K"),
-    "top_p": ("topP", "COTABBY_PHRASE_TOP_P"),
-    "min_p": ("minP", "COTABBY_PHRASE_MIN_P"),
+    "temperature": ("temperature", "GHOSTYPE_PHRASE_TEMPERATURE"),
+    "repetition_penalty": ("repetitionPenalty", "GHOSTYPE_PHRASE_REPETITION_PENALTY"),
+    "top_k": ("topK", "GHOSTYPE_PHRASE_TOP_K"),
+    "top_p": ("topP", "GHOSTYPE_PHRASE_TOP_P"),
+    "min_p": ("minP", "GHOSTYPE_PHRASE_MIN_P"),
 }
 
 
@@ -308,30 +308,34 @@ def build_input_snapshot(workspace=None):
     Only repository source inputs are enumerated: ignored model files, caches and generated native
     build trees cannot invalidate a sampler-only run or make hashing scale with model size. Local
     package references must be Git checkouts so their tracked/untracked source list is auditable.
-    Only canonical package lock paths may change during explicit dependency resolution. A file
-    merely named Package.resolved inside app/test fixtures is still an ordinary protected input.
+    The inference package is vendored with the app, so all of its source is part of the checkout
+    fingerprint. Only canonical package lock paths may change during explicit dependency
+    resolution. A file merely named Package.resolved inside app/test fixtures is protected input.
     """
-    roots = [(ROOT, ["Ghostype", "GhostypeTests", "Ghostype.xcodeproj", "project.yml", "GhostypeInfo.plist", "Config"])]
+    roots = [(ROOT, ["Ghostype", "GhostypeInference", "GhostypeTests", "Ghostype.xcodeproj", "project.yml", "GhostypeInfo.plist", "Config"])]
     inputs = set((ROOT / "Config").glob("*.xcconfig"))
     package_locks = {ROOT / "Ghostype.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"}
     if workspace:
         workspace = workspace.resolve()
-        document = workspace / "contents.xcworkspacedata"
-        inputs.add(document)
-        package_locks.add(workspace / "xcshareddata/swiftpm/Package.resolved")
-        for reference in ET.parse(document).iter("FileRef"):
-            location = reference.attrib.get("location", "")
-            kind, _, value = location.partition(":")
-            if kind == "absolute":
-                path = pathlib.Path(value)
-            elif kind in ("group", "container"):
-                path = workspace.parent / value
-            else:
-                raise ValueError(f"Unsupported workspace reference for build reuse: {location}")
-            path = path.resolve()
-            if (path / "Package.swift").is_file():
-                roots.append((path, []))
-                package_locks.add(path / "Package.resolved")
+        if workspace.suffix == ".xcworkspace":
+            document = workspace / "contents.xcworkspacedata"
+            inputs.add(document)
+            package_locks.add(workspace / "xcshareddata/swiftpm/Package.resolved")
+            for reference in ET.parse(document).iter("FileRef"):
+                location = reference.attrib.get("location", "")
+                kind, _, value = location.partition(":")
+                if kind == "absolute":
+                    path = pathlib.Path(value)
+                elif kind in ("group", "container"):
+                    path = workspace.parent / value
+                else:
+                    raise ValueError(f"Unsupported workspace reference for build reuse: {location}")
+                path = path.resolve()
+                if (path / "Package.swift").is_file():
+                    roots.append((path, []))
+                    package_locks.add(path / "Package.resolved")
+        elif workspace.suffix != ".xcodeproj":
+            raise ValueError(f"Expected an .xcodeproj or .xcworkspace: {workspace}")
     # Signing.local.xcconfig is intentionally gitignored but still changes the built app host.
     # Resolved package versions can also live in a generated, ignored workspace directory.
     for repository, paths in roots:
@@ -373,7 +377,7 @@ def build_input_fingerprint(workspace=None):
 def prepare_build_inputs(workspace, project, output, *, skip_build):
     """Resolve before freezing compilation inputs, rejecting concurrent non-lock source edits.
 
-    A first Xcode workspace resolution legitimately creates Package.resolved. Record that change
+    A first Xcode dependency resolution legitimately creates Package.resolved. Record that change
     separately rather than weakening the compilation guard. Build reuse never invokes resolution:
     even lock-only changes must invalidate an existing build instead of silently changing its inputs.
     """
@@ -493,7 +497,7 @@ def run(args):
     if args.model and (not args.model.is_file() or args.model.suffix.lower() != ".gguf"):
         raise ValueError("--model must name an existing GGUF file")
     if args.workspace and not args.workspace.exists():
-        raise ValueError(f"--workspace does not exist: {args.workspace} (run scripts/prepare_cotabby_workspace.sh first)")
+        raise ValueError(f"Project/workspace does not exist: {args.workspace} (run xcodegen generate first)")
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     output = (args.output or ROOT / "build/eval/phrases" / f"{stamp}-{uuid.uuid4().hex[:8]}").resolve()
     output.mkdir(parents=True, exist_ok=False)
@@ -516,10 +520,12 @@ def run(args):
     patch_arguments = ("diff", "HEAD", "--", "Ghostype", "GhostypeTests", "Ghostype.xcodeproj", "GhostypeInfo.plist", "Config", "project.yml", "scripts")
     (output / "working-tree.patch").write_text(git_output(*patch_arguments))
     print(f"Results: {output}", flush=True)
-    project = ["-workspace", args.workspace.resolve()] if args.workspace else ["-project", ROOT / "Ghostype.xcodeproj"]
+    build_location = args.workspace or ROOT / "Ghostype.xcodeproj"
+    build_selector = "-workspace" if build_location.suffix == ".xcworkspace" else "-project"
+    project = [build_selector, build_location.resolve()]
     build_marker = DERIVED / "phrase-eval-build.json"
     initial_git = {key: manifest[key] for key in ("gitCommit", "gitStatus")}
-    prepared_inputs = prepare_build_inputs(args.workspace, project, output, skip_build=args.skip_build)
+    prepared_inputs = prepare_build_inputs(build_location, project, output, skip_build=args.skip_build)
     source_fingerprint = prepared_inputs["sourceSHA256"]
     if hashlib.sha256(corpus_path.read_bytes()).hexdigest() != manifest["corpusSHA256"]:
         raise RuntimeError("Corpus changed after phrase selection; retry with a stable checkout")
@@ -568,22 +574,22 @@ def run(args):
         if build_product_fingerprint(source) != product_fingerprint:
             raise RuntimeError("App/test binaries changed while staging the test host")
         environment = {
-            "COTABBY_PHRASE_EVAL": "1", "COTABBY_PHRASE_MODE": args.mode, "COTABBY_PHRASE_CONTEXT": args.context,
-            "COTABBY_PHRASE_OUTPUT": str(output), "COTABBY_PHRASE_LABEL": args.label,
-            "COTABBY_PHRASE_WORKERS": str(workers),
-            "COTABBY_PHRASE_PROMPT_VARIANT": getattr(args, "prompt_variant", "production"),
-            "COTABBY_PHRASE_PROFILE": getattr(args, "profile", "plain"),
-            "COTABBY_PHRASE_SPLIT": args.split, "COTABBY_PHRASE_SPLIT_SEED": str(args.split_seed),
-            "COTABBY_PHRASE_SCREEN_PER_CATEGORY": str(args.screen_per_category),
+            "GHOSTYPE_PHRASE_EVAL": "1", "GHOSTYPE_PHRASE_MODE": args.mode, "GHOSTYPE_PHRASE_CONTEXT": args.context,
+            "GHOSTYPE_PHRASE_OUTPUT": str(output), "GHOSTYPE_PHRASE_LABEL": args.label,
+            "GHOSTYPE_PHRASE_WORKERS": str(workers),
+            "GHOSTYPE_PHRASE_PROMPT_VARIANT": getattr(args, "prompt_variant", "production"),
+            "GHOSTYPE_PHRASE_PROFILE": getattr(args, "profile", "plain"),
+            "GHOSTYPE_PHRASE_SPLIT": args.split, "GHOSTYPE_PHRASE_SPLIT_SEED": str(args.split_seed),
+            "GHOSTYPE_PHRASE_SCREEN_PER_CATEGORY": str(args.screen_per_category),
         }
         if getattr(args, "word_count", None):
-            environment["COTABBY_PHRASE_WORD_COUNT"] = args.word_count
+            environment["GHOSTYPE_PHRASE_WORD_COUNT"] = args.word_count
         typing_artifact = host.parent / "typing.json"
         if getattr(args, "runtime_checks", False):
-            environment["COTABBY_TYPING_OUTPUT"] = str(typing_artifact)
+            environment["GHOSTYPE_TYPING_OUTPUT"] = str(typing_artifact)
             # The native integration suite prefers TEST_MODEL_PATH over EVAL_MODEL_PATH.
             # Override both, rather than inheriting an unrelated developer test selection.
-            environment["COTABBY_TEST_MODEL_PATH"] = str(args.model.resolve())
+            environment["GHOSTYPE_TEST_MODEL_PATH"] = str(args.model.resolve())
         if getattr(args, "corpus", None):
             # The disposable host should not need Documents access to read a custom fixture.
             # Freeze the same bytes we fingerprinted, beside the staged app, for this replay.
@@ -592,15 +598,15 @@ def run(args):
             if hashlib.sha256(corpus_bytes).hexdigest() != manifest["corpusSHA256"]:
                 raise RuntimeError("Corpus changed before staging; retry with stable inputs")
             staged_corpus.write_bytes(corpus_bytes)
-            environment["COTABBY_PHRASE_CORPUS"] = str(staged_corpus)
+            environment["GHOSTYPE_PHRASE_CORPUS"] = str(staged_corpus)
         for field, value in overrides.items():
-            environment["COTABBY_PHRASE_SEED" if field == "seed" else SAMPLING_FIELDS[field][1]] = str(value)
-        for key, value in (("COTABBY_PHRASE_CATEGORY", args.category), ("COTABBY_PHRASE_ID", args.phrase),
-                           ("COTABBY_PHRASE_LIMIT", args.limit), ("COTABBY_PHRASE_PER_CATEGORY", args.per_category), ("COTABBY_EVAL_MODEL_PATH", args.model)):
+            environment["GHOSTYPE_PHRASE_SEED" if field == "seed" else SAMPLING_FIELDS[field][1]] = str(value)
+        for key, value in (("GHOSTYPE_PHRASE_CATEGORY", args.category), ("GHOSTYPE_PHRASE_ID", args.phrase),
+                           ("GHOSTYPE_PHRASE_LIMIT", args.limit), ("GHOSTYPE_PHRASE_PER_CATEGORY", args.per_category), ("GHOSTYPE_EVAL_MODEL_PATH", args.model)):
             if value is not None:
                 environment[key] = str(value.resolve() if isinstance(value, pathlib.Path) else value)
         if inject_environment(configuration, environment) != 1:
-            raise RuntimeError("Expected exactly one CotabbyTests target in xctestrun")
+            raise RuntimeError("Expected exactly one GhostypeTests target in xctestrun")
         # __TESTROOT__ is relative to the plist, so keep the temporary copy beside the original.
         prepared = products / f"Ghostype_phrase-eval-{uuid.uuid4().hex}.xctestrun"
         prepared.write_bytes(plistlib.dumps(configuration))
@@ -788,12 +794,11 @@ def main():
         command.add_argument("--seed", type=int, help="Fixed test sampling seed (1–4294967294); default: 42")
         if name == "run":
             command.add_argument("--model", type=pathlib.Path, help="Local GGUF; defaults to app runtime model")
-            # The app needs the pinned, patched CotabbyInference; the bare project resolves the remote
+            # The app needs the pinned, patched GhostypeInference; the bare project resolves the remote
             # package, which lacks those APIs until the pending upstream change lands.
-            command.add_argument("--workspace", type=pathlib.Path,
-                                 default=ROOT / "build/cotabby-dependencies/Ghostype.xcworkspace",
-                                 help="Workspace with the matching CotabbyInference checkout "
-                                      "(default: the one scripts/prepare_cotabby_workspace.sh creates)")
+            command.add_argument("--project", "--workspace", dest="workspace", type=pathlib.Path,
+                                 default=ROOT / "Ghostype.xcodeproj",
+                                 help="Generated Xcode project (or a custom workspace for local experiments)")
             command.add_argument("--output", type=pathlib.Path, help="New results directory; never overwrites a previous run")
             command.add_argument("--label", default="baseline")
             command.add_argument("--runtime-checks", action="store_true", help="Also verify cache restoration, cancellation and streamed typing with the selected model")

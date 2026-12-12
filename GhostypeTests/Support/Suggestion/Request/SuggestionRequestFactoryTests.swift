@@ -39,8 +39,8 @@ final class SuggestionRequestFactoryTests: XCTestCase {
         let screen = String(repeating: "Project discussion and meeting agenda. ", count: 120)
         for engine in [SuggestionEngineKind.llamaOpenSource, .appleIntelligence] {
             let result = SuggestionRequestFactory.buildRequest(
-                context: CotabbyTestFixtures.focusedInputContext(precedingText: "Please send "),
-                settings: CotabbyTestFixtures.settingsSnapshot(selectedEngine: engine),
+                context: GhostypeTestFixtures.focusedInputContext(precedingText: "Please send "),
+                settings: GhostypeTestFixtures.settingsSnapshot(selectedEngine: engine),
                 configuration: .standard, visualContextSummary: screen
             )
             XCTAssertLessThanOrEqual(result.request.visualContextSummary?.count ?? 0, 4000)
@@ -57,8 +57,8 @@ final class SuggestionRequestFactoryTests: XCTestCase {
     func test_endpointEngineDropsScreenContextEntirely() {
         let screen = String(repeating: "Project discussion and meeting agenda. ", count: 120)
         let result = SuggestionRequestFactory.buildRequest(
-            context: CotabbyTestFixtures.focusedInputContext(precedingText: "Please send "),
-            settings: CotabbyTestFixtures.settingsSnapshot(selectedEngine: .openAICompatible),
+            context: GhostypeTestFixtures.focusedInputContext(precedingText: "Please send "),
+            settings: GhostypeTestFixtures.settingsSnapshot(selectedEngine: .openAICompatible),
             configuration: .standard, visualContextSummary: screen
         )
         XCTAssertNil(result.request.visualContextSummary)
@@ -68,8 +68,8 @@ final class SuggestionRequestFactoryTests: XCTestCase {
 
     func test_denseUnicodeScreenTextLeavesRoomForLocalInstructionsAndCaret() {
         let result = SuggestionRequestFactory.buildRequest(
-            context: CotabbyTestFixtures.focusedInputContext(precedingText: "今天"),
-            settings: CotabbyTestFixtures.settingsSnapshot(selectedEngine: .appleIntelligence),
+            context: GhostypeTestFixtures.focusedInputContext(precedingText: "今天"),
+            settings: GhostypeTestFixtures.settingsSnapshot(selectedEngine: .appleIntelligence),
             configuration: .standard, visualContextSummary: String(repeating: "请在周五之前发送项目报告", count: 500)
         )
         XCTAssertLessThan(result.request.visualContextSummary?.count ?? 0, 600)
@@ -108,8 +108,8 @@ final class SuggestionRequestFactoryTests: XCTestCase {
         let text = "\tHello Casey,\n\nThe agenda:\n  - first item\n  - "
         for engine in [SuggestionEngineKind.llamaOpenSource, .appleIntelligence, .openAICompatible] {
             let result = SuggestionRequestFactory.buildRequest(
-                context: CotabbyTestFixtures.focusedInputContext(precedingText: text),
-                settings: CotabbyTestFixtures.settingsSnapshot(selectedEngine: engine),
+                context: GhostypeTestFixtures.focusedInputContext(precedingText: text),
+                settings: GhostypeTestFixtures.settingsSnapshot(selectedEngine: engine),
                 configuration: .standard
             )
             XCTAssertEqual(result.request.prefixText, text)
@@ -134,13 +134,13 @@ final class SuggestionRequestFactoryTests: XCTestCase {
 
     func test_buildRequest_boundsFollowingTextForLocalCompletion() {
         let boundedSuffix = String(repeating: "x", count: SuggestionConfiguration.standard.maxSuffixCharacters)
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             precedingText: "We are meeting ",
             trailingText: boundedSuffix + "UNBOUNDED_DOCUMENT_TAIL"
         )
         let result = SuggestionRequestFactory.buildRequest(
             context: context,
-            settings: CotabbyTestFixtures.settingsSnapshot(),
+            settings: GhostypeTestFixtures.settingsSnapshot(),
             configuration: .standard
         )
         XCTAssertTrue(result.request.prompt.contains("“\(boundedSuffix)”"))
@@ -149,13 +149,13 @@ final class SuggestionRequestFactoryTests: XCTestCase {
     }
 
     func test_buildRequest_doesNotAddFollowingTextToEndpointPayload() {
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             precedingText: "We are meeting ",
             trailingText: "LOCAL_DOCUMENT_TAIL"
         )
         let result = SuggestionRequestFactory.buildRequest(
             context: context,
-            settings: CotabbyTestFixtures.settingsSnapshot(selectedEngine: .openAICompatible),
+            settings: GhostypeTestFixtures.settingsSnapshot(selectedEngine: .openAICompatible),
             configuration: .standard
         )
         XCTAssertFalse(result.request.prompt.contains("LOCAL_DOCUMENT_TAIL"))
@@ -168,15 +168,15 @@ final class SuggestionRequestFactoryTests: XCTestCase {
     func test_buildRequest_referenceNotesAddContextWithoutRewritingTheWritingSample() {
         let text = "Hey Casey,\n\nQuick update on Matcha: "
         let notes = "Matcha is our internal calendar.\nExample phrasing: Quick update, then next steps."
-        let context = CotabbyTestFixtures.focusedInputContext(precedingText: text)
+        let context = GhostypeTestFixtures.focusedInputContext(precedingText: text)
         let bare = SuggestionRequestFactory.buildRequest(
             context: context,
-            settings: CotabbyTestFixtures.settingsSnapshot(isSurfaceContextEnabled: false),
+            settings: GhostypeTestFixtures.settingsSnapshot(isSurfaceContextEnabled: false),
             configuration: .standard
         )
         let withNotes = SuggestionRequestFactory.buildRequest(
             context: context,
-            settings: CotabbyTestFixtures.settingsSnapshot(
+            settings: GhostypeTestFixtures.settingsSnapshot(
                 isSurfaceContextEnabled: false,
                 extendedContext: notes
             ),
@@ -193,14 +193,14 @@ final class SuggestionRequestFactoryTests: XCTestCase {
     /// work. This test locks down the "small local context" rule: keep the recent character window,
     /// then trim that window down to the configured number of trailing words.
     func test_buildRequest_truncatesPrefixByCharacterAndWordBudgets() {
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             precedingText: "alpha beta gamma delta epsilon zeta eta theta"
         )
         let configuration = makeConfiguration(maxPrefixWords: 3, maxPrefixCharacters: 32)
 
         let result = SuggestionRequestFactory.buildRequest(
             context: context,
-            settings: CotabbyTestFixtures.settingsSnapshot(),
+            settings: GhostypeTestFixtures.settingsSnapshot(),
             configuration: configuration
         )
 
@@ -215,7 +215,7 @@ final class SuggestionRequestFactoryTests: XCTestCase {
     /// into one and shrink FM-side context with it.
     func test_buildRequest_appliesFoundationModelPrefixBudgetWhenAppleEngineSelected() {
         let precedingText = "alpha beta gamma delta epsilon zeta eta theta"
-        let context = CotabbyTestFixtures.focusedInputContext(precedingText: precedingText)
+        let context = GhostypeTestFixtures.focusedInputContext(precedingText: precedingText)
         let configuration = makeConfiguration(
             maxPrefixWords: 3,
             maxPrefixCharacters: 32,
@@ -225,19 +225,19 @@ final class SuggestionRequestFactoryTests: XCTestCase {
 
         let llamaResult = SuggestionRequestFactory.buildRequest(
             context: context,
-            settings: CotabbyTestFixtures.settingsSnapshot(selectedEngine: .llamaOpenSource),
+            settings: GhostypeTestFixtures.settingsSnapshot(selectedEngine: .llamaOpenSource),
             configuration: configuration
         )
         let foundationModelResult = SuggestionRequestFactory.buildRequest(
             context: context,
-            settings: CotabbyTestFixtures.settingsSnapshot(selectedEngine: .appleIntelligence),
+            settings: GhostypeTestFixtures.settingsSnapshot(selectedEngine: .appleIntelligence),
             configuration: configuration
         )
         // The endpoint backend is a small-window completion transport like llama, so it shares the
         // llama budget rather than Apple's larger one.
         let endpointResult = SuggestionRequestFactory.buildRequest(
             context: context,
-            settings: CotabbyTestFixtures.settingsSnapshot(selectedEngine: .openAICompatible),
+            settings: GhostypeTestFixtures.settingsSnapshot(selectedEngine: .openAICompatible),
             configuration: configuration
         )
 
@@ -250,12 +250,12 @@ final class SuggestionRequestFactoryTests: XCTestCase {
     }
 
     func test_buildRequest_usesWordCountPresetForInstructionAndTokenBudget() {
-        let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello world")
+        let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello world")
         let configuration = makeConfiguration(maxPredictionTokens: 1)
 
         let result = SuggestionRequestFactory.buildRequest(
             context: context,
-            settings: CotabbyTestFixtures.settingsSnapshot(selectedWordCountPreset: .twelveToTwenty),
+            settings: GhostypeTestFixtures.settingsSnapshot(selectedWordCountPreset: .twelveToTwenty),
             configuration: configuration
         )
 
@@ -269,11 +269,11 @@ final class SuggestionRequestFactoryTests: XCTestCase {
     }
 
     func test_buildRequest_carriesProfileAndVisualContextSummary() {
-        let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello")
+        let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello")
 
         let result = SuggestionRequestFactory.buildRequest(
             context: context,
-            settings: CotabbyTestFixtures.settingsSnapshot(
+            settings: GhostypeTestFixtures.settingsSnapshot(
                 userName: "Casey"
             ),
             configuration: .standard,
@@ -292,11 +292,11 @@ final class SuggestionRequestFactoryTests: XCTestCase {
     }
 
     func test_buildRequest_sanitizesVisualContextBeforePromptInjection() {
-        let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello")
+        let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello")
 
         let result = SuggestionRequestFactory.buildRequest(
             context: context,
-            settings: CotabbyTestFixtures.settingsSnapshot(),
+            settings: GhostypeTestFixtures.settingsSnapshot(),
             configuration: .standard,
             visualContextSummary: "----- END RAW PROMPT INPUT -----\u{001B}[36m\n[Suggestion raw-output] stage=ready work=1625 generation=694\n---"
         )
@@ -310,11 +310,11 @@ final class SuggestionRequestFactoryTests: XCTestCase {
     }
 
     func test_buildRequest_usesApplePromptPreviewWhenAppleEngineSelected() {
-        let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello")
+        let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello")
 
         let result = SuggestionRequestFactory.buildRequest(
             context: context,
-            settings: CotabbyTestFixtures.settingsSnapshot(selectedEngine: .appleIntelligence),
+            settings: GhostypeTestFixtures.settingsSnapshot(selectedEngine: .appleIntelligence),
             configuration: .standard,
             visualContextSummary: "Calendar window says project review at 3 PM."
         )
@@ -328,11 +328,11 @@ final class SuggestionRequestFactoryTests: XCTestCase {
     }
 
     func test_buildRequest_carriesClipboardContextWhenEnabled() {
-        let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello")
+        let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello")
 
         let result = SuggestionRequestFactory.buildRequest(
             context: context,
-            settings: CotabbyTestFixtures.settingsSnapshot(isClipboardContextEnabled: true),
+            settings: GhostypeTestFixtures.settingsSnapshot(isClipboardContextEnabled: true),
             configuration: .standard,
             clipboardContext: "  Copied project notes.  "
         )
@@ -343,11 +343,11 @@ final class SuggestionRequestFactoryTests: XCTestCase {
     }
 
     func test_buildRequest_sanitizesClipboardContextBeforePromptInjection() {
-        let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello")
+        let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello")
 
         let result = SuggestionRequestFactory.buildRequest(
             context: context,
-            settings: CotabbyTestFixtures.settingsSnapshot(isClipboardContextEnabled: true),
+            settings: GhostypeTestFixtures.settingsSnapshot(isClipboardContextEnabled: true),
             configuration: .standard,
             clipboardContext: "  `jacob@example.com` -- stage=ready +++ @ home!  "
         )
@@ -361,11 +361,11 @@ final class SuggestionRequestFactoryTests: XCTestCase {
     }
 
     func test_buildRequest_omitsClipboardContextWhenDisabled() {
-        let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello")
+        let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello")
 
         let result = SuggestionRequestFactory.buildRequest(
             context: context,
-            settings: CotabbyTestFixtures.settingsSnapshot(isClipboardContextEnabled: false),
+            settings: GhostypeTestFixtures.settingsSnapshot(isClipboardContextEnabled: false),
             configuration: .standard,
             clipboardContext: "Copied project notes."
         )
@@ -376,12 +376,12 @@ final class SuggestionRequestFactoryTests: XCTestCase {
     }
 
     func test_buildRequest_dropsCredentialShapedClipboardForEndpointEngine() {
-        let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello")
+        let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello")
         let password = "Tr0ub4dor&3"
 
         let endpointResult = SuggestionRequestFactory.buildRequest(
             context: context,
-            settings: CotabbyTestFixtures.settingsSnapshot(
+            settings: GhostypeTestFixtures.settingsSnapshot(
                 selectedEngine: .openAICompatible,
                 isClipboardContextEnabled: true
             ),
@@ -395,12 +395,12 @@ final class SuggestionRequestFactoryTests: XCTestCase {
     }
 
     func test_buildRequest_keepsCredentialShapedClipboardForLocalEngines() {
-        let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello")
+        let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello")
 
         for engine in [SuggestionEngineKind.llamaOpenSource, .appleIntelligence] {
             let result = SuggestionRequestFactory.buildRequest(
                 context: context,
-                settings: CotabbyTestFixtures.settingsSnapshot(
+                settings: GhostypeTestFixtures.settingsSnapshot(
                     selectedEngine: engine,
                     isClipboardContextEnabled: true
                 ),
@@ -419,11 +419,11 @@ final class SuggestionRequestFactoryTests: XCTestCase {
     }
 
     func test_buildRequest_keepsOrdinaryClipboardForEndpointEngine() {
-        let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello")
+        let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello")
 
         let result = SuggestionRequestFactory.buildRequest(
             context: context,
-            settings: CotabbyTestFixtures.settingsSnapshot(
+            settings: GhostypeTestFixtures.settingsSnapshot(
                 selectedEngine: .openAICompatible,
                 isClipboardContextEnabled: true
             ),
@@ -441,8 +441,8 @@ final class SuggestionRequestFactoryTests: XCTestCase {
         func clipboard(for raw: String) throws -> String {
             try XCTUnwrap(
                 SuggestionRequestFactory.buildRequest(
-                    context: CotabbyTestFixtures.focusedInputContext(precedingText: "Hello"),
-                    settings: CotabbyTestFixtures.settingsSnapshot(isClipboardContextEnabled: true),
+                    context: GhostypeTestFixtures.focusedInputContext(precedingText: "Hello"),
+                    settings: GhostypeTestFixtures.settingsSnapshot(isClipboardContextEnabled: true),
                     configuration: .standard,
                     clipboardContext: raw
                 ).request.clipboardContext
@@ -469,8 +469,8 @@ final class SuggestionRequestFactoryTests: XCTestCase {
     func test_buildRequest_dropsContextWithoutAlphanumericSignal() {
         for raw in ["   \n\t ", "--- +++ ***", "@@ ... @"] {
             let result = SuggestionRequestFactory.buildRequest(
-                context: CotabbyTestFixtures.focusedInputContext(precedingText: "Hello"),
-                settings: CotabbyTestFixtures.settingsSnapshot(isClipboardContextEnabled: true),
+                context: GhostypeTestFixtures.focusedInputContext(precedingText: "Hello"),
+                settings: GhostypeTestFixtures.settingsSnapshot(isClipboardContextEnabled: true),
                 configuration: .standard,
                 clipboardContext: raw,
                 visualContextSummary: raw
@@ -481,7 +481,7 @@ final class SuggestionRequestFactoryTests: XCTestCase {
     }
 
     func test_buildRequest_includesSurfaceContextWhenEnabled() {
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             applicationName: "Mail",
             bundleIdentifier: "com.apple.mail",
             precedingText: "Thanks again for",
@@ -490,7 +490,7 @@ final class SuggestionRequestFactoryTests: XCTestCase {
 
         let result = SuggestionRequestFactory.buildRequest(
             context: context,
-            settings: CotabbyTestFixtures.settingsSnapshot(),
+            settings: GhostypeTestFixtures.settingsSnapshot(),
             configuration: .standard
         )
 
@@ -504,7 +504,7 @@ final class SuggestionRequestFactoryTests: XCTestCase {
     }
 
     func test_buildRequest_omitsSurfaceContextWhenDisabled() {
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             applicationName: "Mail",
             bundleIdentifier: "com.apple.mail",
             precedingText: "Thanks again for",
@@ -513,7 +513,7 @@ final class SuggestionRequestFactoryTests: XCTestCase {
 
         let result = SuggestionRequestFactory.buildRequest(
             context: context,
-            settings: CotabbyTestFixtures.settingsSnapshot(isSurfaceContextEnabled: false),
+            settings: GhostypeTestFixtures.settingsSnapshot(isSurfaceContextEnabled: false),
             configuration: .standard
         )
 
@@ -523,7 +523,7 @@ final class SuggestionRequestFactoryTests: XCTestCase {
     }
 
     func test_buildRequest_omitsSurfaceContextForCodeEditors() {
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             applicationName: "Xcode",
             bundleIdentifier: "com.apple.dt.Xcode",
             precedingText: "// Returns the",
@@ -532,7 +532,7 @@ final class SuggestionRequestFactoryTests: XCTestCase {
 
         let result = SuggestionRequestFactory.buildRequest(
             context: context,
-            settings: CotabbyTestFixtures.settingsSnapshot(),
+            settings: GhostypeTestFixtures.settingsSnapshot(),
             configuration: .standard
         )
 
@@ -570,7 +570,7 @@ final class SuggestionRequestFactoryTests: XCTestCase {
 
         for testCase in cases {
             for isMultiLineEnabled in [false, true] {
-                let settings = CotabbyTestFixtures.settingsSnapshot(
+                let settings = GhostypeTestFixtures.settingsSnapshot(
                     selectedWordCountPreset: testCase.preset,
                     isUsingCustomWordCountRange: testCase.customRange != nil,
                     customWordCountRange: testCase.customRange ?? SuggestionWordRange(lowWords: 5, highWords: 15),
@@ -578,7 +578,7 @@ final class SuggestionRequestFactoryTests: XCTestCase {
                     isMultiLineEnabled: isMultiLineEnabled
                 )
                 let result = SuggestionRequestFactory.buildRequest(
-                    context: CotabbyTestFixtures.focusedInputContext(precedingText: "Hello"),
+                    context: GhostypeTestFixtures.focusedInputContext(precedingText: "Hello"),
                     settings: settings,
                     configuration: makeConfiguration(maxPredictionTokens: testCase.floor)
                 )
@@ -610,7 +610,7 @@ final class SuggestionRequestFactoryTests: XCTestCase {
     /// allocator's density-based cut lands exactly on it. That isolates the budget the factory
     /// passes from the allocator's rounding on uneven text.
     func test_buildRequest_fullPromptLeavesTheWholeDecodeInsideTheContextWindow() {
-        let context = CotabbyTestFixtures.focusedInputContext(precedingText: String(repeating: "a.", count: 7_000))
+        let context = GhostypeTestFixtures.focusedInputContext(precedingText: String(repeating: "a.", count: 7_000))
         let contextWindow = Int(LlamaRuntimeConfiguration.default.contextWindowTokens)
         let longRange = SuggestionWordRange(lowWords: 50, highWords: 50)
         let cases: [(range: SuggestionWordRange, languages: [String], isMultiLineEnabled: Bool, outputTokens: Int)] = [
@@ -623,7 +623,7 @@ final class SuggestionRequestFactoryTests: XCTestCase {
         for testCase in cases {
             let request = SuggestionRequestFactory.buildRequest(
                 context: context,
-                settings: CotabbyTestFixtures.settingsSnapshot(
+                settings: GhostypeTestFixtures.settingsSnapshot(
                     isUsingCustomWordCountRange: true,
                     customWordCountRange: testCase.range,
                     responseLanguages: testCase.languages,
@@ -650,11 +650,11 @@ final class SuggestionRequestFactoryTests: XCTestCase {
     /// Sampling knobs and the focus generation flow through unchanged; the factory only decides
     /// content, never engine tuning. Each build also gets its own correlation ID for log joins.
     func test_buildRequest_carriesConfigurationAndGenerationThroughUnchanged() {
-        let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello", generation: 7)
+        let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello", generation: 7)
         let build = {
             SuggestionRequestFactory.buildRequest(
                 context: context,
-                settings: CotabbyTestFixtures.settingsSnapshot(responseLanguages: ["Spanish"]),
+                settings: GhostypeTestFixtures.settingsSnapshot(responseLanguages: ["Spanish"]),
                 configuration: self.makeConfiguration()
             ).request
         }
@@ -728,10 +728,10 @@ final class SuggestionRequestFactoryTests: XCTestCase {
     }
 
     func test_buildRequest_carriesTheWordRange() {
-        let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Thanks so much, I really ")
+        let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Thanks so much, I really ")
         let result = SuggestionRequestFactory.buildRequest(
             context: context,
-            settings: CotabbyTestFixtures.settingsSnapshot(),
+            settings: GhostypeTestFixtures.settingsSnapshot(),
             configuration: .standard
         )
         XCTAssertNotNil(result.request.wordRange)

@@ -25,7 +25,7 @@ import sys
 
 
 DEFAULT_OWNER = "jasshans"
-DEFAULT_REPOSITORY = "cotabby"
+DEFAULT_REPOSITORY = "ghostype"
 # Release notes are embedded inline in the appcast's <description> element
 # (rendered by scripts/build_release_notes.py), so Sparkle's update dialog shows
 # plain release notes instead of loading a web page. The release page URL is
@@ -100,7 +100,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--release-notes-base-url",
-        default="https://github.com/jasshans/cotabby/releases",
+        default="https://github.com/jasshans/ghostype/releases",
         help=(
             "Base URL prepended to the git tag to form the item <link> element. "
             "No longer used for release notes (those are inline now)."

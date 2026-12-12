@@ -14,7 +14,7 @@ final class ContextBufferTests: XCTestCase {
     func test_materialize_assignsFirstGenerationAndStoresCurrentContext() {
         runOnMainActor {
             let buffer = makeBuffer()
-            let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello")
+            let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello")
 
             let context = buffer.materialize(from: snapshot)
 
@@ -27,14 +27,14 @@ final class ContextBufferTests: XCTestCase {
         runOnMainActor {
             let buffer = makeBuffer()
             let first = buffer.materialize(
-                from: CotabbyTestFixtures.focusedInputSnapshot(
+                from: GhostypeTestFixtures.focusedInputSnapshot(
                     processIdentifier: 123,
                     elementIdentifier: "field-a",
                     precedingText: "Hello"
                 )
             )
             let second = buffer.materialize(
-                from: CotabbyTestFixtures.focusedInputSnapshot(
+                from: GhostypeTestFixtures.focusedInputSnapshot(
                     processIdentifier: 123,
                     elementIdentifier: "field-b",
                     precedingText: "Hello"
@@ -48,8 +48,8 @@ final class ContextBufferTests: XCTestCase {
     func test_materialize_incrementsGenerationWhenContentChanges() {
         runOnMainActor {
             let buffer = makeBuffer()
-            let first = buffer.materialize(from: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello"))
-            let second = buffer.materialize(from: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello!"))
+            let first = buffer.materialize(from: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello"))
+            let second = buffer.materialize(from: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello!"))
 
             XCTAssertEqual(second.generation, first.generation + 1)
         }
@@ -59,10 +59,10 @@ final class ContextBufferTests: XCTestCase {
         runOnMainActor {
             let buffer = makeBuffer()
             let first = buffer.materialize(
-                from: CotabbyTestFixtures.focusedInputSnapshot(processIdentifier: 123)
+                from: GhostypeTestFixtures.focusedInputSnapshot(processIdentifier: 123)
             )
             let second = buffer.materialize(
-                from: CotabbyTestFixtures.focusedInputSnapshot(processIdentifier: 456)
+                from: GhostypeTestFixtures.focusedInputSnapshot(processIdentifier: 456)
             )
 
             XCTAssertEqual(second.generation, first.generation + 1)
@@ -72,12 +72,12 @@ final class ContextBufferTests: XCTestCase {
     func test_clearDropsCurrentContextAndAdvancesFutureGeneration() {
         runOnMainActor {
             let buffer = makeBuffer()
-            let first = buffer.materialize(from: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello"))
+            let first = buffer.materialize(from: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello"))
 
             buffer.clear()
 
             XCTAssertNil(buffer.currentContext)
-            let second = buffer.materialize(from: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello"))
+            let second = buffer.materialize(from: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello"))
             XCTAssertGreaterThan(second.generation, first.generation)
         }
     }
@@ -100,7 +100,7 @@ final class SuggestionInteractionStateTests: XCTestCase {
     func test_startSessionStoresActiveSessionAndClearsPendingInsertionSentinel() {
         runOnMainActor {
             let state = makeState()
-            let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello")
+            let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello")
 
             let session = state.startSession(
                 fullText: " world",
@@ -117,15 +117,15 @@ final class SuggestionInteractionStateTests: XCTestCase {
     func test_prepareAcceptance_returnsReadyForVisibleMatchingOverlay() {
         runOnMainActor {
             let state = makeState()
-            let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello")
+            let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello")
             _ = state.startSession(fullText: " world again", liveContext: context, latency: 0.1)
-            let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello")
+            let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello")
 
             let preparation = state.prepareAcceptance(
                 from: snapshot,
                 overlayState: .visible(
                     text: " world again",
-                    geometry: CotabbyTestFixtures.overlayGeometry(caretRect: context.caretRect),
+                    geometry: GhostypeTestFixtures.overlayGeometry(caretRect: context.caretRect),
                     mode: .inline
                 ),
                 granularity: .word
@@ -144,14 +144,14 @@ final class SuggestionInteractionStateTests: XCTestCase {
     func test_prepareAcceptance_rejectsVisibleOverlayTextMismatch() {
         runOnMainActor {
             let state = makeState()
-            let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello")
+            let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello")
             _ = state.startSession(fullText: " world again", liveContext: context, latency: 0.1)
 
             let preparation = state.prepareAcceptance(
-                from: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello"),
+                from: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello"),
                 overlayState: .visible(
                     text: " different",
-                    geometry: CotabbyTestFixtures.overlayGeometry(caretRect: context.caretRect),
+                    geometry: GhostypeTestFixtures.overlayGeometry(caretRect: context.caretRect),
                     mode: .inline
                 ),
                 granularity: .word
@@ -171,14 +171,14 @@ final class SuggestionInteractionStateTests: XCTestCase {
     func test_prepareAcceptance_allowsHiddenOverlayWhenProcessStillMatches() {
         runOnMainActor {
             let state = makeState()
-            let context = CotabbyTestFixtures.focusedInputContext(
+            let context = GhostypeTestFixtures.focusedInputContext(
                 processIdentifier: 123,
                 precedingText: "Hello"
             )
             _ = state.startSession(fullText: " world again", liveContext: context, latency: 0.1)
 
             let preparation = state.prepareAcceptance(
-                from: CotabbyTestFixtures.focusedInputSnapshot(
+                from: GhostypeTestFixtures.focusedInputSnapshot(
                     processIdentifier: 123,
                     precedingText: "Different live text"
                 ),
@@ -197,15 +197,15 @@ final class SuggestionInteractionStateTests: XCTestCase {
     func test_prepareAcceptance_phraseGranularityAcceptsThroughSentenceTerminator() {
         runOnMainActor {
             let state = makeState()
-            let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello")
+            let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello")
             _ = state.startSession(fullText: " hello world. next", liveContext: context, latency: 0.1)
-            let snapshot = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello")
+            let snapshot = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello")
 
             let preparation = state.prepareAcceptance(
                 from: snapshot,
                 overlayState: .visible(
                     text: " hello world. next",
-                    geometry: CotabbyTestFixtures.overlayGeometry(caretRect: context.caretRect),
+                    geometry: GhostypeTestFixtures.overlayGeometry(caretRect: context.caretRect),
                     mode: .inline
                 ),
                 granularity: .phrase
@@ -226,7 +226,7 @@ final class SuggestionInteractionStateTests: XCTestCase {
     func test_commitAcceptedChunkAdvancesSessionAndSetsPendingInsertionSentinel() {
         runOnMainActor {
             let state = makeState()
-            let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello", generation: 7)
+            let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello", generation: 7)
             let session = state.startSession(fullText: " world again", liveContext: context, latency: 0.1)
 
             let progress = state.commitAcceptedChunk(
@@ -251,7 +251,7 @@ final class SuggestionInteractionStateTests: XCTestCase {
     func test_commitAcceptedChunkClearsSessionWhenTailIsExhausted() {
         runOnMainActor {
             let state = makeState()
-            let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello", generation: 4)
+            let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello", generation: 4)
             let session = state.startSession(fullText: " world", liveContext: context, latency: 0.1)
 
             let progress = state.commitAcceptedChunk(
@@ -273,11 +273,11 @@ final class SuggestionInteractionStateTests: XCTestCase {
     func test_reconcileActiveSessionStoresAdvancedSession() {
         runOnMainActor {
             let state = makeState()
-            let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello")
+            let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello")
             _ = state.startSession(fullText: " world again", liveContext: context, latency: 0.1)
 
             let reconciliation = state.reconcileActiveSession(
-                with: CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello world")
+                with: GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello world")
             )
 
             guard case let .valid(_, session, advancement) = reconciliation else {
@@ -293,7 +293,7 @@ final class SuggestionInteractionStateTests: XCTestCase {
     func test_advanceIfTypedCharactersMatchRequiresExpectedStoredSession() {
         runOnMainActor {
             let state = makeState()
-            let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello")
+            let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello")
             let storedSession = state.startSession(fullText: " world again", liveContext: context, latency: 0.1)
             let differentExpectedSession = storedSession.advancing(by: 1)
 
@@ -319,19 +319,19 @@ final class SuggestionInteractionStateTests: XCTestCase {
         // Claude composer); the one that carries the character clears the sentinel.
         runOnMainActor {
             let state = makeState()
-            let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello")
+            let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello")
             let storedSession = state.startSession(fullText: " world again", liveContext: context, latency: 0.1)
             XCTAssertNotNil(state.advanceIfTypedCharactersMatch(" wor", expectedSession: storedSession))
             XCTAssertTrue(state.isAwaitingPostInsertionSync)
 
-            let lagging = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello w")
+            let lagging = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello w")
             guard case .valid(_, let survived, _)? = state.reconcileActiveSession(with: lagging) else {
                 return XCTFail("A snapshot behind the typed characters must be tolerated")
             }
             XCTAssertEqual(survived.remainingText, "ld again")
             XCTAssertTrue(state.isAwaitingPostInsertionSync)
 
-            let caughtUp = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello wor")
+            let caughtUp = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello wor")
             guard case .valid(_, let current, _)? = state.reconcileActiveSession(with: caughtUp) else {
                 return XCTFail("The published text matches the session")
             }
@@ -343,7 +343,7 @@ final class SuggestionInteractionStateTests: XCTestCase {
     func test_typingThroughTheWholeSuggestionArmsNoSentinel() {
         runOnMainActor {
             let state = makeState()
-            let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello")
+            let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello")
             let storedSession = state.startSession(fullText: " world", liveContext: context, latency: 0.1)
             let exhausted = state.advanceIfTypedCharactersMatch(" world", expectedSession: storedSession)
             XCTAssertEqual(exhausted?.isExhausted, true)
@@ -465,7 +465,7 @@ final class SuggestionOverlayPresenterTests: XCTestCase {
 
             let message = presenter.present(
                 text: "   ",
-                geometry: CotabbyTestFixtures.overlayGeometry(caretRect: .zero),
+                geometry: GhostypeTestFixtures.overlayGeometry(caretRect: .zero),
                 previousState: overlayController.state
             )
 
@@ -483,7 +483,7 @@ final class SuggestionOverlayPresenterTests: XCTestCase {
 
             let message = presenter.present(
                 text: " world",
-                geometry: CotabbyTestFixtures.overlayGeometry(caretRect: caretRect),
+                geometry: GhostypeTestFixtures.overlayGeometry(caretRect: caretRect),
                 previousState: overlayController.state
             )
 
@@ -497,7 +497,7 @@ final class SuggestionOverlayPresenterTests: XCTestCase {
     func test_presentIdenticalVisibleStateDoesNotCallOverlayAgain() {
         runOnMainActor {
             let caretRect = CGRect(x: 10, y: 20, width: 2, height: 18)
-            let geometry = CotabbyTestFixtures.overlayGeometry(caretRect: caretRect)
+            let geometry = GhostypeTestFixtures.overlayGeometry(caretRect: caretRect)
             let overlayController = FakeOverlayController(
                 initialState: .visible(text: " world", geometry: geometry, mode: .inline)
             )
@@ -523,10 +523,10 @@ final class SuggestionOverlayPresenterTests: XCTestCase {
 
             let message = presenter.present(
                 text: " world",
-                geometry: CotabbyTestFixtures.overlayGeometry(caretRect: nextRect),
+                geometry: GhostypeTestFixtures.overlayGeometry(caretRect: nextRect),
                 previousState: .visible(
                     text: " world",
-                    geometry: CotabbyTestFixtures.overlayGeometry(caretRect: previousRect),
+                    geometry: GhostypeTestFixtures.overlayGeometry(caretRect: previousRect),
                     mode: .inline
                 )
             )
@@ -543,13 +543,13 @@ final class SuggestionOverlayPresenterTests: XCTestCase {
 
             let message = presenter.present(
                 text: " world",
-                geometry: CotabbyTestFixtures.overlayGeometry(
+                geometry: GhostypeTestFixtures.overlayGeometry(
                     caretRect: caretRect,
                     caretQuality: .derived
                 ),
                 previousState: .visible(
                     text: " world",
-                    geometry: CotabbyTestFixtures.overlayGeometry(caretRect: caretRect),
+                    geometry: GhostypeTestFixtures.overlayGeometry(caretRect: caretRect),
                     mode: .inline
                 )
             )

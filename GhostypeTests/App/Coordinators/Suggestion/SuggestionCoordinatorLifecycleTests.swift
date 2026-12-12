@@ -21,7 +21,7 @@ final class SuggestionCoordinatorLifecycleTests: SuggestionCoordinatorRigTestCas
 
     func test_start_disablesWhenTheEnvironmentIsBlocked() {
         let rig = retained(makeCoordinatorRig(
-            settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(isGloballyEnabled: false)
+            settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(isGloballyEnabled: false)
         ))
 
         rig.coordinator.start()
@@ -36,7 +36,7 @@ final class SuggestionCoordinatorLifecycleTests: SuggestionCoordinatorRigTestCas
         XCTAssertNotNil(rig.inputMonitor.onEvent, "Construction must install the event callback")
         XCTAssertNotNil(rig.overlayController.onStateChange)
         XCTAssertNotNil(rig.visualContext.refreshContextProvider)
-        rig.overlayController.showSuggestion(" ghost", geometry: CotabbyTestFixtures.overlayGeometry())
+        rig.overlayController.showSuggestion(" ghost", geometry: GhostypeTestFixtures.overlayGeometry())
         XCTAssertTrue(rig.coordinator.overlayState.isVisible)
 
         rig.coordinator.stop()
@@ -76,7 +76,7 @@ final class SuggestionCoordinatorLifecycleTests: SuggestionCoordinatorRigTestCas
 
     func test_settingsChange_identicalSnapshotIsANoOp() {
         let rig = retained(makeCoordinatorRig())
-        rig.overlayController.showSuggestion(" keep me", geometry: CotabbyTestFixtures.overlayGeometry())
+        rig.overlayController.showSuggestion(" keep me", geometry: GhostypeTestFixtures.overlayGeometry())
 
         rig.coordinator.handleSuggestionSettingsChange(rig.coordinator.settingsSnapshot)
 
@@ -86,9 +86,9 @@ final class SuggestionCoordinatorLifecycleTests: SuggestionCoordinatorRigTestCas
 
     func test_settingsChange_engineSwitchResetsStateAndRestartsThePipeline() {
         let rig = retained(makeCoordinatorRig())
-        rig.overlayController.showSuggestion(" stale", geometry: CotabbyTestFixtures.overlayGeometry())
+        rig.overlayController.showSuggestion(" stale", geometry: GhostypeTestFixtures.overlayGeometry())
 
-        let switched = CotabbyTestFixtures.settingsSnapshot(
+        let switched = GhostypeTestFixtures.settingsSnapshot(
             selectedEngine: .appleIntelligence,
             debounceMilliseconds: 1
         )
@@ -108,18 +108,18 @@ final class SuggestionCoordinatorLifecycleTests: SuggestionCoordinatorRigTestCas
             DisablingChange(
                 name: "globally disabled",
                 lowPowerModeEnabled: false,
-                snapshot: CotabbyTestFixtures.settingsSnapshot(isGloballyEnabled: false, debounceMilliseconds: 1)
+                snapshot: GhostypeTestFixtures.settingsSnapshot(isGloballyEnabled: false, debounceMilliseconds: 1)
             ),
             DisablingChange(
                 name: "temporarily paused",
                 lowPowerModeEnabled: false,
-                snapshot: CotabbyTestFixtures.settingsSnapshot(isTemporarilyPaused: true, debounceMilliseconds: 1)
+                snapshot: GhostypeTestFixtures.settingsSnapshot(isTemporarilyPaused: true, debounceMilliseconds: 1)
             ),
             // Low Power Mode is already on; opting into auto-disable must take effect immediately.
             DisablingChange(
                 name: "auto-disable while in Low Power Mode",
                 lowPowerModeEnabled: true,
-                snapshot: CotabbyTestFixtures.settingsSnapshot(
+                snapshot: GhostypeTestFixtures.settingsSnapshot(
                     isLowPowerModeAutoDisableEnabled: true,
                     debounceMilliseconds: 1
                 )
@@ -129,7 +129,7 @@ final class SuggestionCoordinatorLifecycleTests: SuggestionCoordinatorRigTestCas
         for testCase in cases {
             let rig = retained(makeCoordinatorRig(
                 lowPowerModeEnabled: testCase.lowPowerModeEnabled,
-                settingsSnapshot: CotabbyTestFixtures.settingsSnapshot(
+                settingsSnapshot: GhostypeTestFixtures.settingsSnapshot(
                     isLowPowerModeAutoDisableEnabled: false,
                     debounceMilliseconds: 1
                 )
@@ -169,7 +169,7 @@ final class SuggestionCoordinatorLifecycleTests: SuggestionCoordinatorRigTestCas
 
     func test_visualRefreshContext_declinesSecureFieldsAndMissingScreenRecording() {
         let secureRig = retained(makeCoordinatorRig(
-            snapshot: CotabbyTestFixtures.focusedInputSnapshot(isSecure: true)
+            snapshot: GhostypeTestFixtures.focusedInputSnapshot(isSecure: true)
         ))
         XCTAssertNil(secureRig.coordinator.currentVisualRefreshContext(), "Password fields are never captured")
 
@@ -183,7 +183,7 @@ final class SuggestionCoordinatorLifecycleTests: SuggestionCoordinatorRigTestCas
     func test_overlayVisibilityTogglesAcceptInterception() {
         let rig = retained(makeCoordinatorRig())
 
-        rig.overlayController.showSuggestion(" world", geometry: CotabbyTestFixtures.overlayGeometry())
+        rig.overlayController.showSuggestion(" world", geometry: GhostypeTestFixtures.overlayGeometry())
         rig.overlayController.hide(reason: "test")
 
         // Only sit in the keystroke critical path while ghost text is actually visible (issue #328).

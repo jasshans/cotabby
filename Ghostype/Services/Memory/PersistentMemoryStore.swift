@@ -77,7 +77,7 @@ nonisolated final class PersistentMemoryStore: @unchecked Sendable {
             do {
                 try self?.persistOnQueue(events)
             } catch {
-                CotabbyLogger.app.error("Suggestion memory persist failed: \(error)")
+                GhostypeLogger.app.error("Suggestion memory persist failed: \(error)")
             }
         }
     }
@@ -90,7 +90,7 @@ nonisolated final class PersistentMemoryStore: @unchecked Sendable {
             do {
                 try self.persistOnQueue(events)
             } catch {
-                CotabbyLogger.app.error("Suggestion memory persist failed: \(error)")
+                GhostypeLogger.app.error("Suggestion memory persist failed: \(error)")
             }
         }
     }
@@ -127,7 +127,7 @@ nonisolated final class PersistentMemoryStore: @unchecked Sendable {
                 }
                 return result
             } catch {
-                CotabbyLogger.app.error("Suggestion memory ranking failed: \(error)")
+                GhostypeLogger.app.error("Suggestion memory ranking failed: \(error)")
                 return []
             }
         }
@@ -199,7 +199,7 @@ nonisolated final class PersistentMemoryStore: @unchecked Sendable {
                     try scalarInt("SELECT COUNT(*) FROM phrase_stats;")
                 )
             } catch {
-                CotabbyLogger.app.error("Suggestion memory counts failed: \(error)")
+                GhostypeLogger.app.error("Suggestion memory counts failed: \(error)")
                 return (0, 0)
             }
         }

@@ -64,10 +64,10 @@ final class ChromiumAccessibilityEnabler {
         switch AXHelper.setManualAccessibility(true, forApplicationPID: pid) {
         case .success:
             primedPIDs.insert(pid)
-            CotabbyLogger.focus.debug(
+            GhostypeLogger.focus.debug(
                 "CHROME-PRIME enabled web accessibility for \(application.localizedName ?? "?")")
         case .attributeUnsupported:
-            CotabbyLogger.focus.debug(
+            GhostypeLogger.focus.debug(
                 "CHROME-PRIME AXManualAccessibility unsupported for \(application.localizedName ?? "?")")
             // `AXManualAccessibility` is an Electron addition; Chrome itself rejects it. Chrome's
             // full accessibility mode (the one that computes inline text boxes, so character bounds
@@ -79,7 +79,7 @@ final class ChromiumAccessibilityEnabler {
                !Self.isEnhancedUserInterfaceDisabled {
                 if AXHelper.setEnhancedUserInterface(true, forApplicationPID: pid) {
                     primedPIDs.insert(pid)
-                    CotabbyLogger.focus.debug(
+                    GhostypeLogger.focus.debug(
                         "CHROME-PRIME enabled enhanced accessibility for \(application.localizedName ?? "?")")
                     return
                 }
@@ -113,7 +113,7 @@ final class ChromiumAccessibilityEnabler {
     /// Kill switch for the Chromium enhanced-accessibility fallback. Some window managers misplace
     /// windows of apps that have `AXEnhancedUserInterface` set; a user who hits that can turn the
     /// fallback off and keep the caret-marker geometry (with font matching by size only).
-    static let enhancedUserInterfaceDisabledDefaultsKey = "cotabbyChromiumEnhancedAccessibilityDisabled"
+    static let enhancedUserInterfaceDisabledDefaultsKey = "ghostypeChromiumEnhancedAccessibilityDisabled"
 
     private static var isEnhancedUserInterfaceDisabled: Bool {
         UserDefaults.standard.bool(forKey: enhancedUserInterfaceDisabledDefaultsKey)

@@ -34,7 +34,7 @@ final class FocusSnapshotResolverLiveTests: XCTestCase {
             let textView = NSTextView(frame: NSRect(x: 10, y: 60, width: 440, height: 170))
             textView.string = Self.bodyText
             textView.font = NSFont(name: "Helvetica", size: 13) ?? NSFont.systemFont(ofSize: 13)
-            textView.setAccessibilityIdentifier("cotabby-resolver-test-field")
+            textView.setAccessibilityIdentifier("ghostype-resolver-test-field")
             let secureField = NSSecureTextField(frame: NSRect(x: 10, y: 16, width: 200, height: 24))
             secureField.stringValue = "hunter2"
             window.contentView?.addSubview(textView)
@@ -65,7 +65,7 @@ final class FocusSnapshotResolverLiveTests: XCTestCase {
         guard depth <= 8 else { return false }
         let role = AXHelper.stringValue(for: kAXRoleAttribute as CFString, on: element)
         if role == (kAXTextAreaRole as String),
-           AXHelper.accessibilityIdentifier(of: element) == "cotabby-resolver-test-field" {
+           AXHelper.accessibilityIdentifier(of: element) == "ghostype-resolver-test-field" {
             textElement = element
         }
         if role == (kAXTextFieldRole as String),
@@ -208,7 +208,7 @@ final class FocusSnapshotResolverLiveTests: XCTestCase {
 /// the per-poll typed-text check are exercised together rather than only as pure strings.
 @MainActor
 final class FocusSnapshotResolverCredentialLiveTests: XCTestCase {
-    private static let fieldIdentifier = "cotabby-resolver-credential-field"
+    private static let fieldIdentifier = "ghostype-resolver-credential-field"
 
     private var window: NSWindow?
     private var field: NSTextField?

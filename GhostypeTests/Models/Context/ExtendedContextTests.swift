@@ -63,8 +63,8 @@ final class ExtendedContextTests: XCTestCase {
     /// The factory trims (so the prompt doesn't carry stray leading/trailing whitespace) and
     /// collapses whitespace-only content back to nil so renderers can skip the section entirely.
     func test_buildRequest_collapsesWhitespaceOnlyExtendedContextToNil() {
-        let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello")
-        let settings = CotabbyTestFixtures.settingsSnapshot(extendedContext: "   \n\t  ")
+        let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello")
+        let settings = GhostypeTestFixtures.settingsSnapshot(extendedContext: "   \n\t  ")
 
         let result = SuggestionRequestFactory.buildRequest(
             context: context,
@@ -76,8 +76,8 @@ final class ExtendedContextTests: XCTestCase {
     }
 
     func test_buildRequest_stampsTrimmedExtendedContextOnRequest() {
-        let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello")
-        let settings = CotabbyTestFixtures.settingsSnapshot(
+        let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello")
+        let settings = GhostypeTestFixtures.settingsSnapshot(
             extendedContext: "\n  Glossary: meow = cat sound \n"
         )
 
@@ -91,8 +91,8 @@ final class ExtendedContextTests: XCTestCase {
     }
 
     func test_buildRequest_threadsExtendedContextIntoLlamaPromptPreview() {
-        let context = CotabbyTestFixtures.focusedInputContext(precedingText: "Hello")
-        let settings = CotabbyTestFixtures.settingsSnapshot(
+        let context = GhostypeTestFixtures.focusedInputContext(precedingText: "Hello")
+        let settings = GhostypeTestFixtures.settingsSnapshot(
             selectedEngine: .llamaOpenSource,
             extendedContext: "RULE: Every other word should be 'meow'"
         )
@@ -113,7 +113,7 @@ final class ExtendedContextTests: XCTestCase {
     /// every keystroke. If this test starts failing, generation cost will scale with the size of
     /// the user's Extended Context on every request.
     func test_foundationModelInstructions_includeReferenceNotes() {
-        let request = CotabbyTestFixtures.suggestionRequest(
+        let request = GhostypeTestFixtures.suggestionRequest(
             extendedContext: "Glossary: meow = cat sound"
         )
         let instructions = FoundationModelPromptRenderer.sessionInstructions(for: request)
@@ -126,7 +126,7 @@ final class ExtendedContextTests: XCTestCase {
     func test_foundationModelPrompt_doesNotIncludeReferenceNotes() {
         // Reference notes belong in the high-priority instructions channel, not the per-request
         // prompt, so the cached session prefix carries them.
-        let request = CotabbyTestFixtures.suggestionRequest(
+        let request = GhostypeTestFixtures.suggestionRequest(
             extendedContext: "Glossary: meow = cat sound"
         )
         let prompt = FoundationModelPromptRenderer.prompt(for: request)
@@ -139,7 +139,7 @@ final class ExtendedContextTests: XCTestCase {
     /// Each settings-model test gets its own isolated UserDefaults so state cannot leak between
     /// cases, and the suite is removed again at teardown so runs do not accumulate plist files.
     private func makeIsolatedDefaults() -> UserDefaults {
-        let suiteName = "cotabby.test.extendedContext.\(UUID().uuidString)"
+        let suiteName = "ghostype.test.extendedContext.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defaults.removePersistentDomain(forName: suiteName)
         addTeardownBlock { defaults.removePersistentDomain(forName: suiteName) }

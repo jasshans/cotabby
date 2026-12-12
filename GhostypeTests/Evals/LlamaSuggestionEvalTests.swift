@@ -11,7 +11,7 @@ import XCTest
 /// model is a multi-GB local download. Run with:
 ///
 ///   xcodebuild test -project Ghostype.xcodeproj -scheme Ghostype -destination 'platform=macOS' \
-///     -only-testing:CotabbyTests/LlamaSuggestionEvalTests \
+///     -only-testing:GhostypeTests/LlamaSuggestionEvalTests \
 ///     SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) RUN_LLAMA_EVAL' \
 ///     CODE_SIGNING_ALLOWED=NO -derivedDataPath build/DerivedData
 ///
@@ -37,7 +37,7 @@ final class LlamaSuggestionEvalTests: XCTestCase {
         do {
             try await manager.prepare()
         } catch {
-            if ProcessInfo.processInfo.environment["COTABBY_EVAL_MODEL_PATH"] != nil { throw error }
+            if ProcessInfo.processInfo.environment["GHOSTYPE_EVAL_MODEL_PATH"] != nil { throw error }
             throw XCTSkip(
                 "No llama runtime available (\(error)). Download a model in the app first; " +
                 "the eval loads it from the app's model storage directory."
@@ -172,24 +172,24 @@ final class LlamaSuggestionEvalTests: XCTestCase {
             )
         }
 
-        let context = CotabbyTestFixtures.focusedInputContext(
+        let context = GhostypeTestFixtures.focusedInputContext(
             applicationName: evalCase.applicationName,
             bundleIdentifier: evalCase.bundleIdentifier,
             precedingText: evalCase.precedingText,
             trailingText: evalCase.trailingText
         )
-        // The suite's baseline is multi-line 12–20-word suggestions. `COTABBY_PHRASE_WORD_COUNT`
-        // (also read by `LlamaEvalRuntime.configuration`) and `COTABBY_EVAL_SINGLE_LINE=1` score the
+        // The suite's baseline is multi-line 12–20-word suggestions. `GHOSTYPE_PHRASE_WORD_COUNT`
+        // (also read by `LlamaEvalRuntime.configuration`) and `GHOSTYPE_EVAL_SINGLE_LINE=1` score the
         // same cases under a user's own settings instead, so a change is judged on what they see.
         let environment = ProcessInfo.processInfo.environment
-        let settings = CotabbyTestFixtures.settingsSnapshot(
+        let settings = GhostypeTestFixtures.settingsSnapshot(
             selectedEngine: .llamaOpenSource,
-            selectedWordCountPreset: environment["COTABBY_PHRASE_WORD_COUNT"]
+            selectedWordCountPreset: environment["GHOSTYPE_PHRASE_WORD_COUNT"]
                 .flatMap(SuggestionWordCountPreset.init(rawValue:)) ?? .twelveToTwenty,
             // Only a case that supplies clipboard text turns the section on, so the ordinary
             // continuation cases keep the exact prompt shape they have always been scored against.
             isClipboardContextEnabled: evalCase.clipboardContext != nil,
-            isMultiLineEnabled: evalCase.isMultiLineEnabled && environment["COTABBY_EVAL_SINGLE_LINE"] != "1"
+            isMultiLineEnabled: evalCase.isMultiLineEnabled && environment["GHOSTYPE_EVAL_SINGLE_LINE"] != "1"
         )
         let request = SuggestionRequestFactory.buildRequest(
             context: context,
@@ -290,10 +290,10 @@ enum LlamaEvalRuntime {
         var defaults = SuggestionConfiguration.standard
         // Opt-in overrides let the same fixed cases compare a lower speed-pane budget without
         // changing the app's shipped defaults or the user's saved settings.
-        if let value = ProcessInfo.processInfo.environment["COTABBY_EVAL_PROMPT_TOKENS"].flatMap(Int.init) {
+        if let value = ProcessInfo.processInfo.environment["GHOSTYPE_EVAL_PROMPT_TOKENS"].flatMap(Int.init) {
             defaults.llamaPromptTokenBudget = min(defaults.llamaPromptTokenBudget, value)
         }
-        if let value = ProcessInfo.processInfo.environment["COTABBY_EVAL_SCREEN_CHARACTERS"].flatMap(Int.init) {
+        if let value = ProcessInfo.processInfo.environment["GHOSTYPE_EVAL_SCREEN_CHARACTERS"].flatMap(Int.init) {
             defaults.maxScreenCharacters = min(defaults.maxScreenCharacters, max(0, value))
         }
         return SuggestionConfiguration(
@@ -309,19 +309,19 @@ enum LlamaEvalRuntime {
             defaultUserName: defaults.defaultUserName,
             // Share the explicit harness length with the typing replay; otherwise a 4–7-word
             // campaign silently measures streaming with the older 12–20-word default.
-            defaultWordCountPreset: ProcessInfo.processInfo.environment["COTABBY_PHRASE_WORD_COUNT"]
+            defaultWordCountPreset: ProcessInfo.processInfo.environment["GHOSTYPE_PHRASE_WORD_COUNT"]
                 .flatMap(SuggestionWordCountPreset.init(rawValue:)) ?? defaults.defaultWordCountPreset,
             focusPollIntervalMilliseconds: defaults.focusPollIntervalMilliseconds
         )
     }
 
     static func makeManager() throws -> LlamaRuntimeManager {
-        guard let path = ProcessInfo.processInfo.environment["COTABBY_EVAL_MODEL_PATH"], !path.isEmpty else {
+        guard let path = ProcessInfo.processInfo.environment["GHOSTYPE_EVAL_MODEL_PATH"], !path.isEmpty else {
             return LlamaRuntimeManager()
         }
         guard path.hasPrefix("/"), FileManager.default.fileExists(atPath: path) else {
             throw NSError(domain: "LlamaEvalRuntime", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "COTABBY_EVAL_MODEL_PATH must name an existing absolute GGUF path: \(path)"
+                NSLocalizedDescriptionKey: "GHOSTYPE_EVAL_MODEL_PATH must name an existing absolute GGUF path: \(path)"
             ])
         }
         let url = URL(fileURLWithPath: path)

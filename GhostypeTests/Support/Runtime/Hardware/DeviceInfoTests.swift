@@ -52,7 +52,7 @@ final class DeviceInfoTests: XCTestCase {
 
     // MARK: - Query-item serialization
 
-    private let base = URL(string: "https://cotabby.app/feedback")!
+    private let base = URL(string: "https://github.com/jasshans/ghostype/issues")!
 
     private func queryItems(of url: URL) -> [URLQueryItem] {
         URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
@@ -82,7 +82,7 @@ final class DeviceInfoTests: XCTestCase {
             chip: nil,
             memoryGB: nil
         )
-        let baseWithQuery = URL(string: "https://cotabby.app/feedback?source=menu")!
+        let baseWithQuery = URL(string: "https://github.com/jasshans/ghostype/issues?source=menu")!
 
         let url = snapshot.appending(to: baseWithQuery)
 
@@ -125,18 +125,18 @@ final class DeviceInfoTests: XCTestCase {
 
     func test_appending_keepsExistingQueryWhenSnapshotAddsNothing() {
         let snapshot = DeviceInfo.Snapshot(appVersion: nil, macosVersion: "", model: nil, chip: nil, memoryGB: nil)
-        let baseWithQuery = URL(string: "https://cotabby.app/feedback?source=menu")!
+        let baseWithQuery = URL(string: "https://github.com/jasshans/ghostype/issues?source=menu")!
 
         XCTAssertEqual(snapshot.appending(to: baseWithQuery), baseWithQuery)
     }
 
     func test_appending_preservesFragmentAfterTheQuery() {
         let snapshot = DeviceInfo.Snapshot(appVersion: "1.0", macosVersion: nil, model: nil, chip: nil, memoryGB: nil)
-        let baseWithFragment = URL(string: "https://cotabby.app/feedback#form")!
+        let baseWithFragment = URL(string: "https://github.com/jasshans/ghostype/issues#form")!
 
         let url = snapshot.appending(to: baseWithFragment)
 
-        XCTAssertEqual(url.absoluteString, "https://cotabby.app/feedback?appVersion=1.0#form")
+        XCTAssertEqual(url.absoluteString, "https://github.com/jasshans/ghostype/issues?appVersion=1.0#form")
     }
 
     func test_appending_percentEncodesValuesLosslessly() {

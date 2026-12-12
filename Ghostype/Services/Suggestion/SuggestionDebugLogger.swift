@@ -72,7 +72,7 @@ final class SuggestionDebugLogger {
         rawOutput: String? = nil,
         normalizedOutput: String? = nil
     ) {
-        guard CotabbyDebugOptions.isEnabled else {
+        guard GhostypeDebugOptions.isEnabled else {
             return
         }
 
@@ -120,7 +120,7 @@ final class SuggestionDebugLogger {
         }
 
         lastLoggedMessage = line
-        CotabbyDebugOptions.log(styled(line, color: color))
+        GhostypeDebugOptions.log(styled(line, color: color))
     }
 
     private func logErrorLine(
@@ -155,7 +155,7 @@ final class SuggestionDebugLogger {
         let begin = styled("----- BEGIN \(kind.delimiterTitle) -----", color: kind.color)
         let end = styled("----- END \(kind.delimiterTitle) -----", color: kind.color)
 
-        CotabbyDebugOptions.log(
+        GhostypeDebugOptions.log(
             """
             \(header)
             \(begin)

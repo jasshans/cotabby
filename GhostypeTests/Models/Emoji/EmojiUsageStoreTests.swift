@@ -105,7 +105,7 @@ final class EmojiUsageStoreTests: XCTestCase {
     func test_corruptPersistedBlobStartsEmpty() {
         runOnMainActor {
             let defaults = InMemoryDefaults()
-            defaults.set(Data("not json".utf8), forKey: "cotabbyEmojiUsage")
+            defaults.set(Data("not json".utf8), forKey: "ghostypeEmojiUsage")
 
             XCTAssertEqual(EmojiUsageStore(defaults: defaults).snapshot(), .empty)
         }
@@ -116,7 +116,7 @@ final class EmojiUsageStoreTests: XCTestCase {
             let defaults = InMemoryDefaults()
             EmojiUsageStore(defaults: defaults).record(alias: "rocket")
             // Mirrors the production storage key: a rename would orphan every user's history.
-            XCTAssertNotNil(defaults.data(forKey: "cotabbyEmojiUsage"))
+            XCTAssertNotNil(defaults.data(forKey: "ghostypeEmojiUsage"))
 
             let reopened = EmojiUsageStore(defaults: defaults)   // new instance, same backing store
             XCTAssertEqual(reopened.snapshot().recentAliases, ["rocket"])

@@ -352,7 +352,7 @@ final class BundledRuntimeLocatorTests: XCTestCase {
         XCTAssertEqual(url.lastPathComponent, "LlamaRuntime")
     }
 
-    func test_userRuntimeDirectoryURL_fallsBackToCotabbyFolderWhenBundleNameMissing() throws {
+    func test_userRuntimeDirectoryURL_fallsBackToGhostypeFolderWhenBundleNameMissing() throws {
         // A bare directory bundle carries no Info.plist, so CFBundleName resolves to nil and the
         // app-folder name must fall back to "Ghostype" rather than producing a nameless path.
         let bundle = try makeBundle(withInfo: nil)
@@ -382,7 +382,7 @@ final class BundledRuntimeLocatorTests: XCTestCase {
         XCTAssertThrowsError(
             try locator.resolve(
                 configuration: config,
-                selectedModelFilename: "cotabby-test-missing-\(UUID().uuidString).gguf"
+                selectedModelFilename: "ghostype-test-missing-\(UUID().uuidString).gguf"
             )
         ) { error in
             XCTAssertTrue(error is BundledRuntimeLocatorError, "Expected a locator error, got \(error)")

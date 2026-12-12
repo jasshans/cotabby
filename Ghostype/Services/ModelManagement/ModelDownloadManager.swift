@@ -240,7 +240,7 @@ final class ModelDownloadManager: ObservableObject {
             refreshModelStates()
             onModelDirectoryChanged?()
         } catch {
-            CotabbyLogger.models.error("Failed to delete model \(filename): \(error.localizedDescription)")
+            GhostypeLogger.models.error("Failed to delete model \(filename): \(error.localizedDescription)")
         }
     }
 
@@ -252,12 +252,12 @@ final class ModelDownloadManager: ObservableObject {
     func download(_ model: DownloadableRuntimeModel) {
         let downloadID = model.id
         guard downloadTasks[downloadID] == nil else {
-            CotabbyLogger.models.debug("Download already in progress for \(model.filename)")
+            GhostypeLogger.models.debug("Download already in progress for \(model.filename)")
             return
         }
 
         if isInstalled(model: model) {
-            CotabbyLogger.models.debug("Model \(model.filename) already installed, skipping download")
+            GhostypeLogger.models.debug("Model \(model.filename) already installed, skipping download")
             modelStates[downloadID] = .downloaded
             return
         }
@@ -268,7 +268,7 @@ final class ModelDownloadManager: ObservableObject {
                 "Another source is already downloading \(model.filename). "
                     + "Cancel that transfer before downloading this file."
             )
-            CotabbyLogger.models.info(
+            GhostypeLogger.models.info(
                 "Blocked a conflicting model download",
                 metadata: [
                     "active_source": .string(conflictingModel.downloadURL.absoluteString),
@@ -280,7 +280,7 @@ final class ModelDownloadManager: ObservableObject {
 
         requestedOutcomes.removeValue(forKey: downloadID)
         let initialProgress = modelStates[downloadID]?.progressFraction
-        CotabbyLogger.models.info("Starting download for \(model.filename)")
+        GhostypeLogger.models.info("Starting download for \(model.filename)")
         modelStates[downloadID] = .downloading(progress: initialProgress)
         let task = Task { [weak self] in
             guard let self else {
@@ -343,7 +343,7 @@ final class ModelDownloadManager: ObservableObject {
         do {
             try ensureRuntimeDirectoryExists()
         } catch {
-            CotabbyLogger.models.error(
+            GhostypeLogger.models.error(
                 "Failed to ensure runtime directory before opening: \(error.localizedDescription)",
                 metadata: ["directory": .string(runtimeDirectoryURL.path)]
             )
@@ -381,7 +381,7 @@ final class ModelDownloadManager: ObservableObject {
                     withIntermediateDirectories: true
                 )
             } catch {
-                CotabbyLogger.models.error(
+                GhostypeLogger.models.error(
                     "Failed to create the model directory: \(error.localizedDescription)",
                     metadata: ["destination": .string(destinationDirectory.path)]
                 )
@@ -422,12 +422,12 @@ final class ModelDownloadManager: ObservableObject {
                     }
                     try fileManager.moveItem(at: stagingURL, to: targetURL)
                     importedAnyModel = true
-                    CotabbyLogger.models.info(
+                    GhostypeLogger.models.info(
                         "Imported model: \(sourceURL.lastPathComponent)",
                         metadata: ["destination": .string(targetURL.path)]
                     )
                 } catch {
-                    CotabbyLogger.models.error(
+                    GhostypeLogger.models.error(
                         "Failed to import \(sourceURL.lastPathComponent): \(error.localizedDescription)",
                         metadata: [
                             "source": .string(sourceURL.path),
@@ -478,7 +478,7 @@ final class ModelDownloadManager: ObservableObject {
                 try await performURLSessionDownload(model)
             }
 
-            CotabbyLogger.models.info("Download complete for \(model.filename)")
+            GhostypeLogger.models.info("Download complete for \(model.filename)")
             // Keep the discovered-filename cache in step with the new file on disk so an immediate
             // re-`download(_:)` of the same model is recognized as installed instead of re-fetched.
             recomputeInstalledModelFilenames()
@@ -486,15 +486,15 @@ final class ModelDownloadManager: ObservableObject {
             onModelDirectoryChanged?()
         } catch {
             if DownloadOutcomeClassifier.isUserPause(error) {
-                CotabbyLogger.models.info("Download paused by user for \(model.filename)")
+                GhostypeLogger.models.info("Download paused by user for \(model.filename)")
                 let currentProgress = modelStates[downloadID]?.progressFraction
                 modelStates[downloadID] = .paused(progress: currentProgress)
             } else if DownloadOutcomeClassifier.isUserCancellation(error) {
-                CotabbyLogger.models.info("Download cancelled by user for \(model.filename)")
+                GhostypeLogger.models.info("Download cancelled by user for \(model.filename)")
                 removeResumeArtifacts(for: model)
                 modelStates[downloadID] = isInstalled(model: model) ? .downloaded : .idle
             } else {
-                CotabbyLogger.models.error("Download failed for \(model.filename): \(error.localizedDescription)")
+                GhostypeLogger.models.error("Download failed for \(model.filename): \(error.localizedDescription)")
                 modelStates[downloadID] = .failed(error.localizedDescription)
             }
         }
@@ -512,7 +512,7 @@ final class ModelDownloadManager: ObservableObject {
             return try await Aria2Provisioner.shared.provisionIfNeeded()
         } catch {
             if !Task.isCancelled {
-                CotabbyLogger.models.debug(
+                GhostypeLogger.models.debug(
                     "aria2 is unavailable; using URLSession: \(error.localizedDescription)"
                 )
             }

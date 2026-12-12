@@ -498,12 +498,12 @@ print('native output retained')
     def test_environment_injection_preserves_existing_values_and_other_targets(self):
         target = {'TestBundlePath': '__TESTROOT__/GhostypeTests.xctest', 'EnvironmentVariables': {'EXISTING': 'yes'}}
         other = {'TestBundlePath': '__TESTROOT__/OtherTests.xctest'}
-        for document in [{'CotabbyTests': copy.deepcopy(target), 'Other': copy.deepcopy(other)},
+        for document in [{'GhostypeTests': copy.deepcopy(target), 'Other': copy.deepcopy(other)},
                          {'TestConfigurations': [{'TestTargets': [copy.deepcopy(target), copy.deepcopy(other)]}]}]:
-            self.assertEqual(eval_cli.inject_environment(document, {'COTABBY_PHRASE_EVAL': '1'}), 1)
+            self.assertEqual(eval_cli.inject_environment(document, {'GHOSTYPE_PHRASE_EVAL': '1'}), 1)
             encoded = json.dumps(document)
             self.assertIn('EXISTING', encoded)
-            self.assertEqual(encoded.count('COTABBY_PHRASE_EVAL'), 1)
+            self.assertEqual(encoded.count('GHOSTYPE_PHRASE_EVAL'), 1)
 
     def test_comparison_accepts_tuning_but_rejects_different_inputs(self):
         before = self.report()

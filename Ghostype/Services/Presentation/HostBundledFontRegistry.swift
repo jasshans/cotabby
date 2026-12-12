@@ -62,7 +62,7 @@ final class HostBundledFontRegistry {
             guard let self else { return }
             self.namesByBundle[bundleIdentifier] = names
             self.scanning.remove(bundleIdentifier)
-            CotabbyLogger.suggestion.debug(
+            GhostypeLogger.suggestion.debug(
                 "Host bundled fonts registered",
                 metadata: [
                     "stage": .string("host-fonts"),

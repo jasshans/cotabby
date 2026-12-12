@@ -17,7 +17,7 @@ final class SuggestionInserter {
     private(set) var lastErrorMessage: String?
 
     /// Reads whether a composing IME (Japanese kana, Chinese pinyin, Korean hangul, ...) is currently
-    /// active. Wired to `KeyboardInputSourceMonitor` in `CotabbyAppEnvironment`. When true, `insert(_:)`
+    /// active. Wired to `KeyboardInputSourceMonitor` in `GhostypeAppEnvironment`. When true, `insert(_:)`
     /// commits through an IME-safe channel (Accessibility write, then clipboard paste) instead of a
     /// synthetic keystroke, which an active input method would otherwise re-absorb into composition so
     /// the accept silently fails. Defaults to "no IME" so tests and previews need no wiring.
@@ -45,7 +45,7 @@ final class SuggestionInserter {
     /// UserDefaults key (no UI) that routes long or multi-line completions through a clipboard paste
     /// instead of a synthetic Unicode keystroke. Default-off: paste touches the user's clipboard and
     /// its restore timing needs on-device validation, so it stays a hidden dogfood toggle until then.
-    private static let pasteInsertionDefaultsKey = "cotabbyPasteInsertionEnabled"
+    private static let pasteInsertionDefaultsKey = "ghostypePasteInsertionEnabled"
     private static var isPasteInsertionEnabled: Bool {
         UserDefaults.standard.bool(forKey: pasteInsertionDefaultsKey)
     }
@@ -65,7 +65,7 @@ final class SuggestionInserter {
         let normalized = suggestion.replacingOccurrences(of: "\r", with: "")
         guard !normalized.isEmpty else {
             lastErrorMessage = "Suggestion was empty."
-            CotabbyLogger.suggestion.warning("Insertion skipped: suggestion was empty after normalization")
+            GhostypeLogger.suggestion.warning("Insertion skipped: suggestion was empty after normalization")
             return false
         }
 
@@ -82,12 +82,12 @@ final class SuggestionInserter {
         if isComposingIMEActiveProvider() {
             if insertViaPaste(normalized) {
                 lastErrorMessage = nil
-                CotabbyLogger.suggestion.debug("Inserted \(normalized.count) characters via paste (IME active)")
+                GhostypeLogger.suggestion.debug("Inserted \(normalized.count) characters via paste (IME active)")
                 return true
             }
             let fallbackMessage = "IME-safe paste failed for \(normalized.count) characters; "
                 + "falling back to a synthetic keystroke the input method may swallow"
-            CotabbyLogger.suggestion.warning("\(fallbackMessage)")
+            GhostypeLogger.suggestion.warning("\(fallbackMessage)")
         }
 
         // Paste path (opt-in): a long or multi-line completion is steadier as a clipboard paste in
@@ -98,14 +98,14 @@ final class SuggestionInserter {
             pasteEnabled: Self.isPasteInsertionEnabled
         ) == .paste, insertViaPaste(normalized) {
             lastErrorMessage = nil
-            CotabbyLogger.suggestion.debug("Inserted \(normalized.count) characters via clipboard paste")
+            GhostypeLogger.suggestion.debug("Inserted \(normalized.count) characters via clipboard paste")
             return true
         }
 
         guard let keyDownEvent = CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: true),
               let keyUpEvent = CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: false) else {
             lastErrorMessage = "Unable to create a synthetic keyboard event."
-            CotabbyLogger.suggestion.error("Failed to create synthetic keyboard events for insertion")
+            GhostypeLogger.suggestion.error("Failed to create synthetic keyboard events for insertion")
             return false
         }
 
@@ -122,7 +122,7 @@ final class SuggestionInserter {
         keyDownEvent.post(tap: .cghidEventTap)
         keyUpEvent.post(tap: .cghidEventTap)
         lastErrorMessage = nil
-        CotabbyLogger.suggestion.debug("Inserted \(normalized.count) characters via synthetic keystroke")
+        GhostypeLogger.suggestion.debug("Inserted \(normalized.count) characters via synthetic keystroke")
         return true
     }
 
@@ -150,7 +150,7 @@ final class SuggestionInserter {
             guard let down = CGEvent(keyboardEventSource: nil, virtualKey: Self.backspaceKeyCode, keyDown: true),
                   let up = CGEvent(keyboardEventSource: nil, virtualKey: Self.backspaceKeyCode, keyDown: false) else {
                 lastErrorMessage = "Unable to create a synthetic delete event."
-                CotabbyLogger.suggestion.error("Replace failed: could not create delete events")
+                GhostypeLogger.suggestion.error("Replace failed: could not create delete events")
                 return false
             }
             events.append(down)
@@ -161,7 +161,7 @@ final class SuggestionInserter {
             guard let down = CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: true),
                   let up = CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: false) else {
                 lastErrorMessage = "Unable to create a synthetic keyboard event."
-                CotabbyLogger.suggestion.error("Replace failed: could not create insertion events")
+                GhostypeLogger.suggestion.error("Replace failed: could not create insertion events")
                 return false
             }
             down.keyboardSetUnicodeString(stringLength: plan.insertUTF16.count, unicodeString: plan.insertUTF16)
@@ -182,7 +182,7 @@ final class SuggestionInserter {
         }
 
         lastErrorMessage = nil
-        CotabbyLogger.suggestion.debug(
+        GhostypeLogger.suggestion.debug(
             "Replaced \(plan.backspaceCount) unit(s) with \(plan.insertUTF16.count)-unit text via synthetic keystrokes"
         )
         return true
@@ -220,7 +220,7 @@ final class SuggestionInserter {
         // session source still never pasted in Chrome. The menu press drives the same paste command
         // those key events would have reached, one IPC hop earlier.
         if pressPasteMenuItem() {
-            CotabbyLogger.suggestion.debug("Paste committed via Edit > Paste menu press")
+            GhostypeLogger.suggestion.debug("Paste committed via Edit > Paste menu press")
         } else {
             // Fallback synthetic Cmd-V: session source + annotated session tap so the event's own
             // `.maskCommand` flag survives (the HID tap merges flags with live hardware state). The
@@ -244,7 +244,7 @@ final class SuggestionInserter {
             suppressionController.registerSyntheticInsertion(expectedKeyDownCount: 1)
             keyDown.post(tap: .cgAnnotatedSessionEventTap)
             keyUp.post(tap: .cgAnnotatedSessionEventTap)
-            CotabbyLogger.suggestion.debug("Paste committed via synthetic Cmd-V (no Paste menu item found)")
+            GhostypeLogger.suggestion.debug("Paste committed via synthetic Cmd-V (no Paste menu item found)")
         }
 
         // Give the host time to service Cmd-V, then hand the clipboard back, but only if our completion

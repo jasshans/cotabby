@@ -11,7 +11,7 @@ final class SuggestionSettingsDomainTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        suiteName = "cotabby.test.settingsDomains.\(UUID().uuidString)"
+        suiteName = "ghostype.test.settingsDomains.\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suiteName)!
         defaults.removePersistentDomain(forName: suiteName)
     }
@@ -24,13 +24,13 @@ final class SuggestionSettingsDomainTests: XCTestCase {
     }
 
     func test_storeLoad_groupsExistingPersistenceKeysByOwningDomain() {
-        defaults.set(false, forKey: "cotabbyGloballyEnabled")
-        defaults.set(SuggestionEngineKind.appleIntelligence.rawValue, forKey: "cotabbySelectedEngine")
-        defaults.set(true, forKey: "cotabbyClipboardContextEnabled")
-        defaults.set(false, forKey: "cotabbyShowAcceptanceHint")
-        defaults.set(false, forKey: "cotabbyLowPowerModeAutoDisableEnabled")
-        defaults.set(false, forKey: "cotabbySuggestWithinWords")
-        defaults.set(false, forKey: "cotabbyShowFollowingWords")
+        defaults.set(false, forKey: "ghostypeGloballyEnabled")
+        defaults.set(SuggestionEngineKind.appleIntelligence.rawValue, forKey: "ghostypeSelectedEngine")
+        defaults.set(true, forKey: "ghostypeClipboardContextEnabled")
+        defaults.set(false, forKey: "ghostypeShowAcceptanceHint")
+        defaults.set(false, forKey: "ghostypeLowPowerModeAutoDisableEnabled")
+        defaults.set(false, forKey: "ghostypeSuggestWithinWords")
+        defaults.set(false, forKey: "ghostypeShowFollowingWords")
 
         let data = SuggestionSettingsStore(userDefaults: defaults).load(configuration: .standard)
 

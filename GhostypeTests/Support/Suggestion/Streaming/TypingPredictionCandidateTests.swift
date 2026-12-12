@@ -95,14 +95,14 @@ final class TypingPredictionCandidateTests: XCTestCase {
     }
 
     func testUnicodeUsesCharacterTrimmingAndUTF16CaretOffsets() {
-        let source = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Send ", selection: NSRange(location: 100, length: 0))
+        let source = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Send ", selection: NSRange(location: 100, length: 0))
         var candidate = candidate(source)
         let prediction = result("🐹 café tomorrow")
         XCTAssertTrue(candidate.receive(prediction, final: false))
         XCTAssertTrue(candidate.append("🐹 ", in: source, at: 1))
-        let published = CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Send 🐹 ", selection: NSRange(location: 103, length: 0))
+        let published = GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Send 🐹 ", selection: NSRange(location: 103, length: 0))
         XCTAssertEqual(candidate.rebased(prediction, in: published, generation: 2)?.text, "café tomorrow")
-        XCTAssertFalse(candidate.accepts(CotabbyTestFixtures.focusedInputSnapshot(
+        XCTAssertFalse(candidate.accepts(GhostypeTestFixtures.focusedInputSnapshot(
             precedingText: "Send 🐹 ", selection: NSRange(location: 102, length: 0))))
     }
 
@@ -110,12 +110,12 @@ final class TypingPredictionCandidateTests: XCTestCase {
         let source = snapshot("Hello ")
         let candidate = candidate(source)
         for changed in [
-            CotabbyTestFixtures.focusedInputSnapshot(elementIdentifier: "other", precedingText: "Hello "),
-            CotabbyTestFixtures.focusedInputSnapshot(processIdentifier: 456, precedingText: "Hello "),
-            CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello ", focusChangeSequence: 2),
-            CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello ", trailingText: "edited"),
-            CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello ", selection: NSRange(location: 6, length: 1)),
-            CotabbyTestFixtures.focusedInputSnapshot(precedingText: "Hello ", isSecure: true),
+            GhostypeTestFixtures.focusedInputSnapshot(elementIdentifier: "other", precedingText: "Hello "),
+            GhostypeTestFixtures.focusedInputSnapshot(processIdentifier: 456, precedingText: "Hello "),
+            GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello ", focusChangeSequence: 2),
+            GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello ", trailingText: "edited"),
+            GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello ", selection: NSRange(location: 6, length: 1)),
+            GhostypeTestFixtures.focusedInputSnapshot(precedingText: "Hello ", isSecure: true),
             snapshot("Hello x"), snapshot("Hell")
         ] {
             XCTAssertFalse(candidate.accepts(changed))
@@ -143,7 +143,7 @@ final class TypingPredictionCandidateTests: XCTestCase {
     }
 
     private func snapshot(_ text: String) -> FocusedInputSnapshot {
-        CotabbyTestFixtures.focusedInputSnapshot(precedingText: text)
+        GhostypeTestFixtures.focusedInputSnapshot(precedingText: text)
     }
 
     private func candidate(_ source: FocusedInputSnapshot) -> TypingPredictionCandidate {
